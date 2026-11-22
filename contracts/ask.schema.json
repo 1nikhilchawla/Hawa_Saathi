@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "properties": {
+    "intent": {
+      "type": "string",
+      "enum": [
+        "plants",
+        "filter",
+        "cooking",
+        "policy",
+        "activity",
+        "fuel",
+        "unknown"
+      ]
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "plants_limit",
+          "filter_particles",
+          "filter_gas_limit",
+          "source_control",
+          "cooking_scope",
+          "order_asof",
+          "jurisdiction",
+          "activity_limit",
+          "insufficient"
+        ]
+      }
+    },
+    "passages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "plants_p",
+          "filter_p",
+          "cooking_p",
+          "order_p",
+          "scope_p",
+          "activity_p"
+        ]
+      }
+    },
+    "disposition": {
+      "type": "string",
+      "enum": [
+        "answer",
+        "abstain"
+      ]
+    }
+  },
+  "required": [
+    "intent",
+    "clauses",
+    "passages",
+    "disposition"
+  ],
+  "additionalProperties": false
+}

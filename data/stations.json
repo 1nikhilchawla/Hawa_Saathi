@@ -1,0 +1,11 @@
+{
+  "version": "stations-2026-11-22.1",
+  "note": "Station coordinates are a build-time reference. The live adapter compares them with the OpenAQ location record (tolerance coord_tolerance) and degrades on mismatch.",
+  "stations": [
+    {"id": "av_dpcc", "name": "Anand Vihar, Delhi - DPCC", "openaq_location_id": 235, "provider": "CPCB", "lat": "28.646835", "lon": "77.316032", "jurisdiction": "delhi_ncr", "archive_source_id": "obs.av.nov"}
+  ],
+  "localities": [
+    {"id": "anand_vihar", "label_en": "Anand Vihar, Delhi", "label_hi": "आनंद विहार, दिल्ली", "lat": "28.646835", "lon": "77.316032", "station_id": "av_dpcc", "jurisdiction": "delhi_ncr"},
+    {"id": "other", "label_en": "Another locality (no station mapped)", "label_hi": "अन्य इलाका (कोई स्टेशन नहीं जुड़ा)", "lat": null, "lon": null, "station_id": null, "jurisdiction": "unknown"}
+  ]
+}

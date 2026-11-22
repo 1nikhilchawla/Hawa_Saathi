@@ -1,0 +1,72 @@
+{
+  "source_id": "obs.av.nov",
+  "evidence_kind": "archived observation",
+  "monitoring_authority": "CPCB / Delhi Pollution Control Committee (DPCC)",
+  "distributor": "EnviroCatalysts, India Air Quality Portal",
+  "credit_as_downloaded": "# Source: Central Pollution Control Board (CPCB), National AQI bulletin and CAAQMS data; analysis by EnviroCatalysts, India Air Quality Portal · Delhi · µg/m³ · CPCB hour-ending labels",
+  "source_url": "https://airquality.aqmsat.com/downloads",
+  "official_network_url": "https://airquality.cpcb.gov.in/ccr/",
+  "station_metadata_url": "https://explore.openaq.org/locations/235",
+  "retrieved_on_ist": "2026-11-22",
+  "archive_date_local": "2026-11-12",
+  "query": {
+    "city": "Delhi, Delhi",
+    "dataset": "Hourly station readings",
+    "pollutant": "PM2.5",
+    "from": "2026-11-12",
+    "to": "2026-11-12"
+  },
+  "station_column_exact": "Anand Vihar, Delhi - DPCC",
+  "pollutant": "PM2.5",
+  "unit": "µg/m³",
+  "zone": "Asia/Kolkata",
+  "timestamp_semantics": "CPCB hour-ending labels, local IST",
+  "interval_convention": "[start, end), start=end minus one hour",
+  "coverage_start": "2026-11-12T00:00:00+05:30",
+  "coverage_end_exclusive": "2026-11-13T00:00:00+05:30",
+  "slots": 24,
+  "reported": 23,
+  "missing": [
+    [
+      "2026-11-12T11:00:00+05:30",
+      "2026-11-12T12:00:00+05:30"
+    ]
+  ],
+  "raw": {
+    "path": "data/raw/delhi-pm25-2026-11-12.csv",
+    "bytes": 11227,
+    "sha256": "748c823ea5b3469a300379694d292eeee87819fc91aa300550aa10d1756d1c4f",
+    "encoding": "UTF-8 with BOM; original byte stream"
+  },
+  "derived": {
+    "path": "data/archive/anand-vihar-pm25-2026-11-12.csv",
+    "bytes": 6293,
+    "sha256": "cc5c5ca74ab1c958106d50cbadb89804509edb712c765260126f937e8c82734f",
+    "columns": [
+      "station_name",
+      "interval_start_ist",
+      "interval_end_ist",
+      "pollutant",
+      "value",
+      "unit",
+      "status",
+      "evidence_kind",
+      "source_id",
+      "source_url",
+      "retrieved_on_ist",
+      "source_sha256"
+    ],
+    "encoding": "UTF-8 with LF"
+  },
+  "transformation": [
+    "Preserve original city CSV, source credit and exact bytes.",
+    "Skip the credit line, parse header and select exact station column.",
+    "Interpret hour_ending in Asia/Kolkata. Subtract one hour for interval start.",
+    "Preserve decimal value text and empty cells; do not smooth, interpolate or round.",
+    "For each row write the provenance URL, original retrieval date and hash of the source bytes."
+  ],
+  "verify": "python tools/check_archive.py",
+  "regenerate": "python tools/check_archive.py --write",
+  "limitations": "Station proxy from a CPCB-derived secondary export. No personal monitoring, within-hour trace, hourly confidence interval or independent official byte-for-byte validation. Live inputs are separate.",
+  "rights": "Keep original publisher credit, URLs and retrieval date; the app source-code licence does not relicense monitoring data."
+}

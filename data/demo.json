@@ -1,0 +1,37 @@
+{
+  "version": "demo-2026-11-22.1",
+  "source_id": "input.demo",
+  "evidence_kind": "simulated",
+  "locality": "anand_vihar",
+  "archive_date": "2026-11-12",
+  "language": "en",
+  "adult_managed": true,
+  "risk_group": "general",
+  "current_fuel": "mixed",
+  "ventilation": "open",
+  "room": "single",
+  "budget": "zero",
+  "reason": "school",
+  "safety": {
+    "burning_now": "none",
+    "suspected_co": false,
+    "severe_breathlessness": false,
+    "chest_pain": "none",
+    "blue_lips": false,
+    "child_distress": false,
+    "child_fast_at_rest": false,
+    "new_breathlessness": false
+  },
+  "events": [
+    {"id": "pickup", "kind": "pickup", "activity": "walk", "fixed": true, "start": "15:30", "duration_min": 30},
+    {"id": "errand", "kind": "errand", "activity": "walk", "fixed": false, "start": "08:00", "duration_min": 30}
+  ],
+  "allowed_span": {"event": "errand", "start": "08:00", "end": "15:00"},
+  "trip": {"event_id": "trip.pickup_car", "vehicle": "car", "bs": "BS-VI", "fuel": "diesel", "original_runs": false, "km": ["4", "6"], "detour_km": ["0", "0"], "km_evidence": "simulated"},
+  "meal": {
+    "equivalent": true,
+    "before": [{"fuel": "solid", "stove": "traditional", "kg": "1.00"}],
+    "after": [{"fuel": "lpg", "stove": "lpg", "kg": "0.20"}]
+  },
+  "room_dims": {"length_m": "4", "width_m": "3", "height_m": "2.5"}
+}

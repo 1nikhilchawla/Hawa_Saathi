@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "properties": {
+    "focus": {
+      "type": "string",
+      "enum": [
+        "time",
+        "meal",
+        "trip",
+        "room",
+        "free"
+      ]
+    },
+    "phrases": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "keep_fixed",
+          "compare_contact",
+          "same_walk",
+          "trip_saved",
+          "trip_ran",
+          "meal_compare",
+          "size_room",
+          "free_action",
+          "unknown_value",
+          "limitation"
+        ]
+      }
+    },
+    "style": {
+      "type": "string",
+      "enum": [
+        "short",
+        "stepwise"
+      ]
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "obs_av",
+          "ef_meal",
+          "ef_car",
+          "room_epa",
+          "health_india",
+          "inputs",
+          "obs_live",
+          "cams_model"
+        ]
+      }
+    }
+  },
+  "required": [
+    "focus",
+    "phrases",
+    "style",
+    "citations"
+  ],
+  "additionalProperties": false
+}

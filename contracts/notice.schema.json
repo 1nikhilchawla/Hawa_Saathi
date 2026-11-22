@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "properties": {
+    "audience": {
+      "type": "string",
+      "enum": [
+        "rwa"
+      ]
+    },
+    "headline": {
+      "type": "string",
+      "enum": [
+        "historical_update",
+        "neighbourhood_actions",
+        "source_update"
+      ]
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "replay_label",
+          "order_asof",
+          "local_pm",
+          "free_action",
+          "verify_notice"
+        ]
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "replay_f",
+          "order_f",
+          "pm_f",
+          "free_f",
+          "check_f"
+        ]
+      }
+    },
+    "tone": {
+      "type": "string",
+      "enum": [
+        "direct",
+        "neighbourly"
+      ]
+    }
+  },
+  "required": [
+    "audience",
+    "headline",
+    "clauses",
+    "facts",
+    "tone"
+  ],
+  "additionalProperties": false
+}

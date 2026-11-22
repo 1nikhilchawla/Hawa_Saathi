@@ -1,0 +1,117 @@
+{
+  "type": "object",
+  "properties": {
+    "language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "hi",
+        "hinglish",
+        "pa",
+        "unknown"
+      ]
+    },
+    "fixed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "pickup",
+          "errand",
+          "shift",
+          "meal"
+        ]
+      }
+    },
+    "flexible": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "pickup",
+          "errand",
+          "shift",
+          "meal"
+        ]
+      }
+    },
+    "fuel": {
+      "type": "string",
+      "enum": [
+        "lpg",
+        "solid",
+        "mixed",
+        "electric",
+        "unknown"
+      ]
+    },
+    "room": {
+      "type": "string",
+      "enum": [
+        "single",
+        "multiple",
+        "unknown"
+      ]
+    },
+    "budget": {
+      "type": "string",
+      "enum": [
+        "zero",
+        "flexible",
+        "unknown"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "school",
+        "work",
+        "money",
+        "housing",
+        "time",
+        "other",
+        "unknown"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "pickup",
+          "errand",
+          "shift",
+          "meal",
+          "fuel",
+          "room",
+          "budget",
+          "language",
+          "reason"
+        ]
+      }
+    },
+    "clarify": {
+      "type": "string",
+      "enum": [
+        "none",
+        "fixedness",
+        "fuel",
+        "room",
+        "budget",
+        "language"
+      ]
+    }
+  },
+  "required": [
+    "language",
+    "fixed",
+    "flexible",
+    "fuel",
+    "room",
+    "budget",
+    "reason",
+    "evidence",
+    "clarify"
+  ],
+  "additionalProperties": false
+}
