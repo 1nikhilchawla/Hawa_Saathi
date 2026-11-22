@@ -180,7 +180,8 @@ def check_risk_map(require_complete: bool) -> list[str]:
             elif target.startswith("web/"):
                 file_part, _, title = target.partition("::")
                 file_path = ROOT / file_part
-                if not file_path.exists() or f'"{title}"' not in file_path.read_text("utf-8"):
+                body = file_path.read_text("utf-8") if file_path.exists() else ""
+                if f'"{title}"' not in body and f"'{title}'" not in body:
                     problems.append(f"risk_map {rid}: web test not found: {target}")
             else:
                 problems.append(f"risk_map {rid}: unknown target kind {target}")

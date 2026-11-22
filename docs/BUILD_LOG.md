@@ -26,3 +26,23 @@ Times are wall-clock IST on 2026-11-22, measured with `Get-Date` on the build ma
 - Station coordinates in `data/stations.json` are a build-time reference, not yet compared with
   the OpenAQ record (no `OPENAQ_API_KEY` on this machine).
 - Coverage gates for `app/calculators` and `app/safety` have no modules yet (P2/P3).
+
+## P2 · Safety gate (18:56–19:11, ~0.25 h)
+
+**Built**
+- `data/safety.json`: phrase tables (EN, HI, transliterated), token windows, structured questions,
+  five help templates (EN+HI, `{india_help}` slot), review status, 41 shared test vectors.
+- `app/safety/gate.py` (`assess_safety`, `help_lines`, `blocks_planning`) and the identical
+  browser mirror `web/src/safety.ts` (`assessSafety`, `helpLines`, `safetyQuestion`).
+- `web/` npm project skeleton (React 18.3.1, Vite 8.3.8, Vitest 5.1.1, TypeScript 6.0.3, ESLint 9).
+
+**Tests:** pytest 83 passed / 0 failed / 0 skipped (61 safety). Vitest `safety.test.ts` 43 passed.
+`check_repo.py` 0 problems.
+
+**Open issues**
+- "Model and ranking spies = 0 on danger" needs the planner (P3) and AI tasks (P4); those spy tests
+  are written with the modules they observe.
+- The urgent adult-breathlessness and medicine templates are build drafts (EN+HI), marked
+  "clinical and language review pending"; the other three are verbatim from the brief.
+- Hinglish "band" also means "switched off"; "chulha band hai" routes to emergency (conservative
+  false positive, accepted).
