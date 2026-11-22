@@ -47,6 +47,9 @@
         "direct",
         "neighbourly"
       ]
+    },
+    "message": {
+      "type": "string"
     }
   },
   "required": [
@@ -54,7 +57,8 @@
     "headline",
     "clauses",
     "facts",
-    "tone"
+    "tone",
+    "message"
   ],
   "additionalProperties": false
 }

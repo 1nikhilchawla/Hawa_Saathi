@@ -177,6 +177,7 @@ function applyMention(
     if (!confirmedNone) out.ask('q_burning_now');
     return;
   }
+  if (status === 'present' && confirmedNone && vent !== 'closed' && category !== 'co') return;
   if (category === 'co') out.raiseTo('emergency', 'co');
   else if (category === 'charcoal') {
     if (status === 'active' || vent === 'closed') out.raiseTo('emergency', 'co');

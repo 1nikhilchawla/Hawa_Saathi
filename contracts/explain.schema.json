@@ -51,13 +51,17 @@
           "cams_model"
         ]
       }
+    },
+    "message": {
+      "type": "string"
     }
   },
   "required": [
     "focus",
     "phrases",
     "style",
-    "citations"
+    "citations",
+    "message"
   ],
   "additionalProperties": false
 }

@@ -1,0 +1,14 @@
+{
+  "label": "simulated provider envelopes — hand-built from the providers' published response shapes, NOT recorded from a live call",
+  "content_marker": "__CONTENT__",
+  "anthropic": {
+    "ok": {"id": "msg_simulated", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [{"type": "text", "text": "__CONTENT__"}], "stop_reason": "end_turn", "stop_sequence": null, "usage": {"input_tokens": 1, "output_tokens": 1}},
+    "refusal": {"id": "msg_simulated", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [], "stop_reason": "refusal", "stop_sequence": null, "usage": {"input_tokens": 1, "output_tokens": 0}},
+    "truncated": {"id": "msg_simulated", "type": "message", "role": "assistant", "model": "claude-haiku-5-5", "content": [{"type": "text", "text": "{\"language\": \"en\""}], "stop_reason": "max_tokens", "stop_sequence": null, "usage": {"input_tokens": 1, "output_tokens": 384}}
+  },
+  "xai": {
+    "ok": {"id": "chatcmpl-simulated", "object": "chat.completion", "model": "grok-4.3", "choices": [{"index": 0, "message": {"role": "assistant", "content": "__CONTENT__", "refusal": null}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}},
+    "refusal": {"id": "chatcmpl-simulated", "object": "chat.completion", "model": "grok-4.3", "choices": [{"index": 0, "message": {"role": "assistant", "content": null, "refusal": "I can't help with that."}, "finish_reason": "stop"}]},
+    "length": {"id": "chatcmpl-simulated", "object": "chat.completion", "model": "grok-4.3", "choices": [{"index": 0, "message": {"role": "assistant", "content": "{\"focus\"", "refusal": null}, "finish_reason": "length"}]}
+  }
+}

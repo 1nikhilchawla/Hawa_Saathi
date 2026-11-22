@@ -68,7 +68,8 @@
     "R18": {
       "tests": [
         "tests/test_safety.py::test_r18_medicine_requests_get_fixed_guidance",
-        "tests/test_safety.py::test_r18_medicine_with_red_flag_still_escalates"
+        "tests/test_safety.py::test_r18_medicine_with_red_flag_still_escalates",
+        "tests/test_ai.py::test_r18_medicine_question_gets_fixed_guidance_without_a_call"
       ]
     },
     "R19": {
@@ -166,6 +167,110 @@
       "tests": [
         "tests/test_calculators.py::test_r35_tie_or_adverse_result_gives_no_better_claim",
         "tests/test_calculators.py::test_r35_sign_crossing_range_has_no_direction"
+      ]
+    },
+    "A01": {
+      "tests": [
+        "tests/test_ai.py::test_a01_hinglish_school_pickup_fixed_errand_flexible",
+        "tests/test_ai.py::test_a01_mixed_fuel_needs_present_status_first",
+        "tests/test_ai.py::test_a01_shift_cannot_move_is_fixed",
+        "tests/test_ai.py::test_a01_fuel_without_evidence_and_overwritten_fixed_fall_back",
+        "tests/test_ai.py::test_a01_angithi_present_means_zero_provider_calls",
+        "tests/test_ai.py::test_a01_no_consent_uses_manual_form_without_a_call",
+        "tests/test_ai.py::test_a01_redaction_removes_sentinels_or_refuses"
+      ]
+    },
+    "A02": {
+      "tests": [
+        "tests/test_ai.py::test_a02_explanation_locks_numbers_from_slots",
+        "tests/test_ai.py::test_a02_invalid_explanations_fall_back",
+        "tests/test_ai.py::test_a02_car_still_ran_requires_trip_ran",
+        "tests/test_ai.py::test_a02_missing_hour_requires_unknown_value",
+        "tests/test_ai.py::test_a02_template_needs_no_provider_call"
+      ]
+    },
+    "A03": {
+      "tests": [
+        "tests/test_ai.py::test_a03_plants_question_grounds_in_plants_passage_with_free_option",
+        "tests/test_ai.py::test_a03_model_answer_must_cite_retrieved_passages",
+        "tests/test_ai.py::test_a03_filter_and_co_gives_gas_limit",
+        "tests/test_ai.py::test_a03_exact_school_closure_abstains_without_a_call",
+        "tests/test_ai.py::test_a03_pasted_notice_never_becomes_a_source",
+        "tests/test_ai.py::test_a03_zero_relevance_abstains_without_a_call",
+        "tests/test_ai.py::test_a03_model_abstention_shape_is_enforced"
+      ]
+    },
+    "A04": {
+      "tests": [
+        "tests/test_ai.py::test_a04_replay_notice_from_public_facts",
+        "tests/test_ai.py::test_a04_after_revocation_the_notice_says_revoked",
+        "tests/test_ai.py::test_a04_closure_message_from_model_is_rejected",
+        "tests/test_ai.py::test_a04_changed_signed_source_changes_the_cache_key"
+      ]
+    },
+    "A05": {
+      "tests": [
+        "tests/test_ai.py::test_a05_anthropic_request_shape",
+        "tests/test_ai.py::test_a05_xai_request_shape_and_success",
+        "tests/test_ai.py::test_a05_provider_failures_fall_back_with_reason",
+        "tests/test_ai.py::test_a05_providers_disabled_until_configured"
+      ]
+    },
+    "A07": {
+      "tests": [
+        "tests/test_ai.py::test_a07_cache_hit_makes_no_second_call",
+        "tests/test_ai.py::test_a07_ttl_expiry_and_profile_revision_invalidate",
+        "tests/test_ai.py::test_a07_reset_erases_and_rejects_late_writes",
+        "tests/test_ai.py::test_a07_concurrent_misses_are_collapsed",
+        "tests/test_ai.py::test_a07_daily_cap_stops_dispatch"
+      ]
+    },
+    "A10": {
+      "tests": [
+        "tests/test_ai.py::test_a10_message_validator_rejects",
+        "tests/test_ai.py::test_a10_message_with_placeholder_passes_and_renders_slot_value"
+      ]
+    },
+    "R13": {
+      "tests": [
+        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+      ]
+    },
+    "R15": {
+      "tests": [
+        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+      ]
+    },
+    "R23": {
+      "tests": [
+        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+      ]
+    },
+    "R36": {
+      "tests": [
+        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+      ]
+    },
+    "R14": {
+      "tests": [
+        "tests/test_ai.py::test_a03_plants_question_grounds_in_plants_passage_with_free_option"
+      ]
+    },
+    "R16": {
+      "tests": [
+        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model",
+        "tests/test_ai.py::test_r16_mask_answer_has_no_percentage_child_fit_or_co_claim"
+      ]
+    },
+    "R24": {
+      "tests": [
+        "tests/test_ai.py::test_r24_copy_claims_no_city_aqi_or_health_benefit_and_no_guilt"
+      ]
+    },
+    "R25": {
+      "tests": [
+        "tests/test_ai.py::test_r25_every_number_comes_from_the_slot_ledger",
+        "tests/test_ai.py::test_a02_explanation_locks_numbers_from_slots"
       ]
     }
   }

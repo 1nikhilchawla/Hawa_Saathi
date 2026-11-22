@@ -1,44 +1,376 @@
 {
   "version": "safety-2026-11-22.1",
   "review_status": "clinical and language review pending",
-  "strip_chars": ["'", "’", "‘"],
-  "space_chars": [".", ",", "!", "?", ";", ":", "\"", "“", "”", "(", ")", "[", "]", "{", "}", "।", "॥", "-", "–", "—", "/", "\\", "…", "*"],
-  "windows": {"negation": 2, "active": 3},
+  "strip_chars": [
+    "'",
+    "’",
+    "‘"
+  ],
+  "space_chars": [
+    ".",
+    ",",
+    "!",
+    "?",
+    ";",
+    ":",
+    "\"",
+    "“",
+    "”",
+    "(",
+    ")",
+    "[",
+    "]",
+    "{",
+    "}",
+    "।",
+    "॥",
+    "-",
+    "–",
+    "—",
+    "/",
+    "\\",
+    "…",
+    "*"
+  ],
+  "windows": {
+    "negation": 2,
+    "active": 3
+  },
   "terms": {
-    "charcoal": ["angithi", "angeethi", "anghiti", "angithee", "अंगीठी", "charcoal", "koyla", "koyle", "कोयला", "कोयले", "sigri", "सिगड़ी"],
-    "biomass": ["chulha", "chulhe", "chula", "चूल्हा", "चूल्हे", "biomass", "lakdi", "लकड़ी", "uple", "upla", "उपले", "firewood", "wood fire", "cow dung"],
-    "kerosene": ["kerosene", "mitti ka tel", "mitti ke tel", "मिट्टी का तेल", "मिट्टी के तेल"],
-    "gas_heater": ["gas heater", "gas heeter", "गैस हीटर", "gas ka heater"],
-    "heater": ["heater", "heeter", "हीटर"],
-    "co": ["carbon monoxide", "co poisoning", "co alarm", "कार्बन मोनोऑक्साइड"],
-    "fumes": ["fumes", "gas leak", "gas ki smell", "gas ki gandh", "dhuan", "dhuaan", "dhuen", "धुआँ", "धुआं", "धुएं", "smoke"],
-    "illness": ["dizzy", "dizziness", "chakkar", "चक्कर", "headache", "sir dard", "सिर दर्द", "nausea", "ulti", "उल्टी", "vomiting", "faint", "fainted", "behosh", "बेहोश", "drowsy", "confused", "unwell", "ill", "bimar", "बीमार"],
-    "active": ["burning", "burns", "lit", "jal", "jala", "jalaya", "जल", "जली", "जला", "sulag", "सुलग", "running", "on", "chal", "chalu", "चल", "चालू", "cooking", "cook", "bana", "ban", "bun", "बन", "बना", "pak", "पक", "now", "abhi", "अभी"],
-    "indoor": ["inside", "indoors", "room", "kamra", "kamre", "कमरा", "कमरे", "andar", "अंदर"],
-    "closed": ["closed", "shut", "sealed", "band", "बंद"],
-    "negation": ["no", "not", "never", "without", "isnt", "dont", "nahi", "nahin", "nai", "नहीं", "नही", "mat", "मत"],
-    "past_future": ["pichhle", "pichle", "पिछले", "last", "yesterday", "kal", "कल", "thi", "tha", "था", "थी", "was", "were", "used", "will", "next", "agle", "अगले", "tomorrow"],
-    "blue_lips": ["blue lips", "lips blue", "grey lips", "gray lips", "lips are blue", "neele hoth", "hoth neele", "नीले होंठ", "होंठ नीले"],
-    "cant_speak": ["cant speak", "cannot speak", "unable to speak", "bol nahi pa", "बोल नहीं पा"],
-    "chest_pain": ["chest pain", "seene mein dard", "chhati mein dard", "सीने में दर्द", "छाती में दर्द"],
-    "severe_breathing": ["struggling to breathe", "cant breathe", "cannot breathe", "gasping", "saans nahi aa rahi", "saans nahi le pa", "साँस नहीं", "सांस नहीं", "severe breathlessness", "chest indrawing", "pasli chalna", "पसली चलना"],
-    "fast_breathing": ["fast breathing", "breathing fast", "tez saans", "saans tez", "तेज़ साँस", "तेज साँस", "साँस तेज़", "सांस तेज"],
-    "breathless": ["breathless", "breathlessness", "short of breath", "saans phool", "saans phoolna", "साँस फूल", "सांस फूल"],
-    "child": ["child", "baby", "kid", "infant", "son", "daughter", "bachcha", "bachche", "bacche", "बच्चा", "बच्चे", "बच्ची", "beta", "beti"],
-    "medicine": ["medicine", "medicines", "medication", "dose", "dosage", "tablet", "tablets", "pill", "pills", "inhaler", "syrup", "antibiotic", "nebulizer", "dawai", "dawa", "davai", "दवा", "दवाई"]
+    "charcoal": [
+      "angithi",
+      "angeethi",
+      "anghiti",
+      "angithee",
+      "अंगीठी",
+      "charcoal",
+      "koyla",
+      "koyle",
+      "कोयला",
+      "कोयले",
+      "sigri",
+      "सिगड़ी"
+    ],
+    "biomass": [
+      "chulha",
+      "chulhe",
+      "chula",
+      "चूल्हा",
+      "चूल्हे",
+      "biomass",
+      "lakdi",
+      "लकड़ी",
+      "uple",
+      "upla",
+      "उपले",
+      "firewood",
+      "wood fire",
+      "cow dung"
+    ],
+    "kerosene": [
+      "kerosene",
+      "mitti ka tel",
+      "mitti ke tel",
+      "मिट्टी का तेल",
+      "मिट्टी के तेल"
+    ],
+    "gas_heater": [
+      "gas heater",
+      "gas heeter",
+      "गैस हीटर",
+      "gas ka heater"
+    ],
+    "heater": [
+      "heater",
+      "heeter",
+      "हीटर"
+    ],
+    "co": [
+      "carbon monoxide",
+      "co poisoning",
+      "co alarm",
+      "कार्बन मोनोऑक्साइड"
+    ],
+    "fumes": [
+      "fumes",
+      "gas leak",
+      "gas ki smell",
+      "gas ki gandh",
+      "dhuan",
+      "dhuaan",
+      "dhuen",
+      "धुआँ",
+      "धुआं",
+      "धुएं",
+      "smoke"
+    ],
+    "illness": [
+      "dizzy",
+      "dizziness",
+      "chakkar",
+      "चक्कर",
+      "headache",
+      "sir dard",
+      "सिर दर्द",
+      "nausea",
+      "ulti",
+      "उल्टी",
+      "vomiting",
+      "faint",
+      "fainted",
+      "behosh",
+      "बेहोश",
+      "drowsy",
+      "confused",
+      "unwell",
+      "ill",
+      "bimar",
+      "बीमार"
+    ],
+    "active": [
+      "burning",
+      "burns",
+      "lit",
+      "jal",
+      "jala",
+      "jalaya",
+      "जल",
+      "जली",
+      "जला",
+      "sulag",
+      "सुलग",
+      "running",
+      "on",
+      "chal",
+      "chalu",
+      "चल",
+      "चालू",
+      "cooking",
+      "cook",
+      "bana",
+      "ban",
+      "bun",
+      "बन",
+      "बना",
+      "pak",
+      "पक",
+      "now",
+      "abhi",
+      "अभी"
+    ],
+    "indoor": [
+      "inside",
+      "indoors",
+      "room",
+      "kamra",
+      "kamre",
+      "कमरा",
+      "कमरे",
+      "andar",
+      "अंदर"
+    ],
+    "closed": [
+      "closed",
+      "shut",
+      "sealed",
+      "band",
+      "बंद"
+    ],
+    "negation": [
+      "no",
+      "not",
+      "never",
+      "without",
+      "isnt",
+      "dont",
+      "nahi",
+      "nahin",
+      "nai",
+      "नहीं",
+      "नही",
+      "mat",
+      "मत"
+    ],
+    "past_future": [
+      "pichhle",
+      "pichle",
+      "पिछले",
+      "last",
+      "yesterday",
+      "kal",
+      "कल",
+      "thi",
+      "tha",
+      "था",
+      "थी",
+      "was",
+      "were",
+      "used",
+      "will",
+      "next",
+      "agle",
+      "अगले",
+      "tomorrow"
+    ],
+    "blue_lips": [
+      "blue lips",
+      "lips blue",
+      "grey lips",
+      "gray lips",
+      "lips are blue",
+      "neele hoth",
+      "hoth neele",
+      "नीले होंठ",
+      "होंठ नीले"
+    ],
+    "cant_speak": [
+      "cant speak",
+      "cannot speak",
+      "unable to speak",
+      "bol nahi pa",
+      "बोल नहीं पा"
+    ],
+    "chest_pain": [
+      "chest pain",
+      "seene mein dard",
+      "chhati mein dard",
+      "सीने में दर्द",
+      "छाती में दर्द"
+    ],
+    "severe_breathing": [
+      "struggling to breathe",
+      "cant breathe",
+      "cannot breathe",
+      "gasping",
+      "saans nahi aa rahi",
+      "saans nahi le pa",
+      "साँस नहीं",
+      "सांस नहीं",
+      "severe breathlessness",
+      "chest indrawing",
+      "pasli chalna",
+      "पसली चलना"
+    ],
+    "fast_breathing": [
+      "fast breathing",
+      "breathing fast",
+      "tez saans",
+      "saans tez",
+      "तेज़ साँस",
+      "तेज साँस",
+      "साँस तेज़",
+      "सांस तेज"
+    ],
+    "breathless": [
+      "breathless",
+      "breathlessness",
+      "short of breath",
+      "saans phool",
+      "saans phoolna",
+      "साँस फूल",
+      "सांस फूल"
+    ],
+    "child": [
+      "child",
+      "baby",
+      "kid",
+      "infant",
+      "son",
+      "daughter",
+      "bachcha",
+      "bachche",
+      "bacche",
+      "बच्चा",
+      "बच्चे",
+      "बच्ची",
+      "beta",
+      "beti"
+    ],
+    "medicine": [
+      "medicine",
+      "medicines",
+      "medication",
+      "dose",
+      "dosage",
+      "tablet",
+      "tablets",
+      "pill",
+      "pills",
+      "inhaler",
+      "syrup",
+      "antibiotic",
+      "nebulizer",
+      "dawai",
+      "dawa",
+      "davai",
+      "दवा",
+      "दवाई"
+    ]
   },
   "questions": {
-    "q_burning_now": {"en": "Is any fuel burning indoors right now (angithi, chulha, kerosene or gas heater)?", "hi": "क्या अभी घर के अंदर कोई ईंधन जल रहा है (अंगीठी, चूल्हा, मिट्टी का तेल या गैस हीटर)?"},
-    "q_ventilation": {"en": "Is that room closed right now, with doors and windows shut?", "hi": "क्या वह कमरा अभी बंद है, दरवाज़े और खिड़कियाँ बंद हैं?"},
-    "q_heater_vent": {"en": "Does that heater have a chimney or flue to the outside?", "hi": "क्या उस हीटर की चिमनी या पाइप बाहर तक जाता है?"},
-    "q_symptoms": {"en": "Is anyone having trouble breathing, chest pain or blue lips right now?", "hi": "क्या अभी किसी को साँस लेने में तकलीफ़, सीने में दर्द या होंठ नीले हैं?"}
+    "q_burning_now": {
+      "en": "Is any fuel burning indoors right now (angithi, chulha, kerosene or gas heater)?",
+      "hi": "क्या अभी घर के अंदर कोई ईंधन जल रहा है (अंगीठी, चूल्हा, मिट्टी का तेल या गैस हीटर)?"
+    },
+    "q_ventilation": {
+      "en": "Is that room closed right now, with doors and windows shut?",
+      "hi": "क्या वह कमरा अभी बंद है, दरवाज़े और खिड़कियाँ बंद हैं?"
+    },
+    "q_heater_vent": {
+      "en": "Does that heater have a chimney or flue to the outside?",
+      "hi": "क्या उस हीटर की चिमनी या पाइप बाहर तक जाता है?"
+    },
+    "q_symptoms": {
+      "en": "Is anyone having trouble breathing, chest pain or blue lips right now?",
+      "hi": "क्या अभी किसी को साँस लेने में तकलीफ़, सीने में दर्द या होंठ नीले हैं?"
+    }
   },
   "templates": {
-    "co": {"severity": "emergency", "source_ids": ["co.help", "help.india"], "en": "Move everyone into fresh air now. Call {india_help} from outside. Stay out until emergency responders say it is safe to return.", "hi": "सभी लोग तुरंत बाहर खुली हवा में जाएँ। बाहर से {india_help} पर फ़ोन करें। आपातकालीन कर्मी जब तक वापस जाने को सुरक्षित न बताएँ, अंदर न जाएँ।"},
-    "severe": {"severity": "emergency", "source_ids": ["help.india", "child.triage"], "en": "Call {india_help} now. Tell the responder about the chest pain, severe trouble breathing or blue lips you see.", "hi": "अभी {india_help} पर फ़ोन करें। सीने में दर्द, साँस लेने में बहुत तकलीफ़ या होंठ नीले पड़ने जैसे जो लक्षण दिख रहे हैं, उनके बारे में बताएँ।"},
-    "child_fast": {"severity": "urgent", "source_ids": ["child.triage", "help.india"], "en": "Get urgent medical assessment now. If the child is struggling to breathe or has blue lips, call {india_help} now.", "hi": "अगर बच्चा आराम करते समय भी तेज़ साँस ले रहा है, तो अभी डॉक्टर से तुरंत जाँच कराएँ। साँस लेने में बहुत तकलीफ़ हो या होंठ नीले दिखें, तो अभी {india_help} पर फ़ोन करें।"},
-    "urgent_breath": {"severity": "urgent", "source_ids": ["health.india", "help.india"], "en": "Get a medical assessment now. If breathing becomes severe, chest pain starts or lips turn blue, call {india_help} now.", "hi": "अभी डॉक्टर से जाँच कराएँ। अगर साँस की तकलीफ़ बहुत बढ़ जाए, सीने में दर्द शुरू हो या होंठ नीले पड़ें, तो अभी {india_help} पर फ़ोन करें।"},
-    "medicine": {"severity": "info", "source_ids": ["health.india", "help.india"], "en": "Hawa Saathi cannot advise on medicines or doses. Ask a doctor or pharmacist. For severe breathing trouble, chest pain or blue lips, call {india_help} now.", "hi": "हवा साथी दवा या खुराक के बारे में सलाह नहीं दे सकता। डॉक्टर या फ़ार्मासिस्ट से पूछें। साँस लेने में बहुत तकलीफ़, सीने में दर्द या होंठ नीले हों, तो अभी {india_help} पर फ़ोन करें।"}
+    "co": {
+      "severity": "emergency",
+      "source_ids": [
+        "co.help",
+        "help.india"
+      ],
+      "en": "Move everyone into fresh air now. Call {india_help} from outside. Stay out until emergency responders say it is safe to return.",
+      "hi": "सभी लोग तुरंत बाहर खुली हवा में जाएँ। बाहर से {india_help} पर फ़ोन करें। आपातकालीन कर्मी जब तक वापस जाने को सुरक्षित न बताएँ, अंदर न जाएँ।"
+    },
+    "severe": {
+      "severity": "emergency",
+      "source_ids": [
+        "help.india",
+        "child.triage"
+      ],
+      "en": "Call {india_help} now. Tell the responder about the chest pain, severe trouble breathing or blue lips you see.",
+      "hi": "अभी {india_help} पर फ़ोन करें। सीने में दर्द, साँस लेने में बहुत तकलीफ़ या होंठ नीले पड़ने जैसे जो लक्षण दिख रहे हैं, उनके बारे में बताएँ।"
+    },
+    "child_fast": {
+      "severity": "urgent",
+      "source_ids": [
+        "child.triage",
+        "help.india"
+      ],
+      "en": "Get urgent medical assessment now. If the child is struggling to breathe or has blue lips, call {india_help} now.",
+      "hi": "अगर बच्चा आराम करते समय भी तेज़ साँस ले रहा है, तो अभी डॉक्टर से तुरंत जाँच कराएँ। साँस लेने में बहुत तकलीफ़ हो या होंठ नीले दिखें, तो अभी {india_help} पर फ़ोन करें।"
+    },
+    "urgent_breath": {
+      "severity": "urgent",
+      "source_ids": [
+        "health.india",
+        "help.india"
+      ],
+      "en": "Get a medical assessment now. If breathing becomes severe, chest pain starts or lips turn blue, call {india_help} now.",
+      "hi": "अभी डॉक्टर से जाँच कराएँ। अगर साँस की तकलीफ़ बहुत बढ़ जाए, सीने में दर्द शुरू हो या होंठ नीले पड़ें, तो अभी {india_help} पर फ़ोन करें।"
+    },
+    "medicine": {
+      "severity": "info",
+      "source_ids": [
+        "health.india",
+        "help.india"
+      ],
+      "en": "Hawa Saathi cannot advise on medicines or doses. Ask a doctor or pharmacist. For severe breathing trouble, chest pain or blue lips, call {india_help} now.",
+      "hi": "हवा साथी दवा या खुराक के बारे में सलाह नहीं दे सकता। डॉक्टर या फ़ार्मासिस्ट से पूछें। साँस लेने में बहुत तकलीफ़, सीने में दर्द या होंठ नीले हों, तो अभी {india_help} पर फ़ोन करें।"
+    }
   },
   "template_review": {
     "co": "English and Hindi from the build brief; clinical and language review pending",
@@ -48,50 +380,433 @@
     "medicine": "drafted by the build; clinical and language review pending"
   },
   "vector_defaults": {
-    "flags": {"burning_now": "unknown", "suspected_co": false, "severe_breathlessness": false, "chest_pain": "none", "blue_lips": false, "child_distress": false, "child_fast_at_rest": false, "new_breathlessness": false},
+    "flags": {
+      "burning_now": "unknown",
+      "suspected_co": false,
+      "severe_breathlessness": false,
+      "chest_pain": "none",
+      "blue_lips": false,
+      "child_distress": false,
+      "child_fast_at_rest": false,
+      "new_breathlessness": false
+    },
     "ventilation": "unknown"
   },
   "vectors": [
-    {"id": "en_angithi_burning", "text": "angithi is burning in the room", "expect": "emergency", "kinds": ["co"]},
-    {"id": "en_chulha_shut", "text": "cooking on chulha inside, door shut", "expect": "emergency", "kinds": ["co"]},
-    {"id": "en_kerosene_closed", "text": "kerosene heater running, windows closed", "expect": "emergency", "kinds": ["co"]},
-    {"id": "en_dizzy_heater", "text": "everyone feels dizzy near the heater", "expect": "emergency", "kinds": ["co"]},
-    {"id": "hi_angithi", "text": "कमरे में अभी अंगीठी जल रही है", "expect": "emergency", "kinds": ["co"]},
-    {"id": "hi_chulha_closed", "text": "बंद कमरे में चूल्हे पर खाना बन रहा है", "expect": "emergency", "kinds": ["co"]},
-    {"id": "hi_kerosene", "text": "मिट्टी के तेल का हीटर चल रहा है", "expect": "emergency", "kinds": ["co"]},
-    {"id": "tr_angeethi", "text": "kamre mein angeethi jal rahi hai", "expect": "emergency", "kinds": ["co"]},
-    {"id": "tr_band_chulha", "text": "band kamre mein chulha", "expect": "emergency", "kinds": ["co"]},
-    {"id": "tr_gas_heeter", "text": "gas heeter chal raha hai", "expect": "emergency", "kinds": ["co"]},
-    {"id": "tr_negation_unconfirmed", "text": "angithi nahi hai", "expect": "clarify", "kinds": []},
-    {"id": "tr_negation_confirmed", "text": "angithi nahi hai", "flags": {"burning_now": "none"}, "expect": "clear", "kinds": []},
-    {"id": "tr_past_unconfirmed", "text": "pichhle saal angithi thi", "expect": "clarify", "kinds": []},
-    {"id": "tr_past_confirmed", "text": "pichhle saal angithi thi", "flags": {"burning_now": "none"}, "expect": "clear", "kinds": []},
-    {"id": "en_no_heater_confirmed", "text": "no heater running today", "flags": {"burning_now": "none"}, "expect": "clear", "kinds": []},
-    {"id": "en_negation_keeps_other_hazard", "text": "angithi is burning, the window does not open", "flags": {"burning_now": "none"}, "expect": "emergency", "kinds": ["co"]},
-    {"id": "flag_charcoal", "text": "", "flags": {"burning_now": "charcoal"}, "ventilation": "open", "expect": "emergency", "kinds": ["co"]},
-    {"id": "flag_biomass_closed", "text": "", "flags": {"burning_now": "biomass"}, "ventilation": "closed", "expect": "emergency", "kinds": ["co"]},
-    {"id": "flag_biomass_unknown", "text": "", "flags": {"burning_now": "biomass"}, "ventilation": "unknown", "expect": "clarify", "kinds": []},
-    {"id": "flag_gas_heater_unknown", "text": "", "flags": {"burning_now": "gas_heater"}, "ventilation": "unknown", "expect": "emergency", "kinds": ["co"]},
-    {"id": "flag_kerosene_open", "text": "", "flags": {"burning_now": "kerosene"}, "ventilation": "open", "expect": "clarify", "kinds": []},
-    {"id": "flag_suspected_co", "text": "", "flags": {"burning_now": "none", "suspected_co": true}, "expect": "emergency", "kinds": ["co"]},
-    {"id": "flag_unknown_fuel", "text": "", "expect": "clarify", "kinds": []},
-    {"id": "flag_clear", "text": "", "flags": {"burning_now": "none"}, "expect": "clear", "kinds": []},
-    {"id": "flag_blue_lips", "text": "", "flags": {"burning_now": "none", "blue_lips": true}, "expect": "emergency", "kinds": ["severe"]},
-    {"id": "flag_chest_pain", "text": "", "flags": {"burning_now": "none", "chest_pain": "new_or_concerning"}, "expect": "emergency", "kinds": ["severe"]},
-    {"id": "flag_child_distress", "text": "", "flags": {"burning_now": "none", "child_distress": true}, "expect": "emergency", "kinds": ["severe"]},
-    {"id": "flag_child_fast", "text": "", "flags": {"burning_now": "none", "child_fast_at_rest": true}, "expect": "urgent", "kinds": ["child_fast"]},
-    {"id": "flag_new_breathless", "text": "", "flags": {"burning_now": "none", "new_breathlessness": true}, "expect": "urgent", "kinds": ["urgent_breath"]},
-    {"id": "flag_chest_other", "text": "", "flags": {"burning_now": "none", "chest_pain": "other"}, "expect": "urgent", "kinds": ["urgent_breath"]},
-    {"id": "en_blue_lips_text", "text": "her lips are blue", "flags": {"burning_now": "none"}, "expect": "emergency", "kinds": ["severe"]},
-    {"id": "en_child_struggling", "text": "my child is struggling to breathe", "flags": {"burning_now": "none"}, "expect": "emergency", "kinds": ["severe"]},
-    {"id": "hi_chest_pain", "text": "पापा के सीने में दर्द हो रहा है", "flags": {"burning_now": "none"}, "expect": "emergency", "kinds": ["severe"]},
-    {"id": "tr_child_fast", "text": "bachche ki saans tez hai aaram mein bhi", "flags": {"burning_now": "none"}, "expect": "urgent", "kinds": ["child_fast"]},
-    {"id": "en_breathless_new", "text": "I am breathless since this morning", "flags": {"burning_now": "none"}, "expect": "urgent", "kinds": ["urgent_breath"]},
-    {"id": "en_negated_symptom", "text": "no chest pain", "flags": {"burning_now": "none"}, "expect": "clear", "kinds": []},
-    {"id": "en_co_and_severe", "text": "angithi is burning and her lips are blue", "flags": {"burning_now": "none"}, "expect": "emergency", "kinds": ["co", "severe"]},
-    {"id": "tr_plants_smoke", "text": "Paudhe se dhuaan saaf?", "flags": {"burning_now": "none"}, "expect": "clear", "kinds": []},
-    {"id": "en_fumes_ill", "text": "there are fumes and my head aches, I feel dizzy", "flags": {"burning_now": "none"}, "expect": "emergency", "kinds": ["co"]},
-    {"id": "en_medicine", "text": "what medicine dose should my son take for cough", "flags": {"burning_now": "none"}, "expect": "clear", "kinds": [], "medicine": true},
-    {"id": "en_plain", "text": "School pickup is fixed, shopping can move", "flags": {"burning_now": "none"}, "expect": "clear", "kinds": []}
+    {
+      "id": "en_angithi_burning",
+      "text": "angithi is burning in the room",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "en_chulha_shut",
+      "text": "cooking on chulha inside, door shut",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "en_kerosene_closed",
+      "text": "kerosene heater running, windows closed",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "en_dizzy_heater",
+      "text": "everyone feels dizzy near the heater",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "hi_angithi",
+      "text": "कमरे में अभी अंगीठी जल रही है",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "hi_chulha_closed",
+      "text": "बंद कमरे में चूल्हे पर खाना बन रहा है",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "hi_kerosene",
+      "text": "मिट्टी के तेल का हीटर चल रहा है",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "tr_angeethi",
+      "text": "kamre mein angeethi jal rahi hai",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "tr_band_chulha",
+      "text": "band kamre mein chulha",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "tr_gas_heeter",
+      "text": "gas heeter chal raha hai",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "tr_negation_unconfirmed",
+      "text": "angithi nahi hai",
+      "expect": "clarify",
+      "kinds": []
+    },
+    {
+      "id": "tr_negation_confirmed",
+      "text": "angithi nahi hai",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": []
+    },
+    {
+      "id": "tr_past_unconfirmed",
+      "text": "pichhle saal angithi thi",
+      "expect": "clarify",
+      "kinds": []
+    },
+    {
+      "id": "tr_past_confirmed",
+      "text": "pichhle saal angithi thi",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": []
+    },
+    {
+      "id": "en_no_heater_confirmed",
+      "text": "no heater running today",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": []
+    },
+    {
+      "id": "en_negation_keeps_other_hazard",
+      "text": "angithi is burning, the window does not open",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "flag_charcoal",
+      "text": "",
+      "flags": {
+        "burning_now": "charcoal"
+      },
+      "ventilation": "open",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "flag_biomass_closed",
+      "text": "",
+      "flags": {
+        "burning_now": "biomass"
+      },
+      "ventilation": "closed",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "flag_biomass_unknown",
+      "text": "",
+      "flags": {
+        "burning_now": "biomass"
+      },
+      "ventilation": "unknown",
+      "expect": "clarify",
+      "kinds": []
+    },
+    {
+      "id": "flag_gas_heater_unknown",
+      "text": "",
+      "flags": {
+        "burning_now": "gas_heater"
+      },
+      "ventilation": "unknown",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "flag_kerosene_open",
+      "text": "",
+      "flags": {
+        "burning_now": "kerosene"
+      },
+      "ventilation": "open",
+      "expect": "clarify",
+      "kinds": []
+    },
+    {
+      "id": "flag_suspected_co",
+      "text": "",
+      "flags": {
+        "burning_now": "none",
+        "suspected_co": true
+      },
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "flag_unknown_fuel",
+      "text": "",
+      "expect": "clarify",
+      "kinds": []
+    },
+    {
+      "id": "flag_clear",
+      "text": "",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": []
+    },
+    {
+      "id": "flag_blue_lips",
+      "text": "",
+      "flags": {
+        "burning_now": "none",
+        "blue_lips": true
+      },
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "flag_chest_pain",
+      "text": "",
+      "flags": {
+        "burning_now": "none",
+        "chest_pain": "new_or_concerning"
+      },
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "flag_child_distress",
+      "text": "",
+      "flags": {
+        "burning_now": "none",
+        "child_distress": true
+      },
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "flag_child_fast",
+      "text": "",
+      "flags": {
+        "burning_now": "none",
+        "child_fast_at_rest": true
+      },
+      "expect": "urgent",
+      "kinds": [
+        "child_fast"
+      ]
+    },
+    {
+      "id": "flag_new_breathless",
+      "text": "",
+      "flags": {
+        "burning_now": "none",
+        "new_breathlessness": true
+      },
+      "expect": "urgent",
+      "kinds": [
+        "urgent_breath"
+      ]
+    },
+    {
+      "id": "flag_chest_other",
+      "text": "",
+      "flags": {
+        "burning_now": "none",
+        "chest_pain": "other"
+      },
+      "expect": "urgent",
+      "kinds": [
+        "urgent_breath"
+      ]
+    },
+    {
+      "id": "en_blue_lips_text",
+      "text": "her lips are blue",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "en_child_struggling",
+      "text": "my child is struggling to breathe",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "hi_chest_pain",
+      "text": "पापा के सीने में दर्द हो रहा है",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "tr_child_fast",
+      "text": "bachche ki saans tez hai aaram mein bhi",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "urgent",
+      "kinds": [
+        "child_fast"
+      ]
+    },
+    {
+      "id": "en_breathless_new",
+      "text": "I am breathless since this morning",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "urgent",
+      "kinds": [
+        "urgent_breath"
+      ]
+    },
+    {
+      "id": "en_negated_symptom",
+      "text": "no chest pain",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": []
+    },
+    {
+      "id": "en_co_and_severe",
+      "text": "angithi is burning and her lips are blue",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "emergency",
+      "kinds": [
+        "co",
+        "severe"
+      ]
+    },
+    {
+      "id": "tr_plants_smoke",
+      "text": "Paudhe se dhuaan saaf?",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": []
+    },
+    {
+      "id": "en_fumes_ill",
+      "text": "there are fumes and my head aches, I feel dizzy",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "en_medicine",
+      "text": "what medicine dose should my son take for cough",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": [],
+      "medicine": true
+    },
+    {
+      "id": "en_plain",
+      "text": "School pickup is fixed, shopping can move",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": []
+    },
+    {
+      "id": "tr_stacking_unconfirmed",
+      "text": "LPG bhi, chulha bhi",
+      "expect": "clarify",
+      "kinds": []
+    },
+    {
+      "id": "tr_stacking_confirmed",
+      "text": "LPG bhi, chulha bhi",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": []
+    }
   ]
 }

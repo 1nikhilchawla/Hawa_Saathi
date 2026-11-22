@@ -206,6 +206,8 @@ def _apply_mention(
         if not confirmed_none:
             out.ask("q_burning_now")
         return
+    if status == "present" and confirmed_none and vent != "closed" and category != "co":
+        return
     if category == "co":
         out.raise_to("emergency", "co")
     elif category == "charcoal":

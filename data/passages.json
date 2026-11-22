@@ -1,0 +1,276 @@
+{
+  "version": "corpus-2026-11-22.1",
+  "note": "Original short summaries written for this build, each with its source link and locator. No claim beyond the source. Review pending.",
+  "synonyms": {
+    "plant": "plants",
+    "plants": "plants",
+    "paudha": "plants",
+    "paudhe": "plants",
+    "paudhon": "plants",
+    "पौधा": "plants",
+    "पौधे": "plants",
+    "पौधों": "plants",
+    "houseplant": "plants",
+    "smoke": "smoke",
+    "dhuan": "smoke",
+    "dhuaan": "smoke",
+    "dhuen": "smoke",
+    "धुआं": "smoke",
+    "धुआँ": "smoke",
+    "धुएं": "smoke",
+    "smog": "smoke",
+    "pollution": "smoke",
+    "pradushan": "smoke",
+    "प्रदूषण": "smoke",
+    "clean": "clean",
+    "saaf": "clean",
+    "साफ": "clean",
+    "साफ़": "clean",
+    "remove": "clean",
+    "purify": "clean",
+    "filter": "filter",
+    "filters": "filter",
+    "hepa": "filter",
+    "purifier": "filter",
+    "purifiers": "filter",
+    "cleaner": "filter",
+    "gas": "gas",
+    "co": "gas",
+    "monoxide": "gas",
+    "fumes": "gas",
+    "cooking": "cooking",
+    "cook": "cooking",
+    "khana": "cooking",
+    "खाना": "cooking",
+    "meal": "cooking",
+    "chulha": "cooking",
+    "चूल्हा": "cooking",
+    "stove": "cooking",
+    "lpg": "lpg",
+    "cylinder": "lpg",
+    "grap": "grap",
+    "stage": "grap",
+    "order": "grap",
+    "orders": "grap",
+    "caqm": "grap",
+    "restrictions": "grap",
+    "school": "school",
+    "schools": "school",
+    "स्कूल": "school",
+    "class": "school",
+    "classes": "school",
+    "delhi": "ncr",
+    "ncr": "ncr",
+    "दिल्ली": "ncr",
+    "outdoor": "activity",
+    "outside": "activity",
+    "bahar": "activity",
+    "बाहर": "activity",
+    "exercise": "activity",
+    "run": "activity",
+    "running": "activity",
+    "walk": "activity",
+    "jogging": "activity",
+    "incense": "incense",
+    "agarbatti": "incense",
+    "अगरबत्ती": "incense",
+    "dhoop": "incense",
+    "coil": "incense",
+    "coils": "incense",
+    "candle": "incense",
+    "candles": "incense",
+    "ozone": "ozone",
+    "ionizer": "ozone",
+    "ioniser": "ozone",
+    "ionizers": "ozone",
+    "mask": "mask",
+    "masks": "mask",
+    "n95": "mask",
+    "मास्क": "mask",
+    "wiring": "wiring",
+    "wire": "wiring",
+    "diy": "wiring",
+    "recirculation": "recirc",
+    "recirculate": "recirc",
+    "recirc": "recirc",
+    "number": "callnum",
+    "call": "callnum",
+    "helpline": "callnum",
+    "emergency": "callnum"
+  },
+  "faq": [
+    {
+      "id": "faq.ozone",
+      "all": [
+        "ozone"
+      ],
+      "disposition": "answer"
+    },
+    {
+      "id": "faq.incense",
+      "all": [
+        "incense"
+      ],
+      "disposition": "answer"
+    },
+    {
+      "id": "faq.mask",
+      "all": [
+        "mask"
+      ],
+      "disposition": "answer"
+    },
+    {
+      "id": "faq.wiring",
+      "all": [
+        "wiring"
+      ],
+      "disposition": "abstain"
+    },
+    {
+      "id": "faq.recirc",
+      "all": [
+        "recirc"
+      ],
+      "disposition": "abstain"
+    },
+    {
+      "id": "faq.call",
+      "all": [
+        "callnum"
+      ],
+      "disposition": "answer"
+    }
+  ],
+  "passages": [
+    {
+      "id": "plants_p",
+      "source_id": "plants.review",
+      "topic": "plants",
+      "jurisdiction": "international guidance",
+      "audience": "public",
+      "effective_from": null,
+      "effective_until": null,
+      "approved_claim_ids": [
+        "plants_limit"
+      ],
+      "summary": "A review of chamber studies found that, in real rooms, ordinary potted plants remove pollutants far too slowly to matter next to normal air exchange. Plants are not particle filters.",
+      "summary_hi": "चैंबर अध्ययनों की एक समीक्षा के अनुसार असली कमरों में साधारण गमले वाले पौधे प्रदूषक इतनी धीमी गति से हटाते हैं कि हवा के सामान्य आदान-प्रदान के आगे उनका असर नगण्य है। पौधे कणों का फ़िल्टर नहीं हैं।",
+      "locator": "abstract",
+      "review_status": "draft — pending review",
+      "keywords": [
+        "plants",
+        "clean",
+        "smoke"
+      ]
+    },
+    {
+      "id": "filter_p",
+      "source_id": "room.epa",
+      "topic": "filter",
+      "jurisdiction": "international guidance",
+      "audience": "public",
+      "effective_from": null,
+      "effective_until": null,
+      "approved_claim_ids": [
+        "filter_particles",
+        "filter_gas_limit"
+      ],
+      "summary": "Mechanical portable air cleaners, such as HEPA units, remove particles from room air. They do not remove gases such as carbon monoxide. Devices that make ozone should be avoided.",
+      "summary_hi": "यांत्रिक पोर्टेबल एयर क्लीनर, जैसे HEPA वाले, कमरे की हवा से कण हटाते हैं। वे कार्बन मोनोऑक्साइड जैसी गैसें नहीं हटाते। ओज़ोन बनाने वाले उपकरणों से बचना चाहिए।",
+      "locator": "portable air cleaners section",
+      "review_status": "draft — pending review",
+      "keywords": [
+        "filter",
+        "clean",
+        "gas",
+        "smoke"
+      ]
+    },
+    {
+      "id": "cooking_p",
+      "source_id": "ef.meal",
+      "topic": "cooking",
+      "jurisdiction": "india",
+      "audience": "public",
+      "effective_from": null,
+      "effective_until": null,
+      "approved_claim_ids": [
+        "cooking_scope"
+      ],
+      "summary": "In an Indian field study of household stoves, in-use PM2.5 emitted per kilogram of fuel was lower for LPG than for traditional solid-fuel stoves. The study measured cooking emissions in its sampled homes; it did not measure personal exposure.",
+      "summary_hi": "घरेलू चूल्हों पर एक भारतीय फ़ील्ड अध्ययन में, प्रति किलो ईंधन निकलने वाला PM2.5 पारंपरिक ठोस-ईंधन चूल्हों की तुलना में LPG के लिए कम था। अध्ययन ने अपने नमूना घरों में खाना पकाने का उत्सर्जन मापा, व्यक्तिगत संपर्क नहीं।",
+      "locator": "§3.2–3.3",
+      "review_status": "draft — pending review",
+      "keywords": [
+        "cooking",
+        "lpg",
+        "smoke"
+      ]
+    },
+    {
+      "id": "order_p",
+      "source_id": "order.invoke",
+      "topic": "grap",
+      "jurisdiction": "delhi_ncr",
+      "audience": "public",
+      "effective_from": "2026-11-06",
+      "effective_until": null,
+      "approved_claim_ids": [
+        "order_asof"
+      ],
+      "summary": "CAQM invoked GRAP Stage III for Delhi NCR and later revoked it; Stages I and II continued after the revocation. The dates shown come from the signed order records.",
+      "summary_hi": "CAQM ने दिल्ली NCR के लिए GRAP चरण III लागू किया और बाद में उसे वापस लिया; वापसी के बाद चरण I और II जारी रहे। दिखाई गई तारीखें हस्ताक्षरित आदेश रिकॉर्ड से हैं।",
+      "locator": "signed invocation and revocation orders",
+      "review_status": "draft — pending review",
+      "keywords": [
+        "grap",
+        "ncr"
+      ]
+    },
+    {
+      "id": "scope_p",
+      "source_id": "order.revoke",
+      "topic": "jurisdiction",
+      "jurisdiction": "delhi_ncr",
+      "audience": "public",
+      "effective_from": null,
+      "effective_until": null,
+      "approved_claim_ids": [
+        "jurisdiction"
+      ],
+      "summary": "GRAP orders apply to Delhi NCR. Whether a particular school runs physical classes depends on the education authority's circular for that school, not on the GRAP stage alone.",
+      "summary_hi": "GRAP आदेश दिल्ली NCR पर लागू होते हैं। कोई विशेष स्कूल भौतिक कक्षाएँ चलाएगा या नहीं, यह उस स्कूल के लिए शिक्षा प्राधिकरण के परिपत्र पर निर्भर है, केवल GRAP चरण पर नहीं।",
+      "locator": "order scope; Directorate of Education circular",
+      "review_status": "draft — pending review",
+      "keywords": [
+        "grap",
+        "school",
+        "ncr"
+      ]
+    },
+    {
+      "id": "activity_p",
+      "source_id": "health.india",
+      "topic": "activity",
+      "jurisdiction": "india",
+      "audience": "public",
+      "effective_from": null,
+      "effective_until": null,
+      "approved_claim_ids": [
+        "activity_limit",
+        "source_control"
+      ],
+      "summary": "The national advisory asks people to reduce strenuous outdoor activity when air quality is poor and to avoid burning things indoors, such as incense or solid fuel, where they can.",
+      "summary_hi": "राष्ट्रीय सलाह के अनुसार हवा खराब होने पर बाहर ज़ोरदार गतिविधि कम करें और जहाँ संभव हो घर के अंदर अगरबत्ती या ठोस ईंधन जैसी चीज़ें न जलाएँ।",
+      "locator": "advisory annex: do's and don'ts",
+      "review_status": "draft — pending review",
+      "keywords": [
+        "activity",
+        "incense",
+        "smoke",
+        "clean"
+      ]
+    }
+  ]
+}

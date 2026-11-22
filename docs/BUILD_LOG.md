@@ -69,3 +69,38 @@ Times are wall-clock IST on 2026-11-22, measured with `Get-Date` on the build ma
 **Open issues**
 - A "Severe day" has no separately sourced advisory in this data; R12 is enforced on Stage III
   days (strenuous outdoor activity is never ranked while a GRAP stage is active or unverified).
+
+## P4 · GenAI (ends 19:53)
+
+**Built**
+- `app/llm/port.py`: provider port with Anthropic Messages (`output_config.format` json_schema,
+  `anthropic-version: 2023-06-01`, no beta header, no tools) and xAI chat completions
+  (`response_format` strict json_schema); one attempt, 5 s deadline, no retry; disabled provider
+  until `ENABLE_PAID_AI=true` and a key exist. System prompt = base verbatim + newline + suffix.
+- `app/llm/validate.py`: portable schema-subset validator, semantic validators for all four tasks,
+  `message` validator (length, digits in every script via Unicode `Nd`, links, placeholders,
+  script, deny-list).
+- `app/llm/tasks.py`: `AIService` (safety gate → deterministic prep → consent → daily cap →
+  HMAC cache with TTL/LRU/single-flight/reset generations → provider → validate → render),
+  local redaction for task (a), template fallbacks, fixed-FAQ bypass, school abstention.
+- `app/retrieval/index.py`: keyword retrieval with reviewed synonyms, filters, top 3, abstain.
+- `data/passages.json` (6 original summaries, EN + HI draft), `data/copy.json` clause bank (EN +
+  HI draft), `tests/fixtures/model.json` (simulated envelopes, labelled simulated).
+
+**Tests:** pytest 209 passed / 0 failed / 0 skipped. Vitest 45 passed (two new shared safety
+vectors). Coverage: llm/port 84 %, llm/tasks 93 %, llm/validate 82 %, retrieval 89 %.
+
+**Deviations / open issues**
+- Kit `contracts/explain.schema.json` and `notice.schema.json` had no `message` field; §8.6 of
+  the build prompt has it, so `message` (type string, required) was added to both files.
+- Safety gate refinement (both runtimes): a bare fuel mention with no verb ("LPG bhi, chulha
+  bhi") clears once the adult has confirmed `burning_now = none`, unless the room is closed.
+- Redaction treats a capitalised mid-sentence word as a possible name and refuses to send; a
+  lowercase name typed in Hinglish cannot be detected, so it would be sent to the provider
+  (only with explicit consent). Documented limitation.
+- Required message placeholders are those of headline phrases (contact, trip, meal, room);
+  zero states are carried by their clauses.
+- Passages are "draft — pending review"; retrieval excludes only rejected/withdrawn passages,
+  otherwise nothing could be served. The UI shows the draft label.
+- **STOP point reached:** no live provider call made. No `ANTHROPIC_API_KEY` or `XAI_API_KEY` on
+  this machine; model ID `claude-haiku-5-5` not yet confirmed via `GET /v1/models`. A08 not run.
