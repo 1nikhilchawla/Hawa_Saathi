@@ -17,6 +17,10 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Literal, cast
 
+from pydantic import TypeAdapter
+
+from app.models import Source
+
 ROOT = Path(__file__).resolve().parents[1]
 CONSTANTS_PATH = ROOT / "config" / "constants.json"
 DATA_DIR = ROOT / "data"
@@ -211,6 +215,14 @@ def registry() -> Registry:
 def load_json(name: str) -> dict[str, object]:
     """Read one JSON document from `data/`."""
     return cast(dict[str, object], json.loads((DATA_DIR / name).read_text(encoding="utf-8")))
+
+
+@lru_cache(maxsize=1)
+def sources_by_id() -> Mapping[str, Source]:
+    """Return validated source records keyed by ID."""
+    raw = json.dumps(load_json("sources.json")["sources"])
+    records = TypeAdapter(list[Source]).validate_json(raw)
+    return MappingProxyType({s.id: s for s in records})
 
 
 Provider = Literal["anthropic", "xai"]

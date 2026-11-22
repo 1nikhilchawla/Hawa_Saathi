@@ -19,6 +19,7 @@
     {"name": "round_trip", "value": "3", "unit": "decimal places", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "display only, ROUND_HALF_UP", "locator": null},
     {"name": "round_meal", "value": "2", "unit": "decimal places", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "display only, ROUND_HALF_UP", "locator": null},
     {"name": "round_cadr", "value": "0", "unit": "decimal places", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "display only, ROUND_HALF_UP", "locator": null},
+    {"name": "round_distance", "value": "1", "unit": "decimal places", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "display only, ROUND_HALF_UP", "locator": null},
     {"name": "round_concentration", "value": "2", "unit": "decimal places", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "display only for a published hourly value", "locator": null},
     {"name": "obs_age", "value": "2", "unit": "h", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: Latest mode observation age at interval end", "locator": null},
     {"name": "forecast_age", "value": "2", "unit": "h", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: Latest mode forecast fetch age", "locator": null},
@@ -47,6 +48,7 @@
     {"name": "forecast_days", "value": "2", "unit": "days", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "Open-Meteo forecast horizon", "locator": null},
     {"name": "forecast_past_days", "value": "1", "unit": "days", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "Open-Meteo prior day for overlap", "locator": null},
     {"name": "max_passages", "value": "3", "unit": "passages", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: retrieved passages", "locator": null},
+    {"name": "earth_radius_km", "value": "6371", "unit": "km", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "design approximation: mean Earth radius for station-distance QA", "locator": null},
     {"name": "message_max_chars", "value": "400", "unit": "chars", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: AI message field", "locator": null}
   ]
 }

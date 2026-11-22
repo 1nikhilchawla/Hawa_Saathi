@@ -1,24 +1,185 @@
 {
   "version": "sources-2026-11-22.1",
   "sources": [
-    {"id": "obs.av.nov", "publisher": "CPCB / DPCC monitoring; file distributed by EnviroCatalysts, India Air Quality Portal", "year": 2026, "url": "https://airquality.aqmsat.com/downloads", "locator": "Hourly station readings, PM2.5, Delhi, 2026-11-12, column 'Anand Vihar, Delhi - DPCC'", "retrieved_on": "2026-11-22", "jurisdiction": "delhi_ncr"},
-    {"id": "obs.live", "publisher": "CPCB via OpenAQ", "year": 2026, "url": "https://explore.openaq.org/locations/235", "locator": "OpenAQ v3 location 235, PM2.5 sensor hours", "retrieved_on": null, "jurisdiction": "delhi_ncr"},
-    {"id": "cams.model", "publisher": "Open-Meteo Air Quality API; Copernicus Atmosphere Monitoring Service (CAMS global)", "year": 2026, "url": "https://open-meteo.com/en/docs/air-quality-api", "locator": "hourly pm2_5, domains=cams_global (regional model, ~45 km)", "retrieved_on": null, "jurisdiction": "global"},
-    {"id": "cpcb.naqi", "publisher": "Central Pollution Control Board", "year": 2014, "url": "https://airquality.cpcb.gov.in/ccr_docs/FINAL-REPORT_AQI_.pdf", "locator": "National Air Quality Index categories", "retrieved_on": null, "jurisdiction": "india"},
-    {"id": "ef.meal", "publisher": "Islam et al.", "year": 2021, "url": "https://depts.washington.edu/airqual/Marshall_135.pdf", "locator": "§3.2–3.3, Fig. 1 (printed p. 5)", "retrieved_on": null, "jurisdiction": "india"},
-    {"id": "ef.car", "publisher": "Commission for Air Quality Management (CAQM), NCR emission-inventory framework", "year": 2025, "url": "https://caqm.nic.in/WriteReadData/LINKS/EI_Framework_Final902d150f-8f45-4472-b17b-eeac2ee92b3a.pdf", "locator": "table 4.1, Car / BS-VI / Diesel, PM2.5", "retrieved_on": null, "jurisdiction": "delhi_ncr"},
-    {"id": "room.epa", "publisher": "US Environmental Protection Agency", "year": 2026, "url": "https://www.epa.gov/system/files/documents/2026-06/wildfire-guide-for-public-health-officials-2026.pdf", "locator": "portable air cleaners and smoke CADR sizing", "retrieved_on": null, "jurisdiction": "international guidance"},
-    {"id": "health.india", "publisher": "Ministry of Health and Family Welfare / NCDC", "year": 2025, "url": "https://ncdc.mohfw.gov.in/wp-content/uploads/2025/11/Ministrys-DO-dated-01.11.2025.pdf", "locator": "D.O. dated 01.11.2025, public advisory on air pollution", "retrieved_on": null, "jurisdiction": "india"},
-    {"id": "help.india", "publisher": "Ministry of Home Affairs, Emergency Response Support System", "year": 2026, "url": "https://www.mha.gov.in/emergency-response-support-system-erss", "locator": "ERSS single emergency number", "retrieved_on": null, "jurisdiction": "india"},
-    {"id": "co.help", "publisher": "NHS", "year": 2026, "url": "https://www.nhs.uk/conditions/carbon-monoxide-poisoning/", "locator": "Carbon monoxide poisoning: what to do", "retrieved_on": null, "jurisdiction": "international guidance"},
-    {"id": "child.triage", "publisher": "National Health Mission, F-IMNCI", "year": 2023, "url": "https://nhm.gov.in/images/pdf/programmes/child-health/guidelines/Revised-F-IMNCI-Modules-2023/FIMNCI-Chart-Booklet-2023.pdf", "locator": "chart booklet: fast breathing and chest indrawing", "retrieved_on": null, "jurisdiction": "india"},
-    {"id": "plants.review", "publisher": "Cummings & Waring", "year": 2020, "url": "https://pubmed.ncbi.nlm.nih.gov/31695112/", "locator": "J Expo Sci Environ Epidemiol 2020; abstract", "retrieved_on": null, "jurisdiction": "international guidance"},
-    {"id": "si.time", "publisher": "BIPM, SI Brochure 9th edition", "year": 2019, "url": "https://www.bipm.org/en/publications/si-brochure", "locator": "non-SI units accepted for use with the SI: minute, hour", "retrieved_on": null, "jurisdiction": "international"},
-    {"id": "order.invoke", "publisher": "Commission for Air Quality Management (CAQM)", "year": 2026, "url": "https://caqm.nic.in/FileUploadDomain/WebsiteDocument/GRAP/GRAP%20Orders/e93ab81c-af66-4c41-a6b1-41bdd4a8ff28.pdf", "locator": "GRAP order issued 2026-11-06 invoking Stage III", "retrieved_on": null, "jurisdiction": "delhi_ncr"},
-    {"id": "order.revoke", "publisher": "Commission for Air Quality Management (CAQM), enclosed in Delhi Directorate of Education circular", "year": 2026, "url": "https://edudel.nic.in/mis/misadmin/frmCircular_pdf_File.aspx?id=01000000C12CD5E97758543229288BFF4F21FD3AE4C16B2967E0E43FBF163EBC595C2C37C9B7AF4F5F70B31011E2F562FCC9CA38", "locator": "GRAP order issued 2026-11-17 revoking Stage III; paragraphs 5–7 retain the 30 Oct direction", "retrieved_on": null, "jurisdiction": "delhi_ncr"},
-    {"id": "edu.revoke", "publisher": "Delhi Directorate of Education", "year": 2026, "url": "https://edudel.nic.in/mis/misadmin/frmCircular_pdf_File.aspx?id=01000000C12CD5E97758543229288BFF4F21FD3AE4C16B2967E0E43FBF163EBC595C2C37C9B7AF4F5F70B31011E2F562FCC9CA38", "locator": "circular dated 2026-11-17: covered schools resume physical classes", "retrieved_on": null, "jurisdiction": "delhi"},
-    {"id": "order.oct30", "publisher": "Commission for Air Quality Management (CAQM)", "year": 2026, "url": "https://edudel.nic.in/mis/misadmin/frmCircular_pdf_File.aspx?id=01000000C12CD5E97758543229288BFF4F21FD3AE4C16B2967E0E43FBF163EBC595C2C37C9B7AF4F5F70B31011E2F562FCC9CA38", "locator": "direction of 2026-10-30 (5–20 Nov), as retained by paragraphs 5–7 of the 17 Nov order; details not read", "retrieved_on": null, "jurisdiction": "delhi_ncr"},
-    {"id": "contract.build", "publisher": "Hawa Saathi build contract", "year": 2026, "url": "local:config/constants.json", "locator": "design thresholds in config/constants.json", "retrieved_on": null, "jurisdiction": "build"},
-    {"id": "input.demo", "publisher": "Hawa Saathi demo household preset", "year": 2026, "url": "local:data/demo.json", "locator": "simulated inputs in data/demo.json", "retrieved_on": null, "jurisdiction": "build"}
+    {
+      "id": "obs.av.nov",
+      "publisher": "CPCB / DPCC monitoring; file distributed by EnviroCatalysts, India Air Quality Portal",
+      "year": 2026,
+      "url": "https://airquality.aqmsat.com/downloads",
+      "locator": "Hourly station readings, PM2.5, Delhi, 2026-11-12, column 'Anand Vihar, Delhi - DPCC'",
+      "retrieved_on": "2026-11-22",
+      "jurisdiction": "delhi_ncr"
+    },
+    {
+      "id": "obs.live",
+      "publisher": "CPCB via OpenAQ",
+      "year": 2026,
+      "url": "https://explore.openaq.org/locations/235",
+      "locator": "OpenAQ v3 location 235, PM2.5 sensor hours",
+      "retrieved_on": null,
+      "jurisdiction": "delhi_ncr"
+    },
+    {
+      "id": "cams.model",
+      "publisher": "Open-Meteo Air Quality API; Copernicus Atmosphere Monitoring Service (CAMS global)",
+      "year": 2026,
+      "url": "https://open-meteo.com/en/docs/air-quality-api",
+      "locator": "hourly pm2_5, domains=cams_global (regional model, ~45 km)",
+      "retrieved_on": null,
+      "jurisdiction": "global"
+    },
+    {
+      "id": "cpcb.naqi",
+      "publisher": "Central Pollution Control Board",
+      "year": 2014,
+      "url": "https://airquality.cpcb.gov.in/ccr_docs/FINAL-REPORT_AQI_.pdf",
+      "locator": "National Air Quality Index categories",
+      "retrieved_on": null,
+      "jurisdiction": "india"
+    },
+    {
+      "id": "ef.meal",
+      "publisher": "Islam et al.",
+      "year": 2021,
+      "url": "https://depts.washington.edu/airqual/Marshall_135.pdf",
+      "locator": "§3.2–3.3, Fig. 1 (printed p. 5)",
+      "retrieved_on": null,
+      "jurisdiction": "india"
+    },
+    {
+      "id": "ef.car",
+      "publisher": "Commission for Air Quality Management (CAQM), NCR emission-inventory framework",
+      "year": 2025,
+      "url": "https://caqm.nic.in/WriteReadData/LINKS/EI_Framework_Final902d150f-8f45-4472-b17b-eeac2ee92b3a.pdf",
+      "locator": "table 4.1, Car / BS-VI / Diesel, PM2.5",
+      "retrieved_on": null,
+      "jurisdiction": "delhi_ncr"
+    },
+    {
+      "id": "room.epa",
+      "publisher": "US Environmental Protection Agency",
+      "year": 2026,
+      "url": "https://www.epa.gov/system/files/documents/2026-06/wildfire-guide-for-public-health-officials-2026.pdf",
+      "locator": "portable air cleaners and smoke CADR sizing",
+      "retrieved_on": null,
+      "jurisdiction": "international guidance"
+    },
+    {
+      "id": "health.india",
+      "publisher": "Ministry of Health and Family Welfare / NCDC",
+      "year": 2025,
+      "url": "https://ncdc.mohfw.gov.in/wp-content/uploads/2025/11/Ministrys-DO-dated-01.11.2025.pdf",
+      "locator": "D.O. dated 01.11.2025, public advisory on air pollution",
+      "retrieved_on": null,
+      "jurisdiction": "india"
+    },
+    {
+      "id": "help.india",
+      "publisher": "Ministry of Home Affairs, Emergency Response Support System",
+      "year": 2026,
+      "url": "https://www.mha.gov.in/emergency-response-support-system-erss",
+      "locator": "ERSS single emergency number",
+      "retrieved_on": null,
+      "jurisdiction": "india"
+    },
+    {
+      "id": "co.help",
+      "publisher": "NHS",
+      "year": 2026,
+      "url": "https://www.nhs.uk/conditions/carbon-monoxide-poisoning/",
+      "locator": "Carbon monoxide poisoning: what to do",
+      "retrieved_on": null,
+      "jurisdiction": "international guidance"
+    },
+    {
+      "id": "child.triage",
+      "publisher": "National Health Mission, F-IMNCI",
+      "year": 2023,
+      "url": "https://nhm.gov.in/images/pdf/programmes/child-health/guidelines/Revised-F-IMNCI-Modules-2023/FIMNCI-Chart-Booklet-2023.pdf",
+      "locator": "chart booklet: fast breathing and chest indrawing",
+      "retrieved_on": null,
+      "jurisdiction": "india"
+    },
+    {
+      "id": "plants.review",
+      "publisher": "Cummings & Waring",
+      "year": 2020,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31695112/",
+      "locator": "J Expo Sci Environ Epidemiol 2020; abstract",
+      "retrieved_on": null,
+      "jurisdiction": "international guidance"
+    },
+    {
+      "id": "si.time",
+      "publisher": "BIPM, SI Brochure 9th edition",
+      "year": 2019,
+      "url": "https://www.bipm.org/en/publications/si-brochure",
+      "locator": "non-SI units accepted for use with the SI: minute, hour",
+      "retrieved_on": null,
+      "jurisdiction": "international"
+    },
+    {
+      "id": "order.invoke",
+      "publisher": "Commission for Air Quality Management (CAQM)",
+      "year": 2026,
+      "url": "https://caqm.nic.in/FileUploadDomain/WebsiteDocument/GRAP/GRAP%20Orders/e93ab81c-af66-4c41-a6b1-41bdd4a8ff28.pdf",
+      "locator": "GRAP order issued 2026-11-06 invoking Stage III",
+      "retrieved_on": null,
+      "jurisdiction": "delhi_ncr"
+    },
+    {
+      "id": "order.revoke",
+      "publisher": "Commission for Air Quality Management (CAQM), enclosed in Delhi Directorate of Education circular",
+      "year": 2026,
+      "url": "https://edudel.nic.in/mis/misadmin/frmCircular_pdf_File.aspx?id=01000000C12CD5E97758543229288BFF4F21FD3AE4C16B2967E0E43FBF163EBC595C2C37C9B7AF4F5F70B31011E2F562FCC9CA38",
+      "locator": "GRAP order issued 2026-11-17 revoking Stage III; paragraphs 5–7 retain the 30 Oct direction",
+      "retrieved_on": null,
+      "jurisdiction": "delhi_ncr"
+    },
+    {
+      "id": "edu.revoke",
+      "publisher": "Delhi Directorate of Education",
+      "year": 2026,
+      "url": "https://edudel.nic.in/mis/misadmin/frmCircular_pdf_File.aspx?id=01000000C12CD5E97758543229288BFF4F21FD3AE4C16B2967E0E43FBF163EBC595C2C37C9B7AF4F5F70B31011E2F562FCC9CA38",
+      "locator": "circular dated 2026-11-17: covered schools resume physical classes",
+      "retrieved_on": null,
+      "jurisdiction": "delhi"
+    },
+    {
+      "id": "order.oct30",
+      "publisher": "Commission for Air Quality Management (CAQM)",
+      "year": 2026,
+      "url": "https://edudel.nic.in/mis/misadmin/frmCircular_pdf_File.aspx?id=01000000C12CD5E97758543229288BFF4F21FD3AE4C16B2967E0E43FBF163EBC595C2C37C9B7AF4F5F70B31011E2F562FCC9CA38",
+      "locator": "direction of 2026-10-30 (5–20 Nov), as retained by paragraphs 5–7 of the 17 Nov order; details not read",
+      "retrieved_on": null,
+      "jurisdiction": "delhi_ncr"
+    },
+    {
+      "id": "contract.build",
+      "publisher": "Hawa Saathi build contract",
+      "year": 2026,
+      "url": "local:config/constants.json",
+      "locator": "design thresholds in config/constants.json",
+      "retrieved_on": null,
+      "jurisdiction": "build"
+    },
+    {
+      "id": "input.demo",
+      "publisher": "Hawa Saathi demo household preset",
+      "year": 2026,
+      "url": "local:data/demo.json",
+      "locator": "simulated inputs in data/demo.json",
+      "retrieved_on": null,
+      "jurisdiction": "build"
+    },
+    {
+      "id": "input.user",
+      "publisher": "Household entry in this session",
+      "year": 2026,
+      "url": "local:session",
+      "locator": "value typed by the adult managing the profile (user-reported)",
+      "retrieved_on": null,
+      "jurisdiction": "build"
+    }
   ]
 }

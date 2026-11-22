@@ -1,0 +1,462 @@
+"""Deterministic planner: safety → legal/activity exclusions → fixed events → ranking → receipts.
+
+The planner owns every number, date, source and safety decision in a plan. It is pure apart from
+reading the shipped data files; Latest-mode hours are passed in by the caller.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from collections.abc import Sequence
+from datetime import date, datetime, time, timezone
+from decimal import Decimal
+from functools import lru_cache
+
+from app.adapters.archive import IST_OFFSET, load_archive
+from app.adapters.orders import resolve_order
+from app.calculators import CALC_VERSION, help_number_slot, unknown_receipt
+from app.calculators.emissions import meal_delta, retime_delta, trip_delta
+from app.calculators.exposure import (
+    BOUNDARY,
+    UNIT,
+    Window,
+    compare_contact,
+    contact,
+    rank_windows,
+    window_slot,
+)
+from app.calculators.indoor import size_room
+from app.config import load_json, registry
+from app.models import (
+    Constraint,
+    Context,
+    Event,
+    EventWindow,
+    Hour,
+    Inputs,
+    Plan,
+    PlanRequest,
+    Profile,
+    Ranking,
+    Receipt,
+    SafetyFlags,
+    SafetyResult,
+    Slot,
+    Station,
+    Ventilation,
+)
+from app.safety.gate import assess_safety
+
+IST = timezone(IST_OFFSET)
+FREE_ACTION = "free.skip_incense"
+PLAN_VERSION = f"plan-{CALC_VERSION}"
+
+
+# ---------------------------------------------------------------- stations
+
+
+@lru_cache(maxsize=1)
+def _stations() -> dict[str, object]:
+    """The station and locality register."""
+    return load_json("stations.json")
+
+
+def haversine_km(lat1: Decimal, lon1: Decimal, lat2: Decimal, lon2: Decimal) -> Decimal:
+    """Great-circle distance using the registry's mean Earth radius (design approximation)."""
+    radius = float(registry().dec("earth_radius_km"))
+    p1, p2 = math.radians(float(lat1)), math.radians(float(lat2))
+    dphi, dlmb = p2 - p1, math.radians(float(lon2) - float(lon1))
+    a = math.sin(dphi / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dlmb / 2) ** 2
+    return Decimal(repr(2 * radius * math.asin(math.sqrt(a))))
+
+
+def match_coordinates(lat: Decimal, lon: Decimal) -> tuple[Station | None, str]:
+    """Nearest station to a point; 'distant' at or beyond `distance_flag` km."""
+    stations = list(_stations()["stations"])  # type: ignore[call-overload]
+    best: tuple[Decimal, dict[str, str]] | None = None
+    for raw in stations:
+        km = haversine_km(lat, lon, Decimal(raw["lat"]), Decimal(raw["lon"]))
+        if best is None or km < best[0]:
+            best = (km, raw)
+    if best is None:
+        return None, "unmapped"
+    km, raw = best
+    station = Station(
+        id=raw["id"], name=raw["name"], distance_km=km, source_id=raw["archive_source_id"]
+    )
+    if km >= registry().dec("distance_flag"):
+        return station, "distant"
+    return station, "matched"
+
+
+def match_station(locality: str) -> tuple[Station | None, str, str]:
+    """Map a locality ID to (station, state, jurisdiction). Unknown localities stay unmapped."""
+    for raw in _stations()["localities"]:  # type: ignore[attr-defined]
+        if raw["id"] == locality:
+            if raw["station_id"] is None or raw["lat"] is None:
+                return None, "unmapped", str(raw["jurisdiction"])
+            station, state = match_coordinates(Decimal(raw["lat"]), Decimal(raw["lon"]))
+            return station, state, str(raw["jurisdiction"])
+    return None, "unmapped", "unknown"
+
+
+# ---------------------------------------------------------------- inputs
+
+
+def to_window(day: date, window: EventWindow) -> Window:
+    """Turn a confirmed HH:MM start and duration into an aware IST window."""
+    hh, mm = (int(x) for x in window.start.split(":"))
+    start = datetime.combine(day, time(hh, mm), tzinfo=IST)
+    from datetime import timedelta
+
+    return start, start + timedelta(minutes=window.duration_min)
+
+
+def _at(day: date, hhmm: str) -> datetime:
+    """Aware IST datetime for HH:MM on `day`."""
+    hh, mm = (int(x) for x in hhmm.split(":"))
+    return datetime.combine(day, time(hh, mm), tzinfo=IST)
+
+
+def demo_request() -> PlanRequest:
+    """The public reference scenario: archive replay plus the simulated demo household."""
+    demo = load_json("demo.json")
+    events = demo["events"]
+    if not isinstance(events, list):
+        raise TypeError("demo events must be a list")
+    fixed = tuple(
+        Event(id=e["id"], kind=e["kind"], activity=e["activity"]) for e in events if e["fixed"]
+    )
+    flexible = tuple(
+        Event(id=e["id"], kind=e["kind"], activity=e["activity"]) for e in events if not e["fixed"]
+    )
+    payload = {
+        "profile": {
+            "locality": demo["locality"],
+            "language": demo["language"],
+            "fixed": [f.model_dump() for f in fixed],
+            "flexible": [f.model_dump() for f in flexible],
+            "room": demo["room"],
+            "budget": demo["budget"],
+            "adult_managed": demo["adult_managed"],
+            "risk_group": demo["risk_group"],
+            "current_fuel": demo["current_fuel"],
+            "ventilation": demo["ventilation"],
+            "safety": demo["safety"],
+            "reason": demo["reason"],
+            "revision": 0,
+        },
+        "inputs": {
+            "event_windows": [
+                {"event": e["id"], "start": e["start"], "duration_min": e["duration_min"]}
+                for e in events
+            ],
+            "allowed_span": demo["allowed_span"],
+            "constraint": None,
+            "trip": demo["trip"],
+            "meal": demo["meal"],
+            "room": demo["room_dims"],
+            "action_confirmed": False,
+        },
+        "context": {
+            "mode": "archive",
+            "locality": demo["locality"],
+            "as_of": demo["archive_date"],
+            "scenario_version": demo["version"],
+            "language": demo["language"],
+        },
+    }
+    return PlanRequest.model_validate_json(json.dumps(payload))
+
+
+def pin_event(profile: Profile, event_id: str) -> Profile:
+    """'I can't change this': make a flexible event fixed and bump the revision."""
+    moving = [e for e in profile.flexible if e.id == event_id]
+    if not moving:
+        return profile
+    return profile.model_copy(
+        update={
+            "fixed": (*profile.fixed, *moving),
+            "flexible": tuple(e for e in profile.flexible if e.id != event_id),
+            "revision": profile.revision + 1,
+        }
+    )
+
+
+def rebuild(
+    request: PlanRequest,
+    *,
+    pin: str | None = None,
+    constraint: Constraint | None = None,
+    clear_constraint: bool = False,
+    hours: Sequence[Hour] | None = None,
+) -> tuple[PlanRequest, Plan]:
+    """Apply one family change, bump the revision and rerun the full precedence chain."""
+    profile = request.profile if pin is None else pin_event(request.profile, pin)
+    inputs = request.inputs
+    if constraint is not None or clear_constraint:
+        inputs = inputs.model_copy(update={"constraint": None if clear_constraint else constraint})
+        profile = profile.model_copy(update={"revision": profile.revision + 1})
+    updated = request.model_copy(update={"profile": profile, "inputs": inputs})
+    return updated, build_plan(updated, hours=hours)
+
+
+# ---------------------------------------------------------------- plan
+
+
+def _archive_hours(day: date) -> tuple[Hour, ...]:
+    """Archive hours whose interval starts on `day` (IST)."""
+    return tuple(h for h in load_archive() if h.start.astimezone(IST).date() == day)
+
+
+def _gate(flags: SafetyFlags, ventilation: Ventilation, text: str) -> SafetyResult:
+    """Run the safety gate first; nothing else in the plan may run before it."""
+    return assess_safety(flags, text, ventilation)
+
+
+def build_plan(
+    request: PlanRequest, *, hours: Sequence[Hour] | None = None, text: str = ""
+) -> Plan:
+    """Build a plan in strict precedence: safety, legal/activity, fixed events, ranking, receipts.
+
+    Args:
+        request: confirmed profile, inputs and context.
+        hours: Latest-mode station hours; archive mode always uses the shipped extract.
+        text: optional free text re-checked by the safety gate (never stored).
+    """
+    profile, inputs, ctx = request.profile, request.inputs, request.context
+    safety = _gate(profile.safety, profile.ventilation, text)
+    station, station_state, jurisdiction = match_station(profile.locality)
+    help_slot = help_number_slot()
+    if safety.state != "clear":
+        help_actions = tuple(f"help.{k}" for k in safety.template_ids)
+        if safety.question_id is not None:
+            help_actions = (f"clarify.{safety.question_id}",)
+        return Plan(
+            version=PLAN_VERSION,
+            context=ctx,
+            matched_station=station,
+            station_state=station_state,  # type: ignore[arg-type]
+            safety=safety.state,
+            safety_result=safety,
+            action_ids=help_actions,
+            fixed_events=(),
+            ranking=None,
+            receipts=(),
+            slots=(help_slot,),
+            source_ids=("help.india",),
+            free_action_id=None,
+            order=None,
+            generation_mode="template",
+            revision=profile.revision,
+        )
+    order = resolve_order(jurisdiction, ctx.as_of)
+    series: tuple[Hour, ...] = (
+        _archive_hours(ctx.as_of) if ctx.mode == "archive" else tuple(hours or ())
+    )
+    windows = {w.event: w for w in inputs.event_windows}
+    fixed_ids = tuple(e.id for e in profile.fixed)
+    events = {e.id: e for e in (*profile.fixed, *profile.flexible)}
+    target = inputs.allowed_span.event if inputs.allowed_span else None
+    ranking, exposure, extra_slots = _rank(
+        series, ctx.as_of, inputs, target, events, windows, fixed_ids, station_state, order.status
+    )
+    receipts: list[Receipt] = [exposure]
+    if target is not None and target in events:
+        receipts.append(
+            retime_delta(
+                events[target].activity if events[target].activity == "walk" else "vehicle"
+            )
+        )
+    receipts.append(
+        trip_delta([inputs.trip])
+        if inputs.trip
+        else unknown_receipt(
+            "trip_direct_pm25", "g PM2.5", "boundary.trip", "estimate_unavailable", ("ef.car",)
+        )
+    )
+    receipts.append(
+        meal_delta(inputs.meal.before, inputs.meal.after, inputs.meal.equivalent)
+        if inputs.meal
+        else unknown_receipt(
+            "meal_direct_pm25", "g PM2.5", "boundary.meal", "estimate_unavailable", ("ef.meal",)
+        )
+    )
+    receipts.append(
+        size_room(inputs.room.length_m, inputs.room.width_m, inputs.room.height_m)
+        if inputs.room
+        else unknown_receipt(
+            "smoke_cadr", "m³/h", "boundary.room", "estimate_unavailable", ("room.epa",)
+        )
+    )
+    receipts.append(
+        unknown_receipt(
+            "free_action",
+            "g PM2.5",
+            "boundary.free_action",
+            "estimate_unavailable" if inputs.action_confirmed else "action_unconfirmed",
+            ("health.india",),
+            evidence_kind="user-reported" if inputs.action_confirmed else "simulated",
+        )
+    )
+    actions = [f"keep_fixed.{i}" for i in fixed_ids]
+    if ranking is not None and ranking.state == "ranked":
+        actions.append("move_errand")
+    if ranking is not None and ranking.reason_id == "activity_limit":
+        actions.append("activity_limit")
+    actions += [FREE_ACTION, "window_advice_withheld"]
+    by_metric = {r.metric: r for r in receipts}
+    if by_metric["trip_direct_pm25"].reason_id == "trip_saved":
+        actions.append("commute.shared_ride")
+    if by_metric["meal_direct_pm25"].state == "estimated":
+        actions.append("cook.lpg")
+    if by_metric["smoke_cadr"].state == "estimated":
+        actions.append("room.size_info")
+    slots = _collect_slots(receipts, (*extra_slots, *order.slots, help_slot))
+    sources = sorted(
+        {s for r in receipts for s in r.source_ids}
+        | set(order.order_ids)
+        | {s.source_id for s in slots}
+    )
+    return Plan(
+        version=PLAN_VERSION,
+        context=ctx,
+        matched_station=station,
+        station_state=station_state,  # type: ignore[arg-type]
+        safety="clear",
+        safety_result=safety,
+        action_ids=tuple(actions),
+        fixed_events=fixed_ids,
+        ranking=ranking,
+        receipts=tuple(receipts),
+        slots=slots,
+        source_ids=tuple(sources),
+        free_action_id=FREE_ACTION,
+        order=order,
+        generation_mode="template",
+        revision=profile.revision,
+    )
+
+
+def _rank(
+    series: Sequence[Hour],
+    day: date,
+    inputs: Inputs,
+    target: str | None,
+    events: dict[str, Event],
+    windows: dict[str, EventWindow],
+    fixed_ids: Sequence[str],
+    station_state: str,
+    order_status: str,
+) -> tuple[Ranking | None, Receipt, tuple[Slot, ...]]:
+    """Apply exclusions and fixed events, then rank the flexible event's windows."""
+    if target is None or target not in windows or target not in events:
+        return (
+            None,
+            unknown_receipt(
+                "outdoor_contact", UNIT, BOUNDARY, "no_flexible_event", ("obs.av.nov",)
+            ),
+            (),
+        )
+    baseline = to_window(day, windows[target])
+    base_ids = (f"{target}.window",)
+    empty = Ranking(
+        state="withheld",
+        event_id=target,
+        reason_id="",
+        baseline=None,
+        best=None,
+        candidates=(),
+        not_compared=(),
+    )
+
+    def withheld(reason: str) -> tuple[Ranking, Receipt, tuple[Slot, ...]]:
+        return (
+            empty.model_copy(update={"reason_id": reason}),
+            unknown_receipt("outdoor_contact", UNIT, BOUNDARY, reason, ("obs.av.nov",)),
+            (),
+        )
+
+    if target in fixed_ids:
+        base = contact(series, baseline)
+        baseline_slot = None
+        if base.value is not None:
+            same = compare_contact(series, baseline, baseline, base_ids)
+            baseline_slot = same.baseline_slot
+        ranking = empty.model_copy(update={"state": "fixed", "reason_id": "event_fixed"})
+        return (
+            ranking,
+            unknown_receipt(
+                "outdoor_contact",
+                UNIT,
+                BOUNDARY,
+                "event_fixed",
+                ("obs.av.nov",),
+                state="blocked",
+                baseline_slot=baseline_slot,
+            ),
+            (),
+        )
+    if station_state != "matched":
+        return withheld(f"station_{station_state}")
+    if events[target].activity == "strenuous" and order_status in (
+        "stage_active",
+        "transition_unverified",
+    ):
+        return withheld("activity_limit")
+    if not series:
+        return withheld("no_data")
+    span = inputs.allowed_span
+    if span is None:
+        return withheld("no_span")
+    fixed_windows = [to_window(day, windows[i]) for i in fixed_ids if i in windows]
+    ranking = rank_windows(
+        series,
+        target,
+        baseline,
+        _at(day, span.start),
+        _at(day, span.end),
+        inputs.constraint,
+        fixed_windows,
+    )
+    if ranking.state != "ranked" or ranking.best is None:
+        reason = ranking.reason_id
+        return (
+            ranking,
+            unknown_receipt("outdoor_contact", UNIT, BOUNDARY, reason, ("obs.av.nov",)),
+            (),
+        )
+    best: Window = (ranking.best.start, ranking.best.end)
+    receipt = compare_contact(series, baseline, best, base_ids)
+    extra = (
+        window_slot("window.best", best, base_ids),
+        window_slot("window.baseline", baseline, base_ids),
+    )
+    return ranking, receipt, extra
+
+
+def _collect_slots(receipts: Sequence[Receipt], extra: Sequence[Slot]) -> tuple[Slot, ...]:
+    """Every slot a plan can display, unique by ID, receipts first."""
+    found: dict[str, Slot] = {}
+    for receipt in receipts:
+        for slot in (
+            receipt.baseline_slot,
+            receipt.alternative_slot,
+            receipt.delta_slot,
+            receipt.low_slot,
+            receipt.high_slot,
+        ):
+            if slot is not None:
+                found.setdefault(slot.id, slot)
+    for slot in extra:
+        found.setdefault(slot.id, slot)
+    return tuple(found.values())
+
+
+def replay_plan() -> Plan:
+    """The public reference plan served by `GET /v1/replay`."""
+    return build_plan(demo_request())
+
+
+__all__ = ["Context", "build_plan", "demo_request", "pin_event", "rebuild", "replay_plan"]

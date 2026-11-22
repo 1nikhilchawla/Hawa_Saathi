@@ -46,3 +46,26 @@ Times are wall-clock IST on 2026-11-22, measured with `Get-Date` on the build ma
   "clinical and language review pending"; the other three are verbatim from the brief.
 - Hinglish "band" also means "switched off"; "chulha band hai" routes to emergency (conservative
   false positive, accepted).
+
+## P3 · Calculators and planner (resumed after a usage pause; ends 19:40)
+
+**Built**
+- `app/calculators/__init__.py`: `render_slot` / `render_range_slot` / `text_slot` (only place
+  that rounds, ROUND_HALF_UP from registry precision), direction semantics, unknown receipts.
+- `exposure.py`: `contact`, `compare_contact`, `rank_windows` (15-min search, missing-hour
+  exclusion, fixed-event exclusion, earliest tie-break, neutral result when nothing is lower).
+- `emissions.py`: `trip_delta` (dedupe, interval detour subtraction, car-still-ran, unmatched
+  factor → km + grams unknown), `meal_delta` (stove stacking, sensitivity endpoints),
+  `retime_delta` (same walk = known zero; vehicle retime = same direct exhaust).
+- `indoor.py`: `size_room`. `app/adapters/orders.py` + `data/orders.json` (needed by the
+  planner's legal step; its D03/R27 tests come in P5).
+- `app/planner.py`: `build_plan` precedence chain, `rebuild`, `pin_event`, station matching,
+  demo request, replay plan.
+- Registry additions: `earth_radius_km` (design approximation), `round_distance`.
+
+**Tests:** pytest 137 passed / 0 failed / 0 skipped. Coverage: calculators 94 %, safety 92 %
+(gates ≥ 80 % pass). `make check` green; `check_repo` 0 problems.
+
+**Open issues**
+- A "Severe day" has no separately sourced advisory in this data; R12 is enforced on Stage III
+  days (strenuous outdoor activity is never ranked while a GRAP stage is active or unverified).

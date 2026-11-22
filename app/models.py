@@ -315,6 +315,7 @@ class EventWindow(Strict):
 class Span(Strict):
     """The span within which a flexible event may be placed."""
 
+    event: Id
     start: HHMM
     end: HHMM
 
