@@ -18,6 +18,7 @@ from app.calculators import CALC_VERSION, CalculatorError, render_slot, text_slo
 from app.config import registry
 from app.models import (
     Constraint,
+    EvidenceKind,
     Hour,
     NotCompared,
     Ranking,
@@ -109,7 +110,8 @@ def compare_contact(
         raise CalculatorError("compared windows must have the same duration")
     period = f"{before[0]:%Y-%m-%d} {label(before)} vs {label(after)} IST"
     base, alt = contact(hours, before), contact(hours, after)
-    sources = ("obs.av.nov",)
+    source, evidence = series_label(hours)
+    sources = (source,)
     if base.value is None or alt.value is None:
         reason = base.reason or alt.reason or "no_data"
         return unknown_receipt("outdoor_contact", UNIT, BOUNDARY, reason, sources, period=period)
@@ -121,8 +123,8 @@ def compare_contact(
             value=value,
             unit=UNIT,
             rounding="round_exposure",
-            source_id="obs.av.nov",
-            evidence_kind="study-based scenario",
+            source_id=source,
+            evidence_kind=evidence,
             input_ids=ids,
             uncertainty=UNCERTAINTY,
             period=label(window) if window else period,
@@ -148,8 +150,19 @@ def compare_contact(
         source_ids=sources,
         input_ids=ids,
         calc_version=CALC_VERSION,
-        evidence_kind="study-based scenario",
+        evidence_kind=evidence,
     )
+
+
+def series_label(hours: Sequence[Hour]) -> tuple[str, EvidenceKind]:
+    """Source and evidence label for a contact estimate built on `hours`.
+
+    A historical contact estimate that assumes an errand is a study-based scenario; one built on
+    model samples is a forecast. An empty series defaults to the shipped archive source.
+    """
+    if hours and all(h.evidence_kind == "forecast" for h in hours):
+        return hours[0].source_id, "forecast"
+    return (hours[0].source_id if hours else "obs.av.nov"), "study-based scenario"
 
 
 def apply_constraint(
@@ -241,7 +254,9 @@ def rank_windows(
     )
 
 
-def window_slot(slot_id: str, window: Window, input_ids: Sequence[str]) -> Slot:
+def window_slot(
+    slot_id: str, window: Window, input_ids: Sequence[str], hours: Sequence[Hour] = ()
+) -> Slot:
     """Render a time-window slot such as the best window '12:00–12:30'."""
     return text_slot(
         slot_id=slot_id,
@@ -249,8 +264,8 @@ def window_slot(slot_id: str, window: Window, input_ids: Sequence[str]) -> Slot:
         display=label(window),
         unit="IST",
         fmt="time",
-        source_id="obs.av.nov",
-        evidence_kind="study-based scenario",
+        source_id=series_label(hours)[0],
+        evidence_kind=series_label(hours)[1],
         input_ids=input_ids,
         period=f"{window[0]:%Y-%m-%d}",
     )

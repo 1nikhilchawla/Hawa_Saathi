@@ -11,7 +11,9 @@
     },
     "R02": {
       "tests": [
-        "tests/test_data.py::test_r02_empty_cell_stays_a_gap_never_zero"
+        "tests/test_data.py::test_r02_empty_cell_stays_a_gap_never_zero",
+        "tests/test_data.py::test_r02_null_forecast_hour_is_a_gap_not_zero",
+        "tests/test_data.py::test_d02_outages_degrade_and_never_return_zeros"
       ]
     },
     "R04": {
@@ -125,7 +127,8 @@
     "R03": {
       "tests": [
         "tests/test_planner.py::test_r03_unmapped_locality_is_never_silently_anand_vihar",
-        "tests/test_planner.py::test_r03_station_ten_km_or_more_is_flagged_distant"
+        "tests/test_planner.py::test_r03_station_ten_km_or_more_is_flagged_distant",
+        "tests/test_data.py::test_freshness_rules_for_distance_overlap_and_forecast_age"
       ]
     },
     "R11": {
@@ -271,6 +274,52 @@
       "tests": [
         "tests/test_ai.py::test_r25_every_number_comes_from_the_slot_ledger",
         "tests/test_ai.py::test_a02_explanation_locks_numbers_from_slots"
+      ]
+    },
+    "D02": {
+      "tests": [
+        "tests/test_data.py::test_d02_openaq_happy_path_labels_cpcb_via_openaq",
+        "tests/test_data.py::test_d02_missing_key_degrades_without_a_request",
+        "tests/test_data.py::test_d02_unverified_station_degrades",
+        "tests/test_data.py::test_d02_partial_coverage_zone_period_and_unit_errors",
+        "tests/test_data.py::test_d02_429_then_success_retries_once_and_honours_retry_after",
+        "tests/test_data.py::test_d02_outages_degrade_and_never_return_zeros",
+        "tests/test_data.py::test_d02_conflicting_sensors_are_never_averaged",
+        "tests/test_data.py::test_d02_only_allowlisted_https_hosts",
+        "tests/test_data.py::test_d02_recorded_forecast_parses_with_model_labels",
+        "tests/test_data.py::test_d02_forecast_contract_violations_degrade",
+        "tests/test_data.py::test_d02_forecast_request_parameters"
+      ]
+    },
+    "D03": {
+      "tests": [
+        "tests/test_data.py::test_d03_dated_orders_resolve_by_date_only",
+        "tests/test_data.py::test_d03_twelfth_november_is_stage_iii_with_order_slots",
+        "tests/test_data.py::test_d03_latest_mode_needs_a_check_within_24_hours"
+      ]
+    },
+    "R01": {
+      "tests": [
+        "tests/test_data.py::test_r01_stale_value_keeps_its_time_and_blocks_ranking"
+      ]
+    },
+    "R06": {
+      "tests": [
+        "tests/test_data.py::test_r06_model_gap_larger_than_window_difference_suppresses_ranking"
+      ]
+    },
+    "R07": {
+      "tests": [
+        "tests/test_data.py::test_r07_flatline_flagged_but_isolated_high_value_kept"
+      ]
+    },
+    "R27": {
+      "tests": [
+        "tests/test_data.py::test_r27_revocation_keeps_scoped_direction_and_rejects_blanket_construction",
+        "tests/test_data.py::test_r27_out_of_ncr_and_school_scope",
+        "tests/test_data.py::test_r27_stage_is_never_inferred_from_aqi",
+        "tests/test_data.py::test_r27_fixture_orders_keep_jurisdictions_apart",
+        "tests/test_ai.py::test_a03_exact_school_closure_abstains_without_a_call"
       ]
     }
   }

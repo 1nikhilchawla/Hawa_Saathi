@@ -1,0 +1,35 @@
+{
+  "label": "doc-derived — field names and nesting from the OpenAQ v3 documentation (location, sensor and hourly-data schemas, read 2026-11-22); values are illustrative, NOT a recording. The docs do not show the PM2.5 units string; 'µg/m³' is an assumption the adapter checks by NFKC equality. The location-scoped sensors response is assumed to use the documented sensor object inside meta/results.",
+  "location": {
+    "meta": {"name": "openaq-api", "website": "/", "page": 1, "limit": 100, "found": 1},
+    "results": [{
+      "id": 235, "name": "Anand Vihar, Delhi - DPCC", "locality": "Delhi", "timezone": "Asia/Kolkata",
+      "country": {"id": 9, "code": "IN", "name": "India"},
+      "owner": {"id": 4, "name": "Unknown Governmental Organization"},
+      "provider": {"id": 168, "name": "CPCB"},
+      "isMobile": false, "isMonitor": true,
+      "instruments": [{"id": 2, "name": "Government Monitor"}],
+      "sensors": [{"id": 1001, "name": "pm25 µg/m³", "parameter": {"id": 2, "name": "pm25", "units": "µg/m³", "displayName": "PM2.5"}}],
+      "coordinates": {"latitude": 28.646835, "longitude": 77.316032},
+      "licenses": null, "bounds": [77.316032, 28.646835, 77.316032, 28.646835], "distance": null,
+      "datetimeFirst": {"utc": "2016-03-21T09:30:00Z", "local": "2016-03-21T15:00:00+05:30"},
+      "datetimeLast": {"utc": "2026-11-22T08:30:00Z", "local": "2026-11-22T14:00:00+05:30"}
+    }]
+  },
+  "sensors": {
+    "meta": {"name": "openaq-api", "website": "/", "page": 1, "limit": 100, "found": 2},
+    "results": [
+      {"id": 1001, "name": "pm25 µg/m³", "parameter": {"id": 2, "name": "pm25", "units": "µg/m³", "displayName": "PM2.5"}},
+      {"id": 1002, "name": "pm10 µg/m³", "parameter": {"id": 1, "name": "pm10", "units": "µg/m³", "displayName": "PM10"}}
+    ]
+  },
+  "hour_template": {
+    "value": 0,
+    "flagInfo": {"hasFlags": false},
+    "parameter": {"id": 2, "name": "pm25", "units": "µg/m³", "displayName": "PM2.5"},
+    "period": {"label": "1hour", "interval": "01:00:00", "datetimeFrom": {"utc": "", "local": ""}, "datetimeTo": {"utc": "", "local": ""}},
+    "coordinates": {"latitude": 28.646835, "longitude": 77.316032},
+    "summary": {"min": null, "q02": null, "q25": null, "median": null, "q75": null, "q98": null, "max": null, "avg": null, "sd": null},
+    "coverage": {"expectedCount": 4, "expectedInterval": "01:00:00", "observedCount": 4, "observedInterval": "01:00:00", "percentComplete": 100, "percentCoverage": 100, "datetimeFrom": {"utc": "", "local": ""}, "datetimeTo": {"utc": "", "local": ""}}
+  }
+}

@@ -216,7 +216,11 @@ def _gate(flags: SafetyFlags, ventilation: Ventilation, text: str) -> SafetyResu
 
 
 def build_plan(
-    request: PlanRequest, *, hours: Sequence[Hour] | None = None, text: str = ""
+    request: PlanRequest,
+    *,
+    hours: Sequence[Hour] | None = None,
+    text: str = "",
+    hours_reason: str = "no_data",
 ) -> Plan:
     """Build a plan in strict precedence: safety, legal/activity, fixed events, ranking, receipts.
 
@@ -224,6 +228,7 @@ def build_plan(
         request: confirmed profile, inputs and context.
         hours: Latest-mode station hours; archive mode always uses the shipped extract.
         text: optional free text re-checked by the safety gate (never stored).
+        hours_reason: why Latest-mode hours are absent (e.g. a freshness warning).
     """
     profile, inputs, ctx = request.profile, request.inputs, request.context
     safety = _gate(profile.safety, profile.ventilation, text)
@@ -260,7 +265,16 @@ def build_plan(
     events = {e.id: e for e in (*profile.fixed, *profile.flexible)}
     target = inputs.allowed_span.event if inputs.allowed_span else None
     ranking, exposure, extra_slots = _rank(
-        series, ctx.as_of, inputs, target, events, windows, fixed_ids, station_state, order.status
+        series,
+        ctx.as_of,
+        inputs,
+        target,
+        events,
+        windows,
+        fixed_ids,
+        station_state,
+        order.status,
+        hours_reason,
     )
     receipts: list[Receipt] = [exposure]
     if target is not None and target in events:
@@ -349,6 +363,7 @@ def _rank(
     fixed_ids: Sequence[str],
     station_state: str,
     order_status: str,
+    hours_reason: str,
 ) -> tuple[Ranking | None, Receipt, tuple[Slot, ...]]:
     """Apply exclusions and fixed events, then rank the flexible event's windows."""
     if target is None or target not in windows or target not in events:
@@ -406,7 +421,7 @@ def _rank(
     ):
         return withheld("activity_limit")
     if not series:
-        return withheld("no_data")
+        return withheld(hours_reason)
     span = inputs.allowed_span
     if span is None:
         return withheld("no_span")
@@ -430,8 +445,8 @@ def _rank(
     best: Window = (ranking.best.start, ranking.best.end)
     receipt = compare_contact(series, baseline, best, base_ids)
     extra = (
-        window_slot("window.best", best, base_ids),
-        window_slot("window.baseline", baseline, base_ids),
+        window_slot("window.best", best, base_ids, series),
+        window_slot("window.baseline", baseline, base_ids, series),
     )
     return ranking, receipt, extra
 

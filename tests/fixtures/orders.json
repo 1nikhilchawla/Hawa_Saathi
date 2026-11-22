@@ -1,0 +1,7 @@
+{
+  "label": "synthetic order records for resolver tests (not real orders)",
+  "orders": [
+    {"id": "test.invoke.mmr", "record_type": "order", "source_id": "order.invoke", "jurisdiction": "mumbai_mmr", "issued_date": "2026-11-10", "effective_at": null, "effective_from": "2026-11-10", "effective_until": null, "action": "invoke", "stage": "III", "continuing_stages": ["I", "II"], "applicable_audiences": ["test"], "signed_url": "https://example.invalid/test-invoke", "corroborating_url": null, "checked_at": "2026-11-22", "supersedes_id": null, "context_aqi": null, "context_aqi_label": null, "evidence_kind": "archived observation"},
+    {"id": "test.invoke.ncr", "record_type": "order", "source_id": "order.invoke", "jurisdiction": "delhi_ncr", "issued_date": "2026-11-25", "effective_at": null, "effective_from": "2026-11-25", "effective_until": null, "action": "invoke", "stage": "III", "continuing_stages": ["I", "II"], "applicable_audiences": ["test"], "signed_url": "https://example.invalid/test-ncr", "corroborating_url": null, "checked_at": "2026-11-22", "supersedes_id": "order.revoke", "context_aqi": null, "context_aqi_label": null, "evidence_kind": "archived observation"}
+  ]
+}

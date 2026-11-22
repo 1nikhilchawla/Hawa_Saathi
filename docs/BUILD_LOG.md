@@ -104,3 +104,31 @@ vectors). Coverage: llm/port 84 %, llm/tasks 93 %, llm/validate 82 %, retrieval 
   otherwise nothing could be served. The UI shows the draft label.
 - **STOP point reached:** no live provider call made. No `ANTHROPIC_API_KEY` or `XAI_API_KEY` on
   this machine; model ID `claude-haiku-5-5` not yet confirmed via `GET /v1/models`. A08 not run.
+
+## P5 · Live adapters and orders (ends 21:10)
+
+**Built**
+- `app/adapters/__init__.py`: `fetch_json` (exact host allowlist, https only, 3 s total / 1 s
+  connect, one retry after 0.25 s + jitter honouring Retry-After, no redirects, JSON MIME, 1 MiB
+  cap) and `TTLCache`.
+- `app/adapters/cpcb.py`: `fetch_cpcb_hours` (OpenAQ location 235 verification, PM2.5 mass
+  sensor selection, hourly rows with period/unit/zone checks, partial coverage, newest complete
+  hour, `conflicting_sensors` without averaging, degraded states with reasons), `flatline`.
+- `app/adapters/forecast.py`: `fetch_forecast` / `parse_forecast` (CAMS global via Open-Meteo,
+  UTC storage, model run time unknown, `generationtime_ms` kept only as processing latency) and
+  `assess_freshness` (stale, future, distance, QA flag, flatline, overlap, model gap, forecast age).
+- `tools/live_smoke.py` (opt-in, never in CI). Exposure receipts now take source and evidence
+  label from the hour series (archive → study-based scenario, CAMS → forecast).
+- Fixtures: `tests/fixtures/forecast.json` **recorded** from a live keyless Open-Meteo call
+  (recorded_at in file); `tests/fixtures/cpcb.json` **doc-derived** (OpenAQ v3 docs; the docs do
+  not show the PM2.5 units string, so `µg/m³` is an assumption checked by NFKC equality);
+  `tests/fixtures/orders.json` synthetic resolver records.
+
+**Live status (real):** `python tools/live_smoke.py` at 15:38 UTC — Open-Meteo **tested OK**
+(72 hours); OpenAQ **not run (missing OPENAQ_API_KEY)**; AI provider **not run** (user chose to skip
+the paid call at the P4 STOP; no key on this machine).
+
+**Tests:** 246 passed in 8.12s. `check_repo` 0 problems.
+
+**Open issues**
+- OpenAQ adapter is contract-tested only against doc-derived shapes until a key is available.
