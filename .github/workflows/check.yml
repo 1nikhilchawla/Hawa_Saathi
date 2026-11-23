@@ -38,6 +38,8 @@ jobs:
         run: |
           uv run coverage report --include="app/calculators/*" --fail-under=80
           uv run coverage report --include="app/safety/*" --fail-under=80
+          uv run coverage report --include="app/llm/*" --fail-under=80
+          uv run coverage report --include="app/api/*" --fail-under=80
       - name: Repository hygiene and risk map
         run: uv run python tools/check_repo.py --require-complete
       - name: Benchmark (in-process; upstream cohorts mocked)

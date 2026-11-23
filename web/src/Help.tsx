@@ -28,7 +28,9 @@ export default function Help({ alert }: { alert: SafetyResult | null }) {
   return (
     <>
       <div className="page-head">
-        <h1>Help · मदद</h1>
+        <h1>
+          Help · <span lang="hi">मदद</span>
+        </h1>
       </div>
       {alert?.state === 'clarify' && alert.questionId ? (
         <section className="card section" aria-labelledby="clarify-h">

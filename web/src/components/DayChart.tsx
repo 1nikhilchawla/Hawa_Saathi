@@ -55,7 +55,7 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
             </text>
           ))}
         </svg>
-        <div className="chart__scroll">
+        <div className="chart__scroll" tabIndex={0} role="region" aria-label="Hourly PM2.5 chart. Scroll sideways for the rest of the day.">
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={chartSummary(series, dateLabel)}>
             <defs>
               <pattern id={patternId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">

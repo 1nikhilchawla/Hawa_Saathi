@@ -571,7 +571,8 @@
    "window_advice_withheld",
    "commute.shared_ride",
    "cook.lpg",
-   "room.size_info"
+   "cook.single_room_smoke",
+   "room.info_only"
   ],
   "context": {
    "as_of": "2026-11-12",
@@ -1481,7 +1482,8 @@
    "window_advice_withheld",
    "commute.shared_ride",
    "cook.lpg",
-   "room.size_info"
+   "cook.single_room_smoke",
+   "room.info_only"
   ],
   "context": {
    "as_of": "2026-11-12",

@@ -1,0 +1,190 @@
+/* Buttons, surfaces, chips, pills and banners. Colour only through tokens; every state colour sits beside an icon and a word. */
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border-radius: var(--r-ctl);
+  border: 1.5px solid transparent;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--ease),
+    border-color var(--ease),
+    color var(--ease);
+  white-space: nowrap;
+}
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.btn--primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+.btn--secondary {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.btn--tertiary {
+  background: transparent;
+  color: var(--ink);
+  padding: 0 var(--s2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.btn--danger {
+  background: var(--danger);
+  color: var(--danger-ink);
+}
+.btn--danger:focus-visible {
+  outline: 3px solid var(--ink);
+}
+.btn--sm {
+  min-height: 36px;
+  padding: 0 var(--s3);
+  font-size: var(--fs-small);
+}
+
+/* ---------- surfaces ---------- */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  padding: var(--s5);
+}
+.card--flat {
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+.card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+}
+.card__head svg {
+  color: var(--primary);
+  flex: none;
+}
+.grid-2,
+.grid-3 {
+  display: grid;
+  gap: var(--s4);
+}
+@media (min-width: 720px) {
+  .grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.page-head {
+  margin-bottom: var(--s5);
+}
+.page-head p {
+  color: var(--ink-2);
+  margin-top: var(--s2);
+}
+.section {
+  margin-top: var(--s6);
+}
+.section > h2 {
+  margin-bottom: var(--s4);
+}
+
+/* ---------- chips, pills, banners ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px var(--s3);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-meta);
+  font-weight: 650;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  transition:
+    background var(--ease),
+    color var(--ease);
+}
+.chip--estimated {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.chip--known_zero {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.chip--blocked {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+.chip--simulated {
+  background: var(--warn-bg);
+  color: var(--accent-ink);
+}
+.chip--archived {
+  background: var(--archive-soft);
+  color: var(--archive);
+}
+.chip--fixed {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.banner {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-ctl);
+  margin-bottom: var(--s4);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.banner svg {
+  flex: none;
+  margin-top: 2px;
+}
+.banner--warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+.banner--error {
+  background: var(--danger-soft);
+  color: var(--ink);
+}
+.banner--info {
+  background: var(--archive-soft);
+  color: var(--ink);
+}
+.banner__body {
+  flex: 1;
+}

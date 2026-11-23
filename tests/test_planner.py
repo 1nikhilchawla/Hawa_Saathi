@@ -259,3 +259,29 @@ def test_series_is_empty_on_danger() -> None:
     plan = build_plan(danger(demo_request(), burning_now="charcoal"))
     assert plan.series == ()
     assert plan.markers is None
+
+
+def test_lifestyle_fields_change_the_plan() -> None:
+    base = build_plan(demo_request())
+    assert {"cook.lpg", "cook.single_room_smoke", "room.info_only"} <= set(base.action_ids)
+    vulnerable = build_plan(with_profile(demo_request(), risk_group="vulnerable"))
+    assert "care.vulnerable_short_outdoors" in vulnerable.action_ids
+    assert vulnerable.action_ids != base.action_ids
+    lpg_home = build_plan(with_profile(demo_request(), current_fuel="lpg", room="multiple"))
+    assert "cook.already_clean" in lpg_home.action_ids
+    assert "cook.lpg" not in lpg_home.action_ids
+    assert "cook.single_room_smoke" not in lpg_home.action_ids
+    flexible = build_plan(with_profile(demo_request(), budget="flexible"))
+    assert "room.size_info" in flexible.action_ids
+    assert "room.info_only" not in flexible.action_ids
+    variants = {
+        build_plan(with_profile(demo_request(), **change)).action_ids
+        for change in (
+            {},
+            {"risk_group": "vulnerable"},
+            {"current_fuel": "lpg"},
+            {"budget": "flexible"},
+            {"room": "multiple"},
+        )
+    }
+    assert len(variants) == 5

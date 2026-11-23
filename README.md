@@ -34,8 +34,8 @@ notice. GenAI handles the language. Code owns every number, date, source and saf
 
 | Clause | Feature (code) | Demo moment | Tests |
 |---|---|---|---|
-| GenAI-powered | Four tasks in [`app/llm/tasks.py`](app/llm/tasks.py) (`AIService.profile/explain/ask/notice`), validators in [`app/llm/validate.py`](app/llm/validate.py), provider port [`app/llm/port.py`](app/llm/port.py), template fallback | Hinglish sentence → typed proposal; explanation `message` with locked numbers | A01–A05, A10 |
-| Families and communities | Adult-managed profile ([`web/src/Profile.tsx`](web/src/Profile.tsx)); RWA notice from public facts (`public_facts` in [`tasks.py`](app/llm/tasks.py), [`web/src/Rwa.tsx`](web/src/Rwa.tsx)) | Notice shows public facts only | A04, A09, R28 |
+| GenAI-powered | Four tasks in [`app/llm/tasks.py`](app/llm/tasks.py) (`AIService.profile/explain/ask/notice`), with cache, redaction, rendering and deterministic facts in `app/llm/{cache,redact,render,facts}.py`; validators in [`app/llm/validate.py`](app/llm/validate.py), provider port [`app/llm/port.py`](app/llm/port.py), template fallback | Hinglish sentence → typed proposal; explanation `message` with locked numbers | A01–A05, A10 |
+| Families and communities | Adult-managed profile ([`web/src/Profile.tsx`](web/src/Profile.tsx)); RWA notice from public facts (`public_facts` in [`facts.py`](app/llm/facts.py), [`web/src/Rwa.tsx`](web/src/Rwa.tsx)) | Notice shows public facts only | A04, A09, R28 |
 | Severe winter smog | Archive loader [`app/adapters/archive.py`](app/adapters/archive.py); order resolver [`app/adapters/orders.py`](app/adapters/orders.py) | "Archived observation · 12 Nov 2026 · Anand Vihar, Delhi - DPCC" + Stage III order card | D01, D03, R27 |
 | Low-emission routine | `trip_delta`, `meal_delta`, `retime_delta` in [`app/calculators/emissions.py`](app/calculators/emissions.py) | 0.014–0.021 g car leg → "car still went" 0 g; 7.74 g cooking | C02, C03, R22, R34 |
 | Indoor air hacks | Free source-control step (planner); `size_room` in [`app/calculators/indoor.py`](app/calculators/indoor.py) | 4 × 3 × 2.5 m room → 150 m³/h smoke CADR | C04, R21 |
@@ -66,8 +66,11 @@ flowchart TD
 ```
 
 *Privacy:* household state lives only in browser memory and is gone on reload or reset. The
-server keeps no profile. A provider sees only consented, locally redacted text (task a) or IDs and
-abstract states (tasks b–d), and never names, phone numbers, routes, symptoms or children's data.
+server keeps no profile. A provider sees only consented text that has been redacted and then cut
+down to an allowlist of household-planning words in `data/copy.json` (task a; any other word
+becomes `[WORD]`), or IDs and abstract states (tasks b–d). It never sees names, phone numbers,
+routes, symptoms or children's data. A pasted notice in Ask is redacted, stripped of markup and
+instruction-like phrases, and fenced as data before it is sent.
 The service worker caches only the public shell, `/v1/replay` and Help.
 
 Backend: FastAPI + Pydantic v2 (strict, `extra="forbid"`), one `httpx.AsyncClient` per lifespan,
@@ -151,16 +154,16 @@ Then open `http://127.0.0.1:8000/#/profile`. Targets: `bootstrap`, `check`, `dem
 ## 8. Testing and the six judging parameters
 
 `make check` runs every functional gate offline. These are the latest real local results
-(23 Nov 2026):
+(23 Nov 2026, after the fixes for the independent evaluation):
 
 | Parameter | What runs | Latest result |
 |---|---|---|
 | Code quality | ruff, ruff format, mypy --strict, tsc, ESLint (`react/no-danger`), Prettier, `check_repo.py` (docstrings, JSDoc, source IDs, risk map, no work markers, UI fixtures in sync) | all clean |
-| Security | pip-audit, npm audit, size/origin/MIME/rate/injection/privacy tests, header assertions | pip-audit: no known vulnerabilities; npm audit: 0 |
-| Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, bundle gate, `tools/bench.py` | initial JS 72.2 KiB gzip (budget 200); timings below |
-| Testing | pytest + Hypothesis, coverage gates, Vitest + RTL + jest-axe, Playwright E01 + layout, `check_archive.py` | pytest 274 passed; Vitest 69 passed; Playwright 7 passed; coverage calculators 94 %, safety 94 % |
-| Accessibility | jest-axe (0 serious/critical), contrast script, Lighthouse ≥ 95, manual notes | axe 0 serious/critical on 5 screens and every component; all token pairs pass; Lighthouse accessibility 100; manual checks pending |
-| Problem alignment | §2 table; E01 walks every clause | E01 passed |
+| Security | pip-audit, npm audit, size/origin/MIME/rate/injection/privacy tests, header assertions; rate limits per session and per client address (a dropped cookie cannot reset them), unknown `/v1` paths return 404 | pip-audit: no known vulnerabilities; npm audit: 0 |
+| Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, bundle gate, `tools/bench.py` | initial JS 72.8 KiB gzip (budget 200); fonts 87.1 KiB woff2 only (was 168.4 KiB); Lighthouse CLS ≤ 0.001 on every route (Ask and RWA were 0.235 and 0.229); timings below |
+| Testing | pytest + Hypothesis, coverage gates (calculators, safety, llm, api), Vitest + RTL + jest-axe, Playwright E01 + layout + real-browser axe, `check_archive.py` | pytest 279 passed; Vitest 69 passed; Playwright 6 passed; coverage calculators 94 %, safety 94 %, llm 91 %, api 94 % |
+| Accessibility | jest-axe in jsdom, axe-core 4.12.1 in Chrome via Playwright (5 routes at 360 and 1280 px), contrast script, Lighthouse ≥ 95 on all 5 routes, manual notes | axe 0 serious/critical in jsdom and in Chrome; all token pairs pass; Lighthouse accessibility 100 on every route; manual checks pending |
+| Problem alignment | §2 table; E01 walks every clause; risk group, fuel, room and budget each change the plan's tailored actions | E01 passed; five household variants give five different action sets |
 
 Timings come from `python tools/bench.py`: in-process ASGI, n = 20 per cohort. Cohorts that
 would reach the network are mocked.

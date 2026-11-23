@@ -391,7 +391,10 @@
         "web/e2e/main.spec.ts::E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return",
         "web/e2e/layout.spec.ts::tab order follows the visual order of the shell",
         "web/e2e/layout.spec.ts::the bottom tab bar is visible on a 360px phone and hidden on desktop",
-        "web/src/App.test.tsx::household steps move focus to the step heading and safety gates Continue"
+        "web/src/App.test.tsx::household steps move focus to the step heading and safety gates Continue",
+        "web/e2e/layout.spec.ts::no horizontal page scroll on any route at 360px, 768px and 1280px",
+        "web/e2e/layout.spec.ts::the Help call button text has at least 4.5:1 contrast and a visible focus ring",
+        "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 360px and 1280px"
       ],
       "manual": "R30 keyboard, zoom and teach-back"
     },
@@ -412,6 +415,36 @@
     "E02": {
       "tests": [],
       "manual": "E02 timings, bundle, Lighthouse and coverage"
+    },
+    "L01": {
+      "tests": [
+        "web/e2e/layout.spec.ts::no horizontal page scroll on any route at 360px, 768px and 1280px"
+      ],
+      "manual": null
+    },
+    "L02": {
+      "tests": [
+        "web/e2e/layout.spec.ts::the bottom tab bar is visible on a 360px phone and hidden on desktop"
+      ],
+      "manual": null
+    },
+    "L03": {
+      "tests": [
+        "web/e2e/layout.spec.ts::the Help call button text has at least 4.5:1 contrast and a visible focus ring"
+      ],
+      "manual": null
+    },
+    "L04": {
+      "tests": [
+        "web/e2e/layout.spec.ts::tab order follows the visual order of the shell"
+      ],
+      "manual": null
+    },
+    "L05": {
+      "tests": [
+        "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 360px and 1280px"
+      ],
+      "manual": null
     }
   }
 }

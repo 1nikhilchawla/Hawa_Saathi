@@ -19,6 +19,8 @@ export default tseslint.config(
       ...react.configs['jsx-runtime'].rules,
       ...reactHooks.configs.recommended.rules,
       ...jsxA11y.flatConfigs.strict.rules,
+      // A scrollable chart region must be keyboard-focusable (WCAG 2.1.1).
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: [], roles: ['tabpanel', 'region'], allowExpressionValues: true }],
       'react/no-danger': 'error',
       'react/no-danger-with-children': 'error',
       'react/prop-types': 'off',

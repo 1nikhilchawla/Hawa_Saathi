@@ -2,7 +2,7 @@
  * Today: lead with the answer (plan hero with both receipts), then the evidence (24-hour chart,
  * legal order), then more ways to cut smoke. Every number is a server slot or series value.
  */
-import { CalendarClock, Car, CookingPot, House, Leaf, Lock, RotateCcw, Shield } from 'lucide-react';
+import { CalendarClock, Car, CookingPot, House, Leaf, Lock, RotateCcw, Shield, UserRound } from 'lucide-react';
 import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import {
   ApiError,
@@ -21,7 +21,7 @@ import DayChart from './components/DayChart';
 import { RangeBar } from './components/RangeBar';
 import { SourcePills } from './components/SourcePill';
 import { Banner, Button, Card, Skeleton, StateChip, Toast, Toggle, ReceiptTile, SlotValue } from './components/ui';
-import { actionText, boundaryText, formulaText, langAttr, orderText, reasonText, t } from './copy';
+import { TAILORED_ACTIONS, actionText, boundaryText, formulaText, langAttr, orderText, reasonText, t } from './copy';
 import type { PinnableAction, ScreenProps } from './state';
 
 const SourceDrawer = lazy(() => import('./components/SourceDrawer'));
@@ -294,6 +294,8 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
 
           <OrderStrip plan={plan} />
 
+          <TailoredCard plan={plan} />
+
           <section className="section" aria-labelledby="more-h">
             <h2 id="more-h">More ways to cut smoke</h2>
             <div className="grid-3">
@@ -378,6 +380,21 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
         </Suspense>
       ) : null}
     </>
+  );
+}
+
+function TailoredCard({ plan }: { plan: Plan }) {
+  const items = plan.action_ids.filter((id) => TAILORED_ACTIONS.includes(id));
+  if (items.length === 0) return null;
+  return (
+    <Card id="tailored-h" className="section" icon={UserRound} title="For your household">
+      <ul className="stack-sm">
+        {items.map((id) => (
+          <li key={id}>{actionText(id)}</li>
+        ))}
+      </ul>
+      <p className="meta section">Chosen from your answers about who lives here, the fuel you use, your rooms and your budget.</p>
+    </Card>
   );
 }
 

@@ -1,0 +1,68 @@
+/* Hourly PM2.5 chart and its table view. Colour only through tokens; every state colour sits beside an icon and a word. */
+
+/* ---------- chart ---------- */
+.chart {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 0;
+}
+.chart__axis {
+  display: block;
+}
+.chart__scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.chart__scroll svg {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  font-size: var(--fs-meta);
+  color: var(--ink-2);
+  margin-top: var(--s3);
+  align-items: center;
+}
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--bar-stroke);
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.swatch--1 {
+  background: var(--ramp-1);
+}
+.swatch--3 {
+  background: var(--ramp-3);
+}
+.swatch--5 {
+  background: var(--ramp-5);
+}
+.swatch--band {
+  background: var(--band);
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+  margin-top: var(--s3);
+}
+.data-table caption {
+  text-align: left;
+  font-weight: 650;
+  margin-bottom: var(--s2);
+}
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 6px var(--s2);
+  border-bottom: 1px solid var(--line);
+}

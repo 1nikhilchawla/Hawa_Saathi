@@ -50,6 +50,7 @@ const KIND_ORDER = ['co', 'severe', 'child_fast', 'urgent_breath'];
 const QUESTION_ORDER = ['q_burning_now', 'q_ventilation', 'q_heater_vent', 'q_symptoms'];
 const HAZARDS = ['charcoal', 'biomass', 'kerosene', 'gas_heater', 'heater', 'co'];
 
+/** Apply NFKC, lowercase, strip and space rules, then split into tokens. */
 function rawNormalise(text: string, strip: readonly string[], space: readonly string[]): string[] {
   let out = text.normalize('NFKC').toLowerCase();
   for (const ch of strip) out = out.split(ch).join('');
@@ -69,6 +70,7 @@ export function normalise(text: string): string[] {
   return rawNormalise(text, doc.strip_chars, doc.space_chars);
 }
 
+/** Return half-open token spans where any phrase of `category` occurs. */
 function find(tokens: readonly string[], category: string): Span[] {
   const spans: Span[] = [];
   for (const phrase of TERMS[category] ?? []) {
@@ -88,12 +90,14 @@ function find(tokens: readonly string[], category: string): Span[] {
   return spans;
 }
 
+/** Token distance between two spans; 0 when they overlap, 1 when adjacent. */
 function distance(a: Span, b: Span): number {
   if (a[1] <= b[0]) return b[0] - a[1] + 1;
   if (b[1] <= a[0]) return a[0] - b[1] + 1;
   return 0;
 }
 
+/** True if any span in `others` (not overlapping `span`) lies within `window` tokens. */
 function near(span: Span, others: readonly Span[], window: number): boolean {
   return others.some((o) => {
     const d = distance(span, o);
@@ -101,6 +105,7 @@ function near(span: Span, others: readonly Span[], window: number): boolean {
   });
 }
 
+/** Classify one hazard mention as negated, past, active or present. */
 function classify(tokens: readonly string[], span: Span): Status {
   const negWin = doc.windows.negation;
   const actWin = doc.windows.active;
@@ -130,6 +135,7 @@ class Findings {
   }
 }
 
+/** Apply structured answers. Positive flags always escalate. */
 function assessFlags(flags: SafetyFlags, ventilation: Ventilation, out: Findings): void {
   const burning = flags.burning_now;
   if (flags.suspected_co || burning === 'charcoal') out.raiseTo('emergency', 'co');
@@ -147,6 +153,7 @@ function assessFlags(flags: SafetyFlags, ventilation: Ventilation, out: Findings
   if (flags.new_breathlessness || flags.chest_pain === 'other') out.raiseTo('urgent', 'urgent_breath');
 }
 
+/** Return the status of every hazard mention, by category. */
 function hazardMentions(tokens: readonly string[]): Map<string, Status[]> {
   const found = new Map<string, Status[]>();
   const fuelHeater = [...find(tokens, 'kerosene'), ...find(tokens, 'gas_heater')];
@@ -161,6 +168,7 @@ function hazardMentions(tokens: readonly string[]): Map<string, Status[]> {
   return found;
 }
 
+/** Apply the decision table to one classified hazard mention. */
 function applyMention(category: string, status: Status, vent: Ventilation, confirmedNone: boolean, out: Findings): void {
   if (status === 'negated' || status === 'past') {
     if (!confirmedNone) out.ask('q_burning_now');
@@ -182,6 +190,7 @@ function applyMention(category: string, status: Status, vent: Ventilation, confi
   } else out.ask('q_burning_now');
 }
 
+/** Route red-flag and urgent symptoms named in text. */
 function assessSymptoms(tokens: readonly string[], out: Findings): void {
   const negations = find(tokens, 'negation');
   const present = (category: string): boolean => find(tokens, category).some((s) => !near(s, negations, doc.windows.negation));
@@ -194,6 +203,7 @@ function assessSymptoms(tokens: readonly string[], out: Findings): void {
   if (present('breathless')) out.raiseTo('urgent', 'urgent_breath');
 }
 
+/** Severity level of a template kind. */
 const kindLevel = (kind: string): number => (kind === 'co' || kind === 'severe' ? SEVERITY.emergency : SEVERITY.urgent);
 
 /**

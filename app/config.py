@@ -243,6 +243,7 @@ class Settings:
     session_hmac_key: bytes
     allowed_origin: str | None
     https: bool
+    trust_proxy: bool = False
 
     def provider_key(self) -> str | None:
         """Return the API key for the selected provider, if configured."""
@@ -289,4 +290,5 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         session_hmac_key=key.encode("utf-8"),
         allowed_origin=source.get("ALLOWED_ORIGIN") or None,
         https=source.get("PUBLIC_HTTPS", "false").lower() == "true",
+        trust_proxy=source.get("TRUST_PROXY_HEADERS", "false").lower() == "true",
     )

@@ -1,0 +1,141 @@
+/* Plan hero and the two receipt tiles. Colour only through tokens; every state colour sits beside an icon and a word. */
+
+/* ---------- receipts and hero ---------- */
+.hero {
+  background: var(--primary-soft);
+  border-radius: var(--r-card);
+  padding: var(--s5);
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--primary);
+}
+.hero__title {
+  font-size: var(--fs-h1);
+  font-weight: 750;
+  line-height: 1.2;
+  margin: var(--s2) 0 var(--s4);
+}
+.tile {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  padding: var(--s4) var(--s5);
+  min-height: 188px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.tile__title {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tile__hero {
+  font-size: var(--fs-hero);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.grid-3 .tile__hero {
+  font-size: 1.75rem;
+}
+.tile__hero small {
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.tile__sub {
+  color: var(--ink-2);
+}
+.tile__foot {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  align-items: center;
+  margin-top: var(--s4);
+}
+.kept {
+  margin-top: var(--s3);
+}
+.how {
+  margin-top: var(--s4);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s3);
+}
+.how > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 650;
+  color: var(--primary);
+}
+.how dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--s2) var(--s4);
+  font-size: var(--fs-small);
+  margin-top: var(--s2);
+}
+.how dt {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.free-tip {
+  display: flex;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--r-ctl);
+  background: var(--good-soft);
+}
+.free-tip svg {
+  color: var(--good);
+  flex: none;
+}
+.badge-free {
+  display: inline-block;
+  padding: 1px var(--s2);
+  border-radius: var(--r-pill);
+  background: var(--good);
+  color: var(--surface);
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  margin-right: var(--s2);
+}
+.order-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-ctl);
+  background: var(--archive-soft);
+  margin: var(--s5) 0;
+}
+.order-strip svg {
+  color: var(--archive);
+}
+.order-strip__text {
+  flex: 1 1 260px;
+  font-weight: 600;
+}
+.missing-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}

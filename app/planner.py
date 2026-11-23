@@ -327,10 +327,7 @@ def build_plan(
     by_metric = {r.metric: r for r in receipts}
     if by_metric["trip_direct_pm25"].reason_id == "trip_saved":
         actions.append("commute.shared_ride")
-    if by_metric["meal_direct_pm25"].state == "estimated":
-        actions.append("cook.lpg")
-    if by_metric["smoke_cadr"].state == "estimated":
-        actions.append("room.size_info")
+    actions += tailored_actions(profile, by_metric)
     dated: tuple[Slot, ...] = ()
     if ctx.mode == "archive":
         dated = (
@@ -372,6 +369,36 @@ def build_plan(
         series_evidence=series[0].evidence_kind if series else None,
         markers=chart_markers(series, ctx.as_of, inputs, target, windows, fixed_ids, ranking),
     )
+
+
+TAILORED_ACTIONS = (
+    "care.vulnerable_short_outdoors",
+    "cook.lpg",
+    "cook.already_clean",
+    "cook.single_room_smoke",
+    "room.info_only",
+    "room.size_info",
+)
+
+
+def tailored_actions(profile: Profile, receipts: dict[str, Receipt]) -> list[str]:
+    """Lifestyle-specific actions: risk group, fuel in use, room layout and budget change the plan.
+
+    No number changes here; these choose which advice the household sees.
+    """
+    out: list[str] = []
+    if profile.risk_group == "vulnerable":
+        out.append("care.vulnerable_short_outdoors")
+    fuel = profile.current_fuel
+    if fuel in ("solid", "mixed") and receipts["meal_direct_pm25"].state == "estimated":
+        out.append("cook.lpg")
+    elif fuel in ("lpg", "electric"):
+        out.append("cook.already_clean")
+    if profile.room == "single" and fuel in ("solid", "mixed"):
+        out.append("cook.single_room_smoke")
+    if receipts["smoke_cadr"].state == "estimated":
+        out.append("room.info_only" if profile.budget == "zero" else "room.size_info")
+    return out
 
 
 def _hhmm(moment: datetime) -> str:

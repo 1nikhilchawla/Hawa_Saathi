@@ -93,8 +93,18 @@ class RateLimiter:
     buckets: dict[tuple[str, str], Bucket] = field(default_factory=dict)
 
     def allow(self, client: str, kind: str) -> float | None:
-        """Consume a token; return None when allowed or seconds to wait when limited."""
-        rate = registry().int("llm_rate" if kind == "ai" else "read_rate")
+        """Consume a token; return None when allowed or seconds to wait when limited.
+
+        `kind` is "ai"/"read" for per-session buckets and "ip-ai"/"ip-read" for per-address
+        buckets (more generous, because several households can share one address).
+        """
+        names = {
+            "ai": "llm_rate",
+            "read": "read_rate",
+            "ip-ai": "llm_rate_ip",
+            "ip-read": "read_rate_ip",
+        }
+        rate = registry().int(names[kind])
         minute = float(registry().dec("min_per_hour"))
         now = self.clock()
         bucket = self.buckets.get((client, kind))
@@ -117,6 +127,15 @@ class Controls:
         self.app = app
         self.settings = settings
         self.limiter = limiter
+
+    def _address(self, scope: Scope) -> str:
+        """Client address for rate limiting (never logged); X-Forwarded-For only behind a proxy."""
+        if self.settings.trust_proxy:
+            forwarded = header(scope, b"x-forwarded-for")
+            if forwarded:
+                return forwarded.split(",")[0].strip()
+        client = scope.get("client")
+        return str(client[0]) if client else "unknown"
 
     def _allowed_origins(self, scope: Scope) -> set[str]:
         host = header(scope, b"host") or ""
@@ -208,7 +227,9 @@ class Controls:
                 return
         if path.startswith("/v1/") or path == "/healthz":
             kind = "ai" if path.startswith("/v1/ai/") else "read"
-            wait = self.limiter.allow(sid, kind)
+            wait = self.limiter.allow(self._address(scope), f"ip-{kind}")
+            if wait is None:
+                wait = self.limiter.allow(sid, kind)
             if wait is not None:
                 retry = str(max(1, int(wait) + 1)).encode()
                 await send_error(

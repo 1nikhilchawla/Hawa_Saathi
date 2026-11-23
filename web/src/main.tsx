@@ -1,10 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/noto-sans-devanagari/devanagari-400.css';
-import '@fontsource/noto-sans-gurmukhi/gurmukhi-400.css';
 import './styles/tokens.css';
 import './styles/base.css';
-import './styles/components.css';
+import './styles/components/shell.css';
+import './styles/components/controls.css';
+import './styles/components/receipts.css';
+import './styles/components/forms.css';
+import './styles/components/chart.css';
+import './styles/components/overlays.css';
+import './styles/components/screens.css';
 import App from './App';
 import { registerServiceWorker } from './offline';
 

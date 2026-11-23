@@ -328,3 +328,16 @@ async def ai_notice(request: Request) -> Response:
     """Public RWA notice preview from approved facts."""
     body = await read_body(request, NoticeBody)
     return _ai_response(request, await _ai(request).notice(body, partition(request)))
+
+
+@router.api_route(
+    "/v1/{rest:path}", methods=["GET", "POST"], name="unknown_api", include_in_schema=False
+)
+async def unknown_api() -> Response:
+    """Any other API path is a 404, so it never falls through to the static file mount.
+
+    Raises:
+        HTTPException: always, with 404 `error.not_found`.
+
+    """
+    raise HTTPException(status_code=404, detail="error.not_found")

@@ -422,3 +422,43 @@ def test_web_fixtures_match_the_server() -> None:
     spec.loader.exec_module(module)
     assert module.check_fixtures() == []
     assert FIXTURE["label"].startswith("simulated provider envelopes")
+
+
+async def test_sec01_rate_limit_cannot_be_bypassed_by_dropping_the_cookie() -> None:
+    controls = asgi(settings())
+    body = {
+        "question": "What is the capital of France?",
+        "language": "en",
+        "locality": "anand_vihar",
+        "as_of": "2026-11-12",
+        "consent": YES,
+        "safety": SAFE,
+        "ventilation": "open",
+    }
+    codes = []
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=controls), base_url="http://testserver"
+    ) as client:
+        inner = controls.app
+        async with inner.router.lifespan_context(inner):
+            for _ in range(32):
+                client.cookies.clear()
+                codes.append((await client.post("/v1/ai/ask", json=body)).status_code)
+    assert codes[:30] == [200] * 30
+    assert 429 in codes[30:]
+
+
+def test_sec01_forwarded_address_is_used_only_behind_a_trusted_proxy() -> None:
+    scope = {"client": ("10.0.0.1", 1), "headers": [(b"x-forwarded-for", b"203.0.113.9, 10.0.0.1")]}
+    assert asgi(settings())._address(scope) == "10.0.0.1"
+    assert asgi(settings(TRUST_PROXY_HEADERS="true"))._address(scope) == "203.0.113.9"
+
+
+async def test_sec04_unknown_or_malformed_api_paths_are_404_not_503(stack) -> None:
+    client, _upstream, _inner = stack
+    for path in ("/v1/sources/http:/example.com/x", "/v1/no-such-route", "/v1/sources/a/b"):
+        response = await client.get(path)
+        assert response.status_code == 404, path
+        assert response.json()["message_id"] == "error.not_found"
+    response = await client.post("/v1/no-such-route", json={})
+    assert response.status_code == 404

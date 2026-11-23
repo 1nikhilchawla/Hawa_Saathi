@@ -33,6 +33,7 @@ REQUIRED_IDS = (
     + ["S01", "S02"]
     + [f"A{i:02d}" for i in range(1, 11)]
     + ["E01", "E02"]
+    + [f"L0{i}" for i in range(1, 6)]
 )
 MARKER = re.compile(r"\b(TODO|FIXME|XXX)\b")
 
@@ -227,8 +228,9 @@ def server_fixtures() -> str:
     sys.path.insert(0, str(ROOT))
     from datetime import date
 
+    from app.llm.cache import AICache
     from app.llm.port import DisabledProvider
-    from app.llm.tasks import AICache, AIService, AskBody, ExplainBody, NoticeBody
+    from app.llm.tasks import AIService, AskBody, ExplainBody, NoticeBody
     from app.models import Consent, Constraint, SafetyFlags
     from app.planner import demo_request, rebuild, replay_plan
 

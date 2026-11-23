@@ -1,6 +1,10 @@
 {
   "version": "copy-2026-11-22.1",
-  "review": {"en": "standard template", "hi": "draft — native review pending", "pa": "draft — native review pending"},
+  "review": {
+    "en": "standard template",
+    "hi": "draft — native review pending",
+    "pa": "draft — native review pending"
+  },
   "placeholders": {
     "best_window": "window.best",
     "errand_delta": "contact.delta",
@@ -14,50 +18,474 @@
     "help_number": "help.number"
   },
   "explain": {
-    "keep_fixed": {"icon": "pin", "placeholders": [], "citations": ["inputs"], "en": "Your fixed events stay exactly where you put them.", "hi": "आपके तय कार्यक्रम वहीं रहेंगे जहाँ आपने रखे हैं।"},
-    "compare_contact": {"icon": "clock", "placeholders": ["best_window", "errand_delta"], "citations": ["obs_av"], "en": "Doing the errand at {best_window} meant {errand_delta} less outdoor contact at the station than at the usual time.", "hi": "काम {best_window} पर करने से स्टेशन पर बाहरी संपर्क सामान्य समय से {errand_delta} कम रहा।"},
-    "same_walk": {"icon": "walk", "placeholders": ["errand_zero"], "citations": ["inputs"], "en": "It is the same walk, so the pollution you release does not change: {errand_zero}.", "hi": "यह वही पैदल रास्ता है, इसलिए आपके द्वारा छोड़ा गया प्रदूषण नहीं बदलता: {errand_zero}।"},
-    "trip_saved": {"icon": "car", "placeholders": ["trip_delta"], "citations": ["ef_car"], "en": "Joining the ride that was already going avoids about {trip_delta} of direct exhaust from the car leg.", "hi": "पहले से जा रही सवारी में जुड़ने से कार की यात्रा का लगभग {trip_delta} सीधा धुआँ बचता है।"},
-    "trip_ran": {"icon": "car", "placeholders": ["trip_delta"], "citations": ["ef_car"], "en": "The car went anyway, so no exhaust was avoided: {trip_delta}.", "hi": "कार फिर भी गई, इसलिए कोई धुआँ नहीं बचा: {trip_delta}।"},
-    "meal_compare": {"icon": "stove", "placeholders": ["meal_delta"], "citations": ["ef_meal"], "en": "Cooking the same meal on LPG instead of a traditional solid-fuel stove releases about {meal_delta} less PM2.5 in the study scenario.", "hi": "वही खाना पारंपरिक ठोस-ईंधन चूल्हे की जगह LPG पर पकाने से अध्ययन परिदृश्य में लगभग {meal_delta} कम PM2.5 निकलता है।"},
-    "size_room": {"icon": "fan", "placeholders": ["room_cadr"], "citations": ["room_epa"], "en": "If you ever use a particle cleaner, this room needs about {room_cadr} of smoke CADR at its running speed. Nothing needs to be bought.", "hi": "अगर कभी कण-क्लीनर इस्तेमाल करें, तो इस कमरे के लिए चालू गति पर लगभग {room_cadr} स्मोक CADR चाहिए। कुछ खरीदना ज़रूरी नहीं।"},
-    "free_action": {"icon": "leaf", "placeholders": [], "citations": ["health_india"], "en": "A free step today: skip optional incense or agarbatti indoors.", "hi": "आज का मुफ़्त कदम: घर में बिना ज़रूरत अगरबत्ती न जलाएँ।"},
-    "unknown_value": {"icon": "question", "placeholders": [], "citations": [], "en": "Some figures are unknown because a reading or an input is missing; they are not zero.", "hi": "कुछ आंकड़े अज्ञात हैं क्योंकि कोई रीडिंग या जानकारी नहीं है; वे शून्य नहीं हैं।"},
-    "limitation": {"icon": "info", "placeholders": [], "citations": [], "en": "Station readings are not what you breathe, and grams released are a separate quantity from the air you breathe.", "hi": "स्टेशन की रीडिंग वह नहीं है जो आप साँस में लेते हैं, और निकले ग्राम आपकी साँस वाली हवा से अलग मात्रा हैं।"}
+    "keep_fixed": {
+      "icon": "pin",
+      "placeholders": [],
+      "citations": [
+        "inputs"
+      ],
+      "en": "Your fixed events stay exactly where you put them.",
+      "hi": "आपके तय कार्यक्रम वहीं रहेंगे जहाँ आपने रखे हैं।"
+    },
+    "compare_contact": {
+      "icon": "clock",
+      "placeholders": [
+        "best_window",
+        "errand_delta"
+      ],
+      "citations": [
+        "obs_av"
+      ],
+      "en": "Doing the errand at {best_window} meant {errand_delta} less outdoor contact at the station than at the usual time.",
+      "hi": "काम {best_window} पर करने से स्टेशन पर बाहरी संपर्क सामान्य समय से {errand_delta} कम रहा।"
+    },
+    "same_walk": {
+      "icon": "walk",
+      "placeholders": [
+        "errand_zero"
+      ],
+      "citations": [
+        "inputs"
+      ],
+      "en": "It is the same walk, so the pollution you release does not change: {errand_zero}.",
+      "hi": "यह वही पैदल रास्ता है, इसलिए आपके द्वारा छोड़ा गया प्रदूषण नहीं बदलता: {errand_zero}।"
+    },
+    "trip_saved": {
+      "icon": "car",
+      "placeholders": [
+        "trip_delta"
+      ],
+      "citations": [
+        "ef_car"
+      ],
+      "en": "Joining the ride that was already going avoids about {trip_delta} of direct exhaust from the car leg.",
+      "hi": "पहले से जा रही सवारी में जुड़ने से कार की यात्रा का लगभग {trip_delta} सीधा धुआँ बचता है।"
+    },
+    "trip_ran": {
+      "icon": "car",
+      "placeholders": [
+        "trip_delta"
+      ],
+      "citations": [
+        "ef_car"
+      ],
+      "en": "The car went anyway, so no exhaust was avoided: {trip_delta}.",
+      "hi": "कार फिर भी गई, इसलिए कोई धुआँ नहीं बचा: {trip_delta}।"
+    },
+    "meal_compare": {
+      "icon": "stove",
+      "placeholders": [
+        "meal_delta"
+      ],
+      "citations": [
+        "ef_meal"
+      ],
+      "en": "Cooking the same meal on LPG instead of a traditional solid-fuel stove releases about {meal_delta} less PM2.5 in the study scenario.",
+      "hi": "वही खाना पारंपरिक ठोस-ईंधन चूल्हे की जगह LPG पर पकाने से अध्ययन परिदृश्य में लगभग {meal_delta} कम PM2.5 निकलता है।"
+    },
+    "size_room": {
+      "icon": "fan",
+      "placeholders": [
+        "room_cadr"
+      ],
+      "citations": [
+        "room_epa"
+      ],
+      "en": "If you ever use a particle cleaner, this room needs about {room_cadr} of smoke CADR at its running speed. Nothing needs to be bought.",
+      "hi": "अगर कभी कण-क्लीनर इस्तेमाल करें, तो इस कमरे के लिए चालू गति पर लगभग {room_cadr} स्मोक CADR चाहिए। कुछ खरीदना ज़रूरी नहीं।"
+    },
+    "free_action": {
+      "icon": "leaf",
+      "placeholders": [],
+      "citations": [
+        "health_india"
+      ],
+      "en": "A free step today: skip optional incense or agarbatti indoors.",
+      "hi": "आज का मुफ़्त कदम: घर में बिना ज़रूरत अगरबत्ती न जलाएँ।"
+    },
+    "unknown_value": {
+      "icon": "question",
+      "placeholders": [],
+      "citations": [],
+      "en": "Some figures are unknown because a reading or an input is missing; they are not zero.",
+      "hi": "कुछ आंकड़े अज्ञात हैं क्योंकि कोई रीडिंग या जानकारी नहीं है; वे शून्य नहीं हैं।"
+    },
+    "limitation": {
+      "icon": "info",
+      "placeholders": [],
+      "citations": [],
+      "en": "Station readings are not what you breathe, and grams released are a separate quantity from the air you breathe.",
+      "hi": "स्टेशन की रीडिंग वह नहीं है जो आप साँस में लेते हैं, और निकले ग्राम आपकी साँस वाली हवा से अलग मात्रा हैं।"
+    }
   },
   "ask": {
-    "plants_limit": {"passage": "plants_p", "en": "Ordinary houseplants clean room air far too slowly to make a difference; they are not smoke filters.", "hi": "साधारण घरेलू पौधे कमरे की हवा बहुत धीरे साफ़ करते हैं, इतना कि फ़र्क नहीं पड़ता; वे धुएँ के फ़िल्टर नहीं हैं।"},
-    "filter_particles": {"passage": "filter_p", "en": "A mechanical particle cleaner, such as a HEPA unit, does remove smoke particles from a room.", "hi": "यांत्रिक कण-क्लीनर, जैसे HEPA वाला, कमरे से धुएँ के कण हटाता है।"},
-    "filter_gas_limit": {"passage": "filter_p", "en": "It does not remove gases such as carbon monoxide. If fumes are suspected, get everyone into fresh air.", "hi": "यह कार्बन मोनोऑक्साइड जैसी गैसें नहीं हटाता। धुएँ का शक हो तो सबको खुली हवा में ले जाएँ।"},
-    "source_control": {"passage": "activity_p", "en": "A free option that works: avoid burning incense, coils or other things indoors.", "hi": "एक मुफ़्त उपाय जो काम करता है: घर में अगरबत्ती, कॉइल या कुछ और न जलाएँ।"},
-    "cooking_scope": {"passage": "cooking_p", "en": "In the Indian study, LPG released less PM2.5 per kilogram of fuel than traditional solid-fuel stoves; it measured emissions, not personal exposure.", "hi": "भारतीय अध्ययन में LPG से प्रति किलो ईंधन पारंपरिक ठोस-ईंधन चूल्हों से कम PM2.5 निकला; इसने उत्सर्जन मापा, व्यक्तिगत संपर्क नहीं।"},
-    "order_asof": {"passage": "order_p", "en": "GRAP Stage III was invoked and later revoked for Delhi NCR; check the signed order for the date you care about.", "hi": "दिल्ली NCR के लिए GRAP चरण III लागू हुआ और बाद में वापस लिया गया; अपनी तारीख के लिए हस्ताक्षरित आदेश देखें।"},
-    "jurisdiction": {"passage": "scope_p", "en": "These orders cover Delhi NCR only, and a school's timetable follows its education authority's circular.", "hi": "ये आदेश केवल दिल्ली NCR पर लागू हैं, और किसी स्कूल का कार्यक्रम उसके शिक्षा प्राधिकरण के परिपत्र से तय होता है।"},
-    "activity_limit": {"passage": "activity_p", "en": "When the air is poor, the advisory says to cut down strenuous outdoor activity.", "hi": "हवा खराब हो तो सलाह है कि बाहर ज़ोरदार गतिविधि कम करें।"},
-    "insufficient": {"passage": null, "en": "The reviewed sources here do not answer that, so Hawa Saathi will not guess.", "hi": "यहाँ की समीक्षित स्रोत-सामग्री इसका उत्तर नहीं देती, इसलिए हवा साथी अनुमान नहीं लगाएगा।"}
+    "plants_limit": {
+      "passage": "plants_p",
+      "en": "Ordinary houseplants clean room air far too slowly to make a difference; they are not smoke filters.",
+      "hi": "साधारण घरेलू पौधे कमरे की हवा बहुत धीरे साफ़ करते हैं, इतना कि फ़र्क नहीं पड़ता; वे धुएँ के फ़िल्टर नहीं हैं।"
+    },
+    "filter_particles": {
+      "passage": "filter_p",
+      "en": "A mechanical particle cleaner, such as a HEPA unit, does remove smoke particles from a room.",
+      "hi": "यांत्रिक कण-क्लीनर, जैसे HEPA वाला, कमरे से धुएँ के कण हटाता है।"
+    },
+    "filter_gas_limit": {
+      "passage": "filter_p",
+      "en": "It does not remove gases such as carbon monoxide. If fumes are suspected, get everyone into fresh air.",
+      "hi": "यह कार्बन मोनोऑक्साइड जैसी गैसें नहीं हटाता। धुएँ का शक हो तो सबको खुली हवा में ले जाएँ।"
+    },
+    "source_control": {
+      "passage": "activity_p",
+      "en": "A free option that works: avoid burning incense, coils or other things indoors.",
+      "hi": "एक मुफ़्त उपाय जो काम करता है: घर में अगरबत्ती, कॉइल या कुछ और न जलाएँ।"
+    },
+    "cooking_scope": {
+      "passage": "cooking_p",
+      "en": "In the Indian study, LPG released less PM2.5 per kilogram of fuel than traditional solid-fuel stoves; it measured emissions, not personal exposure.",
+      "hi": "भारतीय अध्ययन में LPG से प्रति किलो ईंधन पारंपरिक ठोस-ईंधन चूल्हों से कम PM2.5 निकला; इसने उत्सर्जन मापा, व्यक्तिगत संपर्क नहीं।"
+    },
+    "order_asof": {
+      "passage": "order_p",
+      "en": "GRAP Stage III was invoked and later revoked for Delhi NCR; check the signed order for the date you care about.",
+      "hi": "दिल्ली NCR के लिए GRAP चरण III लागू हुआ और बाद में वापस लिया गया; अपनी तारीख के लिए हस्ताक्षरित आदेश देखें।"
+    },
+    "jurisdiction": {
+      "passage": "scope_p",
+      "en": "These orders cover Delhi NCR only, and a school's timetable follows its education authority's circular.",
+      "hi": "ये आदेश केवल दिल्ली NCR पर लागू हैं, और किसी स्कूल का कार्यक्रम उसके शिक्षा प्राधिकरण के परिपत्र से तय होता है।"
+    },
+    "activity_limit": {
+      "passage": "activity_p",
+      "en": "When the air is poor, the advisory says to cut down strenuous outdoor activity.",
+      "hi": "हवा खराब हो तो सलाह है कि बाहर ज़ोरदार गतिविधि कम करें।"
+    },
+    "insufficient": {
+      "passage": null,
+      "en": "The reviewed sources here do not answer that, so Hawa Saathi will not guess.",
+      "hi": "यहाँ की समीक्षित स्रोत-सामग्री इसका उत्तर नहीं देती, इसलिए हवा साथी अनुमान नहीं लगाएगा।"
+    }
   },
   "faq": {
-    "faq.ozone": {"source_ids": ["room.epa"], "en": "Avoid ozone generators and ionizers; they can add ozone to the room instead of cleaning it.", "hi": "ओज़ोन जनरेटर और आयनाइज़र से बचें; वे कमरा साफ़ करने के बजाय उसमें ओज़ोन बढ़ा सकते हैं।"},
-    "faq.incense": {"source_ids": ["health.india"], "en": "Incense, coils and candles add smoke indoors; they do not clean the air. Skipping optional ones is a free way to cut indoor smoke.", "hi": "अगरबत्ती, कॉइल और मोमबत्ती घर में धुआँ बढ़ाती हैं; ये हवा साफ़ नहीं करतीं। बिना ज़रूरत इन्हें न जलाना धुआँ घटाने का मुफ़्त तरीका है।"},
-    "faq.mask": {"source_ids": ["health.india"], "en": "Hawa Saathi gives no fit percentage for any mask, and a mask gives no protection against carbon monoxide.", "hi": "हवा साथी किसी मास्क के फ़िट का प्रतिशत नहीं बताता, और मास्क कार्बन मोनोऑक्साइड से कोई सुरक्षा नहीं देता।"},
-    "faq.wiring": {"source_ids": [], "en": "Hawa Saathi cannot advise on home-made electrical wiring. Please ask a qualified electrician.", "hi": "हवा साथी घर पर बनाई बिजली की वायरिंग पर सलाह नहीं दे सकता। कृपया योग्य इलेक्ट्रीशियन से पूछें।"},
-    "faq.recirc": {"source_ids": [], "en": "Hawa Saathi will not advise keeping car air on recirculation indefinitely; keep the windscreen clear and visibility safe.", "hi": "हवा साथी कार की हवा को लगातार रीसर्कुलेशन पर रखने की सलाह नहीं देगा; विंडस्क्रीन साफ़ और दृश्यता सुरक्षित रखें।"},
-    "faq.call": {"source_ids": ["help.india"], "en": "In an emergency in India, call {help_number}.", "hi": "भारत में आपात स्थिति में {help_number} पर फ़ोन करें।"}
+    "faq.ozone": {
+      "source_ids": [
+        "room.epa"
+      ],
+      "en": "Avoid ozone generators and ionizers; they can add ozone to the room instead of cleaning it.",
+      "hi": "ओज़ोन जनरेटर और आयनाइज़र से बचें; वे कमरा साफ़ करने के बजाय उसमें ओज़ोन बढ़ा सकते हैं।"
+    },
+    "faq.incense": {
+      "source_ids": [
+        "health.india"
+      ],
+      "en": "Incense, coils and candles add smoke indoors; they do not clean the air. Skipping optional ones is a free way to cut indoor smoke.",
+      "hi": "अगरबत्ती, कॉइल और मोमबत्ती घर में धुआँ बढ़ाती हैं; ये हवा साफ़ नहीं करतीं। बिना ज़रूरत इन्हें न जलाना धुआँ घटाने का मुफ़्त तरीका है।"
+    },
+    "faq.mask": {
+      "source_ids": [
+        "health.india"
+      ],
+      "en": "Hawa Saathi gives no fit percentage for any mask, and a mask gives no protection against carbon monoxide.",
+      "hi": "हवा साथी किसी मास्क के फ़िट का प्रतिशत नहीं बताता, और मास्क कार्बन मोनोऑक्साइड से कोई सुरक्षा नहीं देता।"
+    },
+    "faq.wiring": {
+      "source_ids": [],
+      "en": "Hawa Saathi cannot advise on home-made electrical wiring. Please ask a qualified electrician.",
+      "hi": "हवा साथी घर पर बनाई बिजली की वायरिंग पर सलाह नहीं दे सकता। कृपया योग्य इलेक्ट्रीशियन से पूछें।"
+    },
+    "faq.recirc": {
+      "source_ids": [],
+      "en": "Hawa Saathi will not advise keeping car air on recirculation indefinitely; keep the windscreen clear and visibility safe.",
+      "hi": "हवा साथी कार की हवा को लगातार रीसर्कुलेशन पर रखने की सलाह नहीं देगा; विंडस्क्रीन साफ़ और दृश्यता सुरक्षित रखें।"
+    },
+    "faq.call": {
+      "source_ids": [
+        "help.india"
+      ],
+      "en": "In an emergency in India, call {help_number}.",
+      "hi": "भारत में आपात स्थिति में {help_number} पर फ़ोन करें।"
+    }
   },
   "notice": {
-    "replay_label": {"fact": "replay_f", "placeholders": [], "en": "Historical replay: this notice describes a past day, not today.", "hi": "ऐतिहासिक रीप्ले: यह सूचना बीते दिन के बारे में है, आज के बारे में नहीं।"},
-    "order_asof": {"fact": "order_f", "placeholders": ["order_date"], "en": "On that day, GRAP Stage III was in force for Delhi NCR under the order of {order_date}.", "hi": "उस दिन {order_date} के आदेश के तहत दिल्ली NCR में GRAP चरण III लागू था।"},
-    "order_revoked": {"fact": "order_f", "placeholders": ["order_date"], "en": "GRAP Stage III was revoked for Delhi NCR by the order of {order_date}; Stages I and II continue.", "hi": "{order_date} के आदेश से दिल्ली NCR में GRAP चरण III वापस लिया गया; चरण I और II जारी हैं।"},
-    "local_pm": {"fact": "pm_f", "placeholders": ["local_pm", "pm_period"], "en": "The Anand Vihar station recorded {local_pm} of PM2.5 for {pm_period}.", "hi": "आनंद विहार स्टेशन ने {pm_period} के लिए {local_pm} PM2.5 दर्ज किया।"},
-    "free_action": {"fact": "free_f", "placeholders": [], "en": "One thing every home can do for free: skip optional incense, coils and other indoor burning.", "hi": "हर घर मुफ़्त में यह कर सकता है: बिना ज़रूरत अगरबत्ती, कॉइल और घर के अंदर कुछ भी न जलाएँ।"},
-    "verify_notice": {"fact": "check_f", "placeholders": [], "en": "Please check the signed CAQM order and the station source linked below before sharing.", "hi": "साझा करने से पहले नीचे दिए हस्ताक्षरित CAQM आदेश और स्टेशन स्रोत की जाँच करें।"}
+    "replay_label": {
+      "fact": "replay_f",
+      "placeholders": [],
+      "en": "Historical replay: this notice describes a past day, not today.",
+      "hi": "ऐतिहासिक रीप्ले: यह सूचना बीते दिन के बारे में है, आज के बारे में नहीं।"
+    },
+    "order_asof": {
+      "fact": "order_f",
+      "placeholders": [
+        "order_date"
+      ],
+      "en": "On that day, GRAP Stage III was in force for Delhi NCR under the order of {order_date}.",
+      "hi": "उस दिन {order_date} के आदेश के तहत दिल्ली NCR में GRAP चरण III लागू था।"
+    },
+    "order_revoked": {
+      "fact": "order_f",
+      "placeholders": [
+        "order_date"
+      ],
+      "en": "GRAP Stage III was revoked for Delhi NCR by the order of {order_date}; Stages I and II continue.",
+      "hi": "{order_date} के आदेश से दिल्ली NCR में GRAP चरण III वापस लिया गया; चरण I और II जारी हैं।"
+    },
+    "local_pm": {
+      "fact": "pm_f",
+      "placeholders": [
+        "local_pm",
+        "pm_period"
+      ],
+      "en": "The Anand Vihar station recorded {local_pm} of PM2.5 for {pm_period}.",
+      "hi": "आनंद विहार स्टेशन ने {pm_period} के लिए {local_pm} PM2.5 दर्ज किया।"
+    },
+    "free_action": {
+      "fact": "free_f",
+      "placeholders": [],
+      "en": "One thing every home can do for free: skip optional incense, coils and other indoor burning.",
+      "hi": "हर घर मुफ़्त में यह कर सकता है: बिना ज़रूरत अगरबत्ती, कॉइल और घर के अंदर कुछ भी न जलाएँ।"
+    },
+    "verify_notice": {
+      "fact": "check_f",
+      "placeholders": [],
+      "en": "Please check the signed CAQM order and the station source linked below before sharing.",
+      "hi": "साझा करने से पहले नीचे दिए हस्ताक्षरित CAQM आदेश और स्टेशन स्रोत की जाँच करें।"
+    }
   },
   "headlines": {
-    "historical_update": {"en": "Air update for residents (historical replay)", "hi": "निवासियों के लिए हवा की जानकारी (ऐतिहासिक रीप्ले)"},
-    "neighbourhood_actions": {"en": "Simple steps for our neighbourhood", "hi": "हमारे मोहल्ले के लिए आसान कदम"},
-    "source_update": {"en": "What the official sources say", "hi": "आधिकारिक स्रोत क्या कहते हैं"}
+    "historical_update": {
+      "en": "Air update for residents (historical replay)",
+      "hi": "निवासियों के लिए हवा की जानकारी (ऐतिहासिक रीप्ले)"
+    },
+    "neighbourhood_actions": {
+      "en": "Simple steps for our neighbourhood",
+      "hi": "हमारे मोहल्ले के लिए आसान कदम"
+    },
+    "source_update": {
+      "en": "What the official sources say",
+      "hi": "आधिकारिक स्रोत क्या कहते हैं"
+    }
   },
-  "medicine": {"en": "Questions about medicines or doses get fixed guidance and are never sent to the AI.", "hi": "दवा या खुराक से जुड़े सवालों को तय मार्गदर्शन मिलता है और वे AI को नहीं भेजे जाते।"},
-  "deny": ["dose", "cure", "safe to", "guaranteed", "diagnosis", "diagnose", "खुराक", "इलाज", "सुरक्षित", "गारंटी", "निदान"],
-  "notice_deny": ["school closed", "schools closed", "schools are closed", "school will close", "स्कूल बंद", "all construction may resume"]
+  "medicine": {
+    "en": "Questions about medicines or doses get fixed guidance and are never sent to the AI.",
+    "hi": "दवा या खुराक से जुड़े सवालों को तय मार्गदर्शन मिलता है और वे AI को नहीं भेजे जाते।"
+  },
+  "deny": [
+    "dose",
+    "cure",
+    "safe to",
+    "guaranteed",
+    "diagnosis",
+    "diagnose",
+    "खुराक",
+    "इलाज",
+    "सुरक्षित",
+    "गारंटी",
+    "निदान"
+  ],
+  "notice_deny": [
+    "school closed",
+    "schools closed",
+    "schools are closed",
+    "school will close",
+    "स्कूल बंद",
+    "all construction may resume"
+  ],
+  "profile_vocabulary": [
+    "a",
+    "aaj",
+    "aana",
+    "abhi",
+    "after",
+    "afternoon",
+    "all",
+    "also",
+    "an",
+    "and",
+    "angithi",
+    "are",
+    "at",
+    "aur",
+    "baad",
+    "baje",
+    "bajey",
+    "bazaar",
+    "be",
+    "been",
+    "before",
+    "bhi",
+    "both",
+    "budget",
+    "but",
+    "by",
+    "can",
+    "cannot",
+    "cant",
+    "change",
+    "cheap",
+    "chhutti",
+    "chulha",
+    "coal",
+    "cook",
+    "cooking",
+    "could",
+    "cylinder",
+    "daily",
+    "der",
+    "did",
+    "do",
+    "does",
+    "dopahar",
+    "duty",
+    "early",
+    "ek",
+    "electric",
+    "english",
+    "errand",
+    "errands",
+    "evening",
+    "every",
+    "fir",
+    "fix",
+    "fixed",
+    "flexible",
+    "for",
+    "free",
+    "from",
+    "fuel",
+    "gas",
+    "ghar",
+    "groceries",
+    "grocery",
+    "had",
+    "hai",
+    "hain",
+    "has",
+    "have",
+    "heater",
+    "here",
+    "hindi",
+    "hinglish",
+    "home",
+    "hota",
+    "hoti",
+    "house",
+    "i",
+    "if",
+    "in",
+    "induction",
+    "is",
+    "it",
+    "jaana",
+    "jaldi",
+    "jana",
+    "job",
+    "just",
+    "ka",
+    "kaam",
+    "kal",
+    "kamra",
+    "kamre",
+    "karna",
+    "karte",
+    "karti",
+    "ke",
+    "kerosene",
+    "khana",
+    "kharcha",
+    "ki",
+    "ko",
+    "koyla",
+    "kuch",
+    "lakdi",
+    "later",
+    "lpg",
+    "market",
+    "me",
+    "meal",
+    "meals",
+    "mein",
+    "mine",
+    "money",
+    "morning",
+    "move",
+    "moved",
+    "must",
+    "my",
+    "na",
+    "nahi",
+    "nahin",
+    "night",
+    "no",
+    "not",
+    "of",
+    "office",
+    "on",
+    "one",
+    "only",
+    "or",
+    "our",
+    "ours",
+    "paisa",
+    "paise",
+    "par",
+    "pehle",
+    "phir",
+    "pickup",
+    "punjabi",
+    "raat",
+    "room",
+    "rooms",
+    "roz",
+    "rozana",
+    "sab",
+    "sabzi",
+    "sakta",
+    "sakte",
+    "sakti",
+    "samaan",
+    "school",
+    "se",
+    "shaam",
+    "shift",
+    "shopping",
+    "should",
+    "single",
+    "so",
+    "some",
+    "spend",
+    "stove",
+    "subah",
+    "tha",
+    "that",
+    "the",
+    "their",
+    "then",
+    "there",
+    "these",
+    "they",
+    "thi",
+    "this",
+    "those",
+    "time",
+    "timing",
+    "to",
+    "today",
+    "tomorrow",
+    "two",
+    "us",
+    "wala",
+    "wale",
+    "wali",
+    "was",
+    "we",
+    "were",
+    "will",
+    "with",
+    "without",
+    "woh",
+    "wood",
+    "work",
+    "would",
+    "ya",
+    "yeh"
+  ]
 }

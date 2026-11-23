@@ -26,8 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.adapters.cpcb import fetch_cpcb_hours, station_for
 from app.adapters.forecast import fetch_forecast
 from app.config import load_settings
+from app.llm.cache import AICache
 from app.llm.port import make_provider
-from app.llm.tasks import AICache, AIService, AskBody, ExplainBody, NoticeBody, ProfileBody
+from app.llm.tasks import AIService, AskBody, ExplainBody, NoticeBody, ProfileBody
 from app.models import Consent, SafetyFlags
 from app.planner import demo_request
 

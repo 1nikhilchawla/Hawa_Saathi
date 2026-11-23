@@ -1,0 +1,225 @@
+/* App shell: top bar, navigation, layout, footer and mobile context. Colour only through tokens; every state colour sits beside an icon and a word. */
+
+/* ---------- shell ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+.topbar__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  min-height: var(--topbar-h);
+  padding: 0 var(--s4);
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 750;
+  font-size: 1.125rem;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand svg {
+  color: var(--primary);
+}
+.topbar__spacer {
+  flex: 1;
+}
+.context {
+  position: relative;
+}
+.context > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 36px;
+  padding: var(--s1) var(--s3);
+  border-radius: var(--r-pill);
+  background: var(--archive-soft);
+  color: var(--archive);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+.context > summary::-webkit-details-marker {
+  display: none;
+}
+.context__panel {
+  position: absolute;
+  top: calc(100% + var(--s2));
+  left: 0;
+  width: min(320px, 80vw);
+  padding: var(--s4);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  font-size: var(--fs-small);
+  z-index: 30;
+}
+.lang {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+.lang button {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 0 var(--s3);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lang button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+.tabnav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.tabnav ul {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--s4);
+  list-style: none;
+  display: flex;
+  gap: var(--s5);
+}
+.tabnav a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 48px;
+  color: var(--ink-2);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  transition:
+    color var(--ease),
+    border-color var(--ease);
+}
+.tabnav a:hover {
+  color: var(--ink);
+}
+.tabnav a[aria-current='page'] {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+.bottomnav {
+  display: none;
+}
+.main {
+  max-width: 1120px;
+  /* Reserve a full screen so a lazy route chunk never pulls the footer up (CLS). */
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--s5) var(--s4) var(--s7);
+}
+.main:focus {
+  outline: none;
+}
+.footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--s5) var(--s4) var(--s7);
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--fs-meta);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  align-items: center;
+}
+.footer p {
+  flex: 1 1 280px;
+}
+
+@media (max-width: 719px) {
+  .tabnav,
+  .topbar .context,
+  .topbar .btn--help-text {
+    display: none;
+  }
+  .bottomnav {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .bottomnav ul {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    min-height: var(--bottomnav-h);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .bottomnav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: var(--bottomnav-h);
+    color: var(--ink-2);
+    font-size: var(--fs-meta);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .bottomnav a[aria-current='page'] {
+    color: var(--primary);
+  }
+  .bottomnav a.bottomnav__help {
+    color: var(--danger-text);
+  }
+  .main,
+  .footer {
+    padding-bottom: calc(var(--bottomnav-h) + var(--s6));
+  }
+  .mobile-context {
+    display: flex;
+    margin-bottom: var(--s4);
+  }
+}
+@media (min-width: 720px) {
+  .mobile-context {
+    display: none;
+  }
+}
+
+@media (max-width: 419px) {
+  .brand__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .topbar__inner {
+    gap: var(--s2);
+    padding: 0 var(--s3);
+  }
+  .topbar .btn--danger {
+    padding: 0 var(--s3);
+  }
+}

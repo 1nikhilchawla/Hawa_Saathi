@@ -22,8 +22,9 @@ from app.adapters import TTLCache
 from app.api.controls import Controls, RateLimiter
 from app.api.routes import router
 from app.config import WEB_DIST, Settings, load_settings, registry
+from app.llm.cache import AICache
 from app.llm.port import make_provider
-from app.llm.tasks import AICache, AIService
+from app.llm.tasks import AIService
 
 
 def _error(request: Request, status: int, message_id: str) -> JSONResponse:

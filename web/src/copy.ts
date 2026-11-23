@@ -97,7 +97,24 @@ const ACTIONS: Record<string, string> = {
   'free.skip_incense': 'Free step today: skip optional incense or agarbatti indoors.',
   window_advice_withheld: 'No window advice: indoor air was not measured, and outdoor air may be worse.',
   activity_limit: 'Keep strenuous activity indoors or skip it today.',
+  'care.vulnerable_short_outdoors': 'Someone here is more vulnerable to smoke: keep time outdoors short and skip strenuous activity today.',
+  'cook.lpg': 'Cook this meal on LPG instead of solid fuel when you can.',
+  'cook.already_clean': 'You already cook on a cleaner fuel. The cooking card shows what the swap saves for homes that do not.',
+  'cook.single_room_smoke': 'Cooking smoke stays in your only room: use the LPG stove for this meal when you can.',
+  'room.info_only': 'No purchase needed: the room sizer is information only.',
+  'room.size_info': 'If you buy or borrow a particle cleaner, the room sizer shows the capacity this room needs.',
+  'commute.shared_ride': 'Join a ride that is already going instead of a dedicated car trip.',
 };
+
+/** Action IDs chosen by the household's lifestyle answers (risk group, fuel, room, budget). */
+export const TAILORED_ACTIONS = [
+  'care.vulnerable_short_outdoors',
+  'cook.lpg',
+  'cook.already_clean',
+  'cook.single_room_smoke',
+  'room.info_only',
+  'room.size_info',
+];
 
 /** Plain-language text for an action ID. */
 export function actionText(id: string): string {

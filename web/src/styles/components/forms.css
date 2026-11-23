@@ -1,0 +1,226 @@
+/* Form fields, choice tiles and the household stepper. Colour only through tokens; every state colour sits beside an icon and a word. */
+
+/* ---------- forms ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--s4);
+}
+.field > span {
+  font-weight: 600;
+}
+.field input,
+.field select,
+.field textarea,
+.input {
+  min-height: 48px;
+  width: 100%;
+  max-width: 34rem;
+  padding: var(--s2) var(--s3);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+}
+.field textarea {
+  min-height: 96px;
+}
+.inline-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  align-items: flex-end;
+}
+.inline-fields .field {
+  margin-bottom: 0;
+  flex: 1 1 96px;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--s5);
+}
+legend {
+  font-weight: 700;
+  font-size: var(--fs-h3);
+  margin-bottom: var(--s3);
+  padding: 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 44px;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+@media (min-width: 900px) {
+  .choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-height: 112px;
+  padding: var(--s4);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    background var(--ease);
+}
+.choice input {
+  position: absolute;
+  z-index: 1;
+  top: var(--s3);
+  right: var(--s3);
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+.choice svg {
+  color: var(--primary);
+}
+.choice__label {
+  font-weight: 650;
+  padding-right: var(--s5);
+  cursor: pointer;
+}
+.choice__label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.choice__hint {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.choice:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.choice:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.toggle input {
+  appearance: none;
+  width: 46px;
+  height: 28px;
+  border-radius: var(--r-pill);
+  background: var(--line-strong);
+  position: relative;
+  cursor: pointer;
+  transition: background var(--ease);
+  flex: none;
+  margin: 0;
+}
+.toggle input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform var(--ease);
+}
+.toggle input:checked {
+  background: var(--primary);
+}
+.toggle input:checked::after {
+  transform: translateX(18px);
+}
+
+/* ---------- stepper ---------- */
+.stepper {
+  margin-bottom: var(--s5);
+}
+.stepper ol {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.stepper li[aria-current='step'] {
+  color: var(--primary);
+}
+.stepper__count {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  margin: var(--s2) 0;
+}
+.progress {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.progress__bar {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transition: width var(--ease);
+}
+.step-actions {
+  display: flex;
+  gap: var(--s3);
+  justify-content: space-between;
+  margin-top: var(--s5);
+}
+@media (max-width: 719px) {
+  .step-actions {
+    position: sticky;
+    bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom));
+    background: var(--bg);
+    padding: var(--s3) 0;
+    margin-top: var(--s4);
+    z-index: 10;
+  }
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  border-left: 2px solid var(--line);
+  margin-left: var(--s2);
+}
+.timeline li {
+  position: relative;
+  padding: 0 0 var(--s5) var(--s5);
+}
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary);
+}

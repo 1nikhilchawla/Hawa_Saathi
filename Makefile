@@ -31,6 +31,8 @@ test:
 coverage-gates:
 	$(UV) run coverage report --include=app/calculators/* --fail-under=80
 	$(UV) run coverage report --include=app/safety/* --fail-under=80
+	$(UV) run coverage report --include=app/llm/* --fail-under=80
+	$(UV) run coverage report --include=app/api/* --fail-under=80
 
 repo-check:
 	$(UV) run python tools/check_repo.py --require-complete

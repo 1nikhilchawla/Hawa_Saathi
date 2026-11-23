@@ -13,8 +13,8 @@ function contrast(a: string, b: string): number {
   return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
 }
 
-for (const width of [360, 768, 1280]) {
-  test(`no horizontal page scroll on any route at ${width}px`, async ({ page }) => {
+test('no horizontal page scroll on any route at 360px, 768px and 1280px', async ({ page }) => {
+  for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     for (const route of ROUTES) {
       await page.goto(`/#/${route}`);
@@ -24,8 +24,8 @@ for (const width of [360, 768, 1280]) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(0);
     }
-  });
-}
+  }
+});
 
 test('the bottom tab bar is visible on a 360px phone and hidden on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 760 });
