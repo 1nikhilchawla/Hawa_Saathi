@@ -191,3 +191,72 @@ initial JS 61.5 KiB gzip. `make check` python part and `make web-check` both gre
 **Open issues**
 - GitHub Actions has never run (no remote); CI results are local equivalents only.
 - R30 manual items (keyboard walk, 200 % zoom, teach-back, screen reader) still pending.
+
+## P9 · Finish (ends 2026-11-23 08:45)
+
+**Built:** `README.md` (status line, §1 clause table with function links and test IDs, Mermaid
+architecture with privacy caption, setup, configuration, provenance, method and limitations,
+six-parameter results, safety and accessibility, licence and credits); `docs/manual-checks.md`
+(real results only); `app/llm/__init__.py` (listed in §12, was missing).
+
+**Clean-checkout run (real):** `git clone` of commit 7322de9 into a scratch folder →
+`make bootstrap` exit 0 (37 s) → `make check` exit 0 (52 s: ruff, ruff format, mypy, archive
+check, pytest 272 passed, coverage gates, `check_repo --require-complete`, tsc, ESLint,
+Prettier, Vitest 56 passed, build, bundle gate) → `make demo` served `/healthz` (ok 0.2.0), `/`
+(the app shell) and `/v1/replay` with live calculator output: best 12:00–12:30, 119.5 → 94.0,
+25.5 less; errand 0 g; trip 0.014–0.021 g; meal 7.74 g; CADR 150 m³/h.
+
+**Demo rehearsal:** the 30-second script and the 2-minute script steps 3–11 are executed by
+Playwright E01 on the real server (passed). Step 1 (Hinglish profile parse) and the AI-written
+explanation in step 2 can only show the template path because no paid call was approved.
+
+**Deployment:** cut (cut order #1). CI has never run on GitHub, so not every gate is green on CI,
+which the deploy rule requires.
+
+# Final report
+
+1. **Commit:** the commit that adds this report; last code commit before it is 7322de9. Tree:
+   101 tracked files plus `app/llm/__init__.py` (`app/`, `config/`, `contracts/`, `data/`, `docs/`,
+   `tests/`, `tools/`, `web/`, root configs), matching §12 plus `tests/__init__.py`,
+   `data/stations.json`, `web/src/{state,copy}.ts`, `web/src/Receipt.tsx`, `web/src/fixtures/`,
+   `web/scripts/bundle-size.mjs`, `web/public/OFL.txt` and the shared `safety.test.ts`.
+2. **Tests (local, real):**
+   - pytest 272 passed / 0 failed / 0 skipped.
+   - Vitest 56 passed / 0 / 0, with jest-axe showing 0 serious or critical findings.
+   - Playwright E01 1 passed / 0 / 0.
+   - `check_archive.py` exit 0.
+   - Coverage: `app/calculators` 94 %, `app/safety` 94 %, all of `app` 91 %.
+3. **Measurements:**
+   - Audits: pip-audit found no known vulnerabilities; npm audit found 0.
+   - Bundle: initial route JS 61.5 KiB gzip (budget 200 KiB), lazy chunks 1.8 KiB gzip, fonts
+     141.7 KiB raw.
+   - Lighthouse: accessibility 100, best practices 100.
+   - Bench (n = 20 per cohort; p50 / p95 in ms):
+     - replay: 1.65 / 2.20 (real, in process)
+     - archive plan: 4.43 / 5.81 (real)
+     - explain, template: 4.18 / 4.79 (real)
+     - explain, model fresh: 4.96 / 6.13 (**mocked**)
+     - explain, model cached: 4.41 / 5.07 (**mocked**)
+     - latest plan: 8.17 / 9.48 (**mocked**)
+4. **Live status:**
+   - Open-Meteo: tested OK (72 hourly samples, 22 Nov 2026 15:38 UTC).
+   - OpenAQ: not run (no `OPENAQ_API_KEY`).
+   - Anthropic / xAI: not run (paid call skipped at the P4 STOP by the owner, and no key).
+     The model ID `claude-haiku-5-5` is unconfirmed.
+5. **Manual checks:**
+   - Hindi review: pending.
+   - Clinical review: pending.
+   - Screen reader: pending.
+   - Keyboard and 200 % zoom: an agent-run automated probe passed, but the human check is
+     pending.
+   - Teach-back: pending.
+6. **Deployment URL:** none.
+7. **Gates not green, with the fix needed:**
+   - GitHub Actions has not run (no remote). Fix: push to a GitHub repository and let
+     `check.yml` run.
+   - A08 live canary has not run. Fix: approve spending, then set `ENABLE_PAID_AI=true` and a key,
+     then `uv run python tools/live_smoke.py --paid`.
+   - OpenAQ live acceptance has not run. Fix: set `OPENAQ_API_KEY`, then `make live-smoke`, then
+     replace the doc-derived fixture with a recording.
+   - R30 manual check, screen reader and teach-back, plus Hindi and clinical sign-off. Fix: a
+     human must perform each and record it in `docs/manual-checks.md`.
