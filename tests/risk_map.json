@@ -46,7 +46,9 @@
     "S02": {
       "tests": [
         "tests/test_safety.py::test_s02_help_copy_is_bilingual_with_pending_review",
-        "web/src/safety.test.ts::renders 112 from the india_help slot in English and Hindi"
+        "web/src/safety.test.ts::renders 112 from the india_help slot in English and Hindi",
+        "web/src/App.test.tsx::a burning angithi jumps to an assertive, focused 112 alert and clears cards",
+        "web/src/App.test.tsx::help works offline with no network at all"
       ]
     },
     "R09": {
@@ -64,7 +66,8 @@
       "tests": [
         "tests/test_safety.py::test_r17_red_flags_are_emergency_whatever_the_air",
         "tests/test_planner.py::test_r09_r17_danger_runs_no_ranking_or_calculator",
-        "tests/test_planner.py::test_r17_red_flag_without_any_station_data_still_emergency"
+        "tests/test_planner.py::test_r17_red_flag_without_any_station_data_still_emergency",
+        "web/src/App.test.tsx::a burning angithi jumps to an assertive, focused 112 alert and clears cards"
       ]
     },
     "R18": {
@@ -144,7 +147,8 @@
     "R20": {
       "tests": [
         "tests/test_planner.py::test_r20_shift_stays_fixed_and_blocks_overlapping_windows",
-        "tests/test_planner.py::test_pickup_stays_fixed_through_every_replan"
+        "tests/test_planner.py::test_pickup_stays_fixed_through_every_replan",
+        "web/src/App.test.tsx::pins the errand, bumps the revision and removes the saving claim"
       ]
     },
     "R21": {
@@ -273,7 +277,8 @@
     "R25": {
       "tests": [
         "tests/test_ai.py::test_r25_every_number_comes_from_the_slot_ledger",
-        "tests/test_ai.py::test_a02_explanation_locks_numbers_from_slots"
+        "tests/test_ai.py::test_a02_explanation_locks_numbers_from_slots",
+        "web/src/App.test.tsx::every visible number on Today comes from a server slot or a household input (R25 UI scan)"
       ]
     },
     "D02": {
@@ -321,6 +326,68 @@
         "tests/test_data.py::test_r27_fixture_orders_keep_jurisdictions_apart",
         "tests/test_ai.py::test_a03_exact_school_closure_abstains_without_a_call"
       ]
+    },
+    "A06": {
+      "tests": [
+        "tests/test_api.py::test_a06_security_headers_and_session_cookie",
+        "tests/test_api.py::test_a06_hsts_and_secure_cookie_on_https",
+        "tests/test_api.py::test_a06_origin_check",
+        "tests/test_api.py::test_a06_production_refuses_insecure_session_key",
+        "tests/test_api.py::test_a06_r26_body_limits_mime_and_multipart",
+        "tests/test_api.py::test_a06_free_text_cap_and_no_echo",
+        "tests/test_api.py::test_a06_rate_limits_with_retry_after",
+        "tests/test_api.py::test_a06_provider_key_never_leaks"
+      ]
+    },
+    "A09": {
+      "tests": [
+        "web/src/App.test.tsx::previews public facts as React text, sends no household data and copies on request"
+      ]
+    },
+    "R26": {
+      "tests": [
+        "tests/test_api.py::test_r26_injected_notice_cannot_change_sources_orders_or_add_tools",
+        "tests/test_api.py::test_a06_r26_body_limits_mime_and_multipart",
+        "tests/test_ai.py::test_a03_pasted_notice_never_becomes_a_source"
+      ]
+    },
+    "R28": {
+      "tests": [
+        "tests/test_api.py::test_r28_sentinels_never_reach_payloads_logs_caches_or_notices",
+        "tests/test_api.py::test_logs_are_an_allowlist_without_query_strings",
+        "tests/test_ai.py::test_a01_redaction_removes_sentinels_or_refuses"
+      ]
+    },
+    "R29": {
+      "tests": [
+        "tests/test_api.py::test_r29_declined_ai_still_plans_and_reset_is_idempotent",
+        "web/src/App.test.tsx::without consent the plan and a template explanation still work",
+        "web/src/App.test.tsx::reset clears state and a late plan response is dropped"
+      ]
+    },
+    "R32": {
+      "tests": [
+        "tests/test_ai.py::test_r32_same_order_across_snapshots_yields_one_notice"
+      ]
+    },
+    "R33": {
+      "tests": [
+        "tests/test_api.py::test_r33_profile_revision_invalidates_and_stale_revisions_are_rejected",
+        "tests/test_ai.py::test_a07_ttl_expiry_and_profile_revision_invalidate",
+        "tests/test_ai.py::test_a07_reset_erases_and_rejects_late_writes"
+      ]
+    },
+    "R30": {
+      "tests": [
+        "web/src/App.test.tsx::profile has one h1, landmarks, skip link and no serious axe findings",
+        "web/src/App.test.tsx::today renders both receipts from server slots with no serious axe findings",
+        "web/src/App.test.tsx::help, ask and RWA screens have no serious axe findings"
+      ],
+      "manual": "R30 keyboard, zoom and teach-back"
+    },
+    "A08": {
+      "tests": [],
+      "manual": "A08 live canary"
     }
   }
 }

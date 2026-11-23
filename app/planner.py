@@ -15,7 +15,7 @@ from functools import lru_cache
 
 from app.adapters.archive import IST_OFFSET, load_archive
 from app.adapters.orders import resolve_order
-from app.calculators import CALC_VERSION, help_number_slot, unknown_receipt
+from app.calculators import CALC_VERSION, help_number_slot, text_slot, unknown_receipt
 from app.calculators.emissions import meal_delta, retime_delta, trip_delta
 from app.calculators.exposure import (
     BOUNDARY,
@@ -327,7 +327,20 @@ def build_plan(
         actions.append("cook.lpg")
     if by_metric["smoke_cadr"].state == "estimated":
         actions.append("room.size_info")
-    slots = _collect_slots(receipts, (*extra_slots, *order.slots, help_slot))
+    dated: tuple[Slot, ...] = ()
+    if ctx.mode == "archive":
+        dated = (
+            text_slot(
+                slot_id="replay.date",
+                value=ctx.as_of.isoformat(),
+                display=f"{ctx.as_of:%d %b %Y}",
+                unit="date",
+                fmt="date",
+                source_id="obs.av.nov",
+                evidence_kind="archived observation",
+            ),
+        )
+    slots = _collect_slots(receipts, (*extra_slots, *order.slots, *dated, help_slot))
     sources = sorted(
         {s for r in receipts for s in r.source_ids}
         | set(order.order_ids)
@@ -469,8 +482,9 @@ def _collect_slots(receipts: Sequence[Receipt], extra: Sequence[Slot]) -> tuple[
     return tuple(found.values())
 
 
+@lru_cache(maxsize=1)
 def replay_plan() -> Plan:
-    """The public reference plan served by `GET /v1/replay`."""
+    """The public reference plan served by `GET /v1/replay` (pure, so computed once)."""
     return build_plan(demo_request())
 
 

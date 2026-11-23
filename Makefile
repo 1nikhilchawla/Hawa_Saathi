@@ -1,12 +1,15 @@
 # Hawa Saathi task runner. Functional targets run offline; only bootstrap reaches the network.
 UV ?= uv
+NPM ?= npm
 
-.PHONY: bootstrap check lint typecheck test coverage-gates repo-check demo bench live-smoke
+.PHONY: bootstrap check lint typecheck test coverage-gates repo-check web-check web-build \
+	e2e lighthouse demo bench live-smoke fixtures
 
 bootstrap:
 	$(UV) sync --frozen --all-groups
+	cd web && $(NPM) ci
 
-check: lint typecheck test coverage-gates repo-check
+check: lint typecheck test coverage-gates repo-check web-check
 
 lint:
 	$(UV) run ruff check .
@@ -24,9 +27,28 @@ coverage-gates:
 	$(UV) run coverage report --include=app/safety/* --fail-under=80
 
 repo-check:
-	$(UV) run python tools/check_repo.py
+	$(UV) run python tools/check_repo.py --require-complete
 
-demo:
+web-check: web-build
+	cd web && $(NPM) run typecheck
+	cd web && $(NPM) run lint
+	cd web && $(NPM) run format:check
+	cd web && $(NPM) test
+	cd web && $(NPM) run size
+
+web-build:
+	cd web && $(NPM) run build
+
+e2e: web-build
+	cd web && npx playwright test
+
+lighthouse: web-build
+	cd web && npx lhci autorun
+
+fixtures:
+	$(UV) run python tools/check_repo.py --write-fixtures
+
+demo: web-build
 	$(UV) run uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 
 bench:

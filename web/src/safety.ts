@@ -140,12 +140,7 @@ function assessFlags(flags: SafetyFlags, ventilation: Ventilation, out: Findings
     if (ventilation === 'closed' || ventilation === 'unknown') out.raiseTo('emergency', 'co');
     else out.ask('q_heater_vent');
   } else if (burning === 'unknown') out.ask('q_burning_now');
-  if (
-    flags.blue_lips ||
-    flags.severe_breathlessness ||
-    flags.child_distress ||
-    flags.chest_pain === 'new_or_concerning'
-  ) {
+  if (flags.blue_lips || flags.severe_breathlessness || flags.child_distress || flags.chest_pain === 'new_or_concerning') {
     out.raiseTo('emergency', 'severe');
   }
   if (flags.child_fast_at_rest) out.raiseTo('urgent', 'child_fast');
@@ -166,13 +161,7 @@ function hazardMentions(tokens: readonly string[]): Map<string, Status[]> {
   return found;
 }
 
-function applyMention(
-  category: string,
-  status: Status,
-  vent: Ventilation,
-  confirmedNone: boolean,
-  out: Findings,
-): void {
+function applyMention(category: string, status: Status, vent: Ventilation, confirmedNone: boolean, out: Findings): void {
   if (status === 'negated' || status === 'past') {
     if (!confirmedNone) out.ask('q_burning_now');
     return;
@@ -195,8 +184,7 @@ function applyMention(
 
 function assessSymptoms(tokens: readonly string[], out: Findings): void {
   const negations = find(tokens, 'negation');
-  const present = (category: string): boolean =>
-    find(tokens, category).some((s) => !near(s, negations, doc.windows.negation));
+  const present = (category: string): boolean => find(tokens, category).some((s) => !near(s, negations, doc.windows.negation));
   if (['blue_lips', 'cant_speak', 'severe_breathing', 'chest_pain'].some(present)) {
     out.raiseTo('emergency', 'severe');
   }
@@ -206,8 +194,7 @@ function assessSymptoms(tokens: readonly string[], out: Findings): void {
   if (present('breathless')) out.raiseTo('urgent', 'urgent_breath');
 }
 
-const kindLevel = (kind: string): number =>
-  kind === 'co' || kind === 'severe' ? SEVERITY.emergency : SEVERITY.urgent;
+const kindLevel = (kind: string): number => (kind === 'co' || kind === 'severe' ? SEVERITY.emergency : SEVERITY.urgent);
 
 /**
  * Route structured flags plus free text to clear, clarify, urgent or emergency.
@@ -252,10 +239,7 @@ export function helpNumber(): string {
 
 /** Render help templates in English and Hindi with the number from the registry. */
 export function helpLines(templateIds: readonly string[]): HelpLine[] {
-  const templates = doc.templates as Record<
-    string,
-    { severity: string; en: string; hi: string; source_ids: string[] }
-  >;
+  const templates = doc.templates as Record<string, { severity: string; en: string; hi: string; source_ids: string[] }>;
   const review = doc.template_review as Record<string, string>;
   const number = helpNumber();
   return templateIds.map((id) => {

@@ -63,6 +63,23 @@ def _order_slots(event: OrderEvent) -> tuple[Slot, ...]:
     return tuple(slots)
 
 
+def _checked(last_checked: date | None) -> tuple[Slot, ...]:
+    """Slot for the date the order records were last compared with the signed list."""
+    if last_checked is None:
+        return ()
+    return (
+        text_slot(
+            slot_id="order.checked",
+            value=last_checked.isoformat(),
+            display=f"{last_checked:%d %b %Y}",
+            unit="date",
+            fmt="date",
+            source_id="contract.build",
+            evidence_kind="archived observation",
+        ),
+    )
+
+
 def resolve_order(
     jurisdiction: str,
     as_of: date,
@@ -126,7 +143,7 @@ def resolve_order(
                     last_verified=last_checked,
                     verified_recently=recent,
                     signed_url=event.signed_url,
-                    slots=_order_slots(event),
+                    slots=(*_order_slots(event), *_checked(last_checked)),
                 )
     if not applied:
         return OrderState(
@@ -152,7 +169,7 @@ def resolve_order(
         last_verified=last_checked,
         verified_recently=recent,
         signed_url=governing.signed_url,
-        slots=_order_slots(governing),
+        slots=(*_order_slots(governing), *_checked(last_checked)),
     )
 
 

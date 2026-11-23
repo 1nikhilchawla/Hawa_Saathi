@@ -49,6 +49,7 @@
     {"name": "forecast_past_days", "value": "1", "unit": "days", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "Open-Meteo prior day for overlap", "locator": null},
     {"name": "max_passages", "value": "3", "unit": "passages", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: retrieved passages", "locator": null},
     {"name": "earth_radius_km", "value": "6371", "unit": "km", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "design approximation: mean Earth radius for station-distance QA", "locator": null},
+    {"name": "bench_n", "value": "20", "unit": "requests per cohort", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "design: benchmark sample size", "locator": null},
     {"name": "message_max_chars", "value": "400", "unit": "chars", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: AI message field", "locator": null}
   ]
 }

@@ -132,3 +132,36 @@ the paid call at the P4 STOP; no key on this machine).
 
 **Open issues**
 - OpenAQ adapter is contract-tested only against doc-derived shapes until a key is available.
+
+## P6 · Frontend + RWA and P7 · API controls (ends 2026-11-23 08:00)
+
+**Built**
+- `app/api/routes.py`: `/healthz`, `/v1/replay` (cache-control public), `/v1/conditions`,
+  `/v1/plan` (archive + Latest with freshness gate), `/v1/sources/{id}`, `/v1/session/reset`,
+  `/v1/ai/{profile,explain,ask,notice}`; strict body reader (stream-size flag, depth ≤ 8,
+  lists ≤ 12, model_validate_json), sanitised errors, 409 stale revision.
+- `app/api/controls.py`: pure-ASGI controls — Origin 403, JSON-only 415 (multipart rejected),
+  413 on declared or streamed bodies, token-bucket rate limits (AI 6/min, other 60/min, 429 +
+  Retry-After), CSP and security headers, HSTS on HTTPS, HttpOnly SameSite=Strict session cookie,
+  allowlist JSON logs. `app/main.py` factory with one shared `httpx.AsyncClient` per lifespan.
+- `web/`: five hash-routed screens (Ask and RWA lazy), receipts from server slots only,
+  "I can't change this" on errand/commute/cooking, order card, Why and Sources drawers, room sizer,
+  RWA preview + Copy, Help working offline, emergency redirect with assertive focused alert,
+  build-generated service worker (shell + `/v1/replay` only), self-hosted Noto Devanagari and
+  Gurmukhi (OFL text in `web/public/OFL.txt`), ESLint with `react/no-danger`.
+- `web/src/fixtures/server.json` generated from the real server by
+  `python tools/check_repo.py --write-fixtures` and checked for drift by `check_repo`.
+- `tools/bench.py`; `docs/manual-checks.md` (all manual items honestly pending).
+
+**Tests:** pytest 272 passed / 0 failed / 0 skipped. Vitest 56 passed (incl. jest-axe: 0 serious
+or critical findings on all five screens). `tsc`, ESLint, Prettier, ruff, mypy clean.
+Bundle: initial route JS 61.4 KiB gzip (budget 200 KiB); lazy chunks 1.8 KiB; fonts 141.7 KiB raw.
+
+**Bench (in-process ASGI, n=20 per cohort):** replay p50 16.75 / p95 22.31 ms (before replay
+memoisation); archive plan 16.15 / 18.23 ms; explain template 15.85 / 20.79 ms; explain model
+fresh 17.49 / 22.89 ms (**mocked provider**); explain model cached 15.19 / 18.46 ms (**mocked**);
+latest plan 30.88 / 38.94 ms (**mocked upstreams**).
+
+**Open issues**
+- R30 keyboard/zoom/teach-back, screen reader, Hindi and clinical review: not yet performed.
+- The drive hosting the repo dropped once mid-session; no files were lost (verified by git status).

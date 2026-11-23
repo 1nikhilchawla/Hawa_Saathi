@@ -704,3 +704,25 @@ async def test_r25_every_number_comes_from_the_slot_ledger() -> None:
     ]
     for result in outputs:
         assert unslotted_digits(result) == "", result.task
+
+
+async def test_r32_same_order_across_snapshots_yields_one_notice() -> None:
+    from app.adapters.orders import resolve_order
+
+    governing = {resolve_order("delhi_ncr", date(2026, 11, d)).order_ids[-1] for d in range(7, 17)}
+    assert governing == {"order.invoke"}
+    model_notice = {
+        "audience": "rwa",
+        "headline": "historical_update",
+        "clauses": ["replay_label", "order_asof", "local_pm", "free_action", "verify_notice"],
+        "facts": ["replay_f", "order_f", "pm_f", "free_f", "check_f"],
+        "tone": "neighbourly",
+        "message": "Stage III applied under the order of {order_date}; the station read "
+        "{local_pm} for {pm_period}.",
+    }
+    svc, rec = service([(200, envelope("anthropic", "ok", model_notice))] * 2)
+    first = await svc.notice(notice_body(date(2026, 11, 12), YES), "household-a")
+    second = await svc.notice(notice_body(date(2026, 11, 12), YES), "household-b")
+    assert first.mode == "model"
+    assert first.rendered == second.rendered
+    assert len(rec.requests) == 1

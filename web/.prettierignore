@@ -1,0 +1,9 @@
+﻿dist
+coverage
+node_modules
+test-results
+playwright-report
+.lighthouseci
+public/OFL.txt
+package-lock.json
+src/fixtures

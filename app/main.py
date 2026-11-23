@@ -1,0 +1,107 @@
+"""FastAPI application factory: one shared httpx client per lifespan, one Uvicorn worker.
+
+The built React app is served from the same origin. CORS is enabled only for the exact
+development origin; production is same-origin.
+"""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import httpx
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app import BUILD_VERSION
+from app.adapters import TTLCache
+from app.api.controls import Controls, RateLimiter
+from app.api.routes import router
+from app.config import WEB_DIST, Settings, load_settings, registry
+from app.llm.port import make_provider
+from app.llm.tasks import AICache, AIService
+
+
+def _error(request: Request, status: int, message_id: str) -> JSONResponse:
+    """Sanitised error body; never echoes the request."""
+    request_id = request.scope.get("state", {}).get("request_id", "")
+    return JSONResponse(
+        {"code": status, "message_id": message_id, "request_id": request_id}, status_code=status
+    )
+
+
+def create_app(
+    settings: Settings | None = None, transport: httpx.AsyncBaseTransport | None = None
+) -> FastAPI:
+    """Build the app. Tests pass a mock transport; production uses the real network."""
+    config = settings or load_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        async with httpx.AsyncClient(transport=transport, follow_redirects=False) as client:
+            app.state.client = client
+            app.state.ai = AIService(
+                make_provider(config, client), AICache(secret=config.session_hmac_key)
+            )
+            yield
+
+    app = FastAPI(
+        title="Hawa Saathi",
+        version=BUILD_VERSION,
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+    app.state.settings = config
+    app.state.revisions = {}
+    minute = float(registry().dec("min_per_hour"))
+    app.state.obs_cache = TTLCache(ttl_seconds=registry().int("obs_cache") * minute)
+    app.state.forecast_cache = TTLCache(ttl_seconds=registry().int("forecast_cache") * minute)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        detail = (
+            exc.detail
+            if isinstance(exc.detail, str) and exc.detail.startswith("error.")
+            else "error.not_found"
+            if exc.status_code == 404
+            else "error.http"
+        )
+        return _error(request, exc.status_code, detail)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, _exc: RequestValidationError) -> JSONResponse:
+        return _error(request, 422, "error.invalid_shape")
+
+    @app.exception_handler(Exception)
+    async def unavailable(request: Request, _exc: Exception) -> JSONResponse:
+        return _error(request, 503, "error.unavailable")
+
+    app.include_router(router)
+    if WEB_DIST.exists():
+        app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")
+    if config.allowed_origin and config.app_env == "development":
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=[config.allowed_origin],
+            allow_methods=["GET", "POST"],
+            allow_headers=["content-type"],
+            allow_credentials=True,
+        )
+    return app
+
+
+def asgi(
+    settings: Settings | None = None, transport: httpx.AsyncBaseTransport | None = None
+) -> Controls:
+    """The FastAPI app wrapped in the request controls."""
+    config = settings or load_settings()
+    return Controls(create_app(config, transport), config, RateLimiter())
+
+
+app = asgi()

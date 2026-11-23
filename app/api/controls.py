@@ -1,0 +1,237 @@
+"""Request controls: body limits, MIME/origin checks, rate limits, security headers, logging.
+
+All middleware is pure ASGI so limits apply to the byte stream, even without Content-Length.
+Logs carry an allowlist only: route, build, cache hit/miss, state, elapsed ms, request ID.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import secrets
+import time
+from collections.abc import Awaitable, Callable, MutableMapping
+from dataclasses import dataclass, field
+from typing import Any
+
+from app import BUILD_VERSION
+from app.config import Settings, registry
+
+Scope = MutableMapping[str, Any]
+Message = MutableMapping[str, Any]
+Receive = Callable[[], Awaitable[Message]]
+Send = Callable[[Message], Awaitable[None]]
+ASGIApp = Callable[[Scope, Receive, Send], Awaitable[None]]
+
+LOG = logging.getLogger("hawa")
+SESSION_COOKIE = "hs_sid"
+CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; "
+    "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; "
+    "base-uri 'none'; form-action 'self'"
+)
+SECURITY_HEADERS = {
+    "content-security-policy": CSP,
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+    "permissions-policy": "geolocation=(), camera=(), microphone=()",
+}
+
+
+def error_body(code: int, message_id: str, request_id: str) -> bytes:
+    """Sanitised error JSON; never echoes request text or upstream bodies."""
+    return json.dumps({"code": code, "message_id": message_id, "request_id": request_id}).encode()
+
+
+async def send_error(
+    send: Send,
+    code: int,
+    message_id: str,
+    request_id: str,
+    extra: list[tuple[bytes, bytes]] | None = None,
+) -> None:
+    """Send a complete JSON error response."""
+    body = error_body(code, message_id, request_id)
+    headers = [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]
+    await send({"type": "http.response.start", "status": code, "headers": headers + (extra or [])})
+    await send({"type": "http.response.body", "body": body})
+
+
+def header(scope: Scope, name: bytes) -> str | None:
+    """First request header value (latin-1 decoded) or None."""
+    for key, value in scope.get("headers", []):
+        if key == name:
+            return str(value.decode("latin-1"))
+    return None
+
+
+def cookie(scope: Scope, name: str) -> str | None:
+    """Read one cookie from the request."""
+    raw = header(scope, b"cookie")
+    if raw is None:
+        return None
+    for part in raw.split(";"):
+        key, _, value = part.strip().partition("=")
+        if key == name and value:
+            return value
+    return None
+
+
+@dataclass(slots=True)
+class Bucket:
+    """Token bucket refilling `rate` tokens per minute."""
+
+    tokens: float
+    updated: float
+
+
+@dataclass(slots=True)
+class RateLimiter:
+    """Per-client, per-class token buckets (AI and read classes)."""
+
+    clock: Callable[[], float] = time.monotonic
+    buckets: dict[tuple[str, str], Bucket] = field(default_factory=dict)
+
+    def allow(self, client: str, kind: str) -> float | None:
+        """Consume a token; return None when allowed or seconds to wait when limited."""
+        rate = registry().int("llm_rate" if kind == "ai" else "read_rate")
+        minute = float(registry().dec("min_per_hour"))
+        now = self.clock()
+        bucket = self.buckets.get((client, kind))
+        if bucket is None:
+            bucket = Bucket(tokens=float(rate), updated=now)
+            self.buckets[(client, kind)] = bucket
+        bucket.tokens = min(float(rate), bucket.tokens + (now - bucket.updated) * rate / minute)
+        bucket.updated = now
+        if bucket.tokens >= 1:
+            bucket.tokens -= 1
+            return None
+        return (1 - bucket.tokens) * minute / rate
+
+
+class Controls:
+    """One ASGI wrapper applying every control before the app runs."""
+
+    def __init__(self, app: ASGIApp, settings: Settings, limiter: RateLimiter) -> None:
+        """Wrap `app` with settings-driven controls."""
+        self.app = app
+        self.settings = settings
+        self.limiter = limiter
+
+    def _allowed_origins(self, scope: Scope) -> set[str]:
+        host = header(scope, b"host") or ""
+        scheme = "https" if self.settings.https else scope.get("scheme", "http")
+        origins = {f"{scheme}://{host}"}
+        if self.settings.allowed_origin and self.settings.app_env != "production":
+            origins.add(self.settings.allowed_origin)
+        return origins
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Apply origin, MIME, size, rate and header controls, then log an allowlist record."""
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request_id = secrets.token_hex(8)
+        scope.setdefault("state", {})["request_id"] = request_id
+        started = time.perf_counter()
+        path: str = scope["path"]
+        method: str = scope["method"]
+        sid = cookie(scope, SESSION_COOKIE)
+        new_sid = None
+        if sid is None or len(sid) > 64:
+            new_sid = secrets.token_urlsafe(24)
+            sid = new_sid
+        scope["state"]["session_id"] = sid
+        status_box = {"status": 0}
+
+        async def send_wrapped(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                status_box["status"] = message["status"]
+                headers = list(message.get("headers", []))
+                headers += [(k.encode(), v.encode()) for k, v in SECURITY_HEADERS.items()]
+                if self.settings.https:
+                    headers.append(
+                        (b"strict-transport-security", b"max-age=31536000; includeSubDomains")
+                    )
+                headers.append((b"x-request-id", request_id.encode()))
+                if new_sid is not None:
+                    secure = "; Secure" if self.settings.https else ""
+                    headers.append(
+                        (
+                            b"set-cookie",
+                            (
+                                f"{SESSION_COOKIE}={new_sid}; Path=/; HttpOnly; "
+                                f"SameSite=Strict{secure}"
+                            ).encode(),
+                        )
+                    )
+                message["headers"] = headers
+            await send(message)
+
+        try:
+            await self._guarded(scope, receive, send_wrapped, path, method, sid, request_id)
+        finally:
+            LOG.info(
+                json.dumps(
+                    {
+                        "route": scope.get(
+                            "route_name", path if path.startswith(("/v1", "/healthz")) else "static"
+                        ),
+                        "build": BUILD_VERSION,
+                        "status": status_box["status"],
+                        "cache": scope["state"].get("cache"),
+                        "state": scope["state"].get("outcome"),
+                        "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
+                        "request_id": request_id,
+                    }
+                )
+            )
+
+    async def _guarded(
+        self,
+        scope: Scope,
+        receive: Receive,
+        send: Send,
+        path: str,
+        method: str,
+        sid: str,
+        request_id: str,
+    ) -> None:
+        if method == "POST":
+            origin = header(scope, b"origin")
+            if origin is not None and origin not in self._allowed_origins(scope):
+                await send_error(send, 403, "error.origin", request_id)
+                return
+            ctype = (header(scope, b"content-type") or "").split(";")[0].strip().lower()
+            if path != "/v1/session/reset" and ctype != "application/json":
+                await send_error(send, 415, "error.media_type", request_id)
+                return
+        if path.startswith("/v1/") or path == "/healthz":
+            kind = "ai" if path.startswith("/v1/ai/") else "read"
+            wait = self.limiter.allow(sid, kind)
+            if wait is not None:
+                retry = str(max(1, int(wait) + 1)).encode()
+                await send_error(
+                    send, 429, "error.rate_limited", request_id, [(b"retry-after", retry)]
+                )
+                return
+        cap = registry().int("body_cap")
+        declared = header(scope, b"content-length")
+        if declared is not None and declared.isdigit() and int(declared) > cap:
+            await send_error(send, 413, "error.too_large", request_id)
+            return
+        received = 0
+        too_large = False
+
+        async def limited_receive() -> Message:
+            nonlocal received, too_large
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > cap:
+                    too_large = True
+                    return {"type": "http.request", "body": b"", "more_body": False}
+            return message
+
+        scope["state"]["body_too_large"] = lambda: too_large
+        await self.app(scope, limited_receive, send)

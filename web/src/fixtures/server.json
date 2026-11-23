@@ -1,0 +1,2269 @@
+{
+ "ask": {
+  "candidate_ids": [
+   "plants_limit",
+   "source_control",
+   "activity_p",
+   "plants_p"
+  ],
+  "citations": [
+   "health.india",
+   "plants.review"
+  ],
+  "mode": "template",
+  "proposal": null,
+  "reason": "no_consent",
+  "rendered": [
+   {
+    "lang": "en",
+    "slot_ids": [],
+    "source_ids": [
+     "plants.review"
+    ],
+    "text": "Ordinary houseplants clean room air far too slowly to make a difference; they are not smoke filters."
+   },
+   {
+    "lang": "en",
+    "slot_ids": [],
+    "source_ids": [
+     "health.india"
+    ],
+    "text": "A free option that works: avoid burning incense, coils or other things indoors."
+   }
+  ],
+  "request_id": "fixture",
+  "slots": [],
+  "task": "ask"
+ },
+ "explain": {
+  "candidate_ids": [
+   "keep_fixed",
+   "compare_contact",
+   "same_walk",
+   "free_action",
+   "limitation"
+  ],
+  "citations": [
+   "health.india",
+   "input.demo",
+   "obs.av.nov"
+  ],
+  "mode": "template",
+  "proposal": null,
+  "reason": "no_consent",
+  "rendered": [
+   {
+    "lang": "en",
+    "slot_ids": [],
+    "source_ids": [
+     "input.demo"
+    ],
+    "text": "Your fixed events stay exactly where you put them."
+   },
+   {
+    "lang": "en",
+    "slot_ids": [
+     "window.best",
+     "contact.delta"
+    ],
+    "source_ids": [
+     "obs.av.nov"
+    ],
+    "text": "Doing the errand at 12:00–12:30 meant 25.5 µg·h/m³ less outdoor contact at the station than at the usual time."
+   },
+   {
+    "lang": "en",
+    "slot_ids": [
+     "errand.delta"
+    ],
+    "source_ids": [
+     "input.demo"
+    ],
+    "text": "It is the same walk, so the pollution you release does not change: 0 g PM2.5."
+   },
+   {
+    "lang": "en",
+    "slot_ids": [],
+    "source_ids": [
+     "health.india"
+    ],
+    "text": "A free step today: skip optional incense or agarbatti indoors."
+   },
+   {
+    "lang": "en",
+    "slot_ids": [],
+    "source_ids": [],
+    "text": "Station readings are not what you breathe, and grams released are a separate quantity from the air you breathe."
+   }
+  ],
+  "request_id": "fixture",
+  "slots": [
+   {
+    "direction": "none",
+    "display": "119.5",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "contact.baseline",
+    "input_ids": [
+     "obs.av.nov:2026-11-12T08:00:00+05:30",
+     "obs.av.nov:2026-11-12T12:00:00+05:30",
+     "errand.window"
+    ],
+    "period": "08:00–08:30",
+    "precision": 1,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.personal_unavailable",
+    "unit": "µg·h/m³",
+    "value": "119.5",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "94.0",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "contact.alternative",
+    "input_ids": [
+     "obs.av.nov:2026-11-12T08:00:00+05:30",
+     "obs.av.nov:2026-11-12T12:00:00+05:30",
+     "errand.window"
+    ],
+    "period": "12:00–12:30",
+    "precision": 1,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.personal_unavailable",
+    "unit": "µg·h/m³",
+    "value": "94",
+    "year": 2026
+   },
+   {
+    "direction": "less",
+    "display": "25.5",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "contact.delta",
+    "input_ids": [
+     "obs.av.nov:2026-11-12T08:00:00+05:30",
+     "obs.av.nov:2026-11-12T12:00:00+05:30",
+     "errand.window"
+    ],
+    "period": "2026-11-12 08:00–08:30 vs 12:00–12:30 IST",
+    "precision": 1,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.personal_unavailable",
+    "unit": "µg·h/m³",
+    "value": "25.5",
+    "year": 2026
+   },
+   {
+    "direction": "same",
+    "display": "0",
+    "evidence_kind": "simulated",
+    "format": "decimal",
+    "id": "errand.delta",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "input.demo",
+    "uncertainty": "unc.none",
+    "unit": "g PM2.5",
+    "value": "0",
+    "year": 2026
+   },
+   {
+    "direction": "less",
+    "display": "4.0–6.0",
+    "evidence_kind": "simulated",
+    "format": "range",
+    "id": "trip.km",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 1,
+    "source_id": "input.demo",
+    "uncertainty": "unc.distance_range",
+    "unit": "vehicle-km",
+    "value": "4/6",
+    "year": 2026
+   },
+   {
+    "direction": "less",
+    "display": "0.014–0.021",
+    "evidence_kind": "study-based scenario",
+    "format": "range",
+    "id": "trip.delta",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "ef.car",
+    "uncertainty": "unc.factor_point",
+    "unit": "g PM2.5",
+    "value": "0.01376/0.02064",
+    "year": 2025
+   },
+   {
+    "direction": "less",
+    "display": "0.014",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "trip.low",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "ef.car",
+    "uncertainty": "unc.factor_point",
+    "unit": "g PM2.5",
+    "value": "0.01376",
+    "year": 2025
+   },
+   {
+    "direction": "less",
+    "display": "0.021",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "trip.high",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "ef.car",
+    "uncertainty": "unc.factor_point",
+    "unit": "g PM2.5",
+    "value": "0.02064",
+    "year": 2025
+   },
+   {
+    "direction": "less",
+    "display": "7.74",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "meal.delta",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 2,
+    "source_id": "ef.meal",
+    "uncertainty": "unc.meal_sensitivity",
+    "unit": "g PM2.5",
+    "value": "7.740",
+    "year": 2021
+   },
+   {
+    "direction": "less",
+    "display": "2.86",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "meal.low",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 2,
+    "source_id": "ef.meal",
+    "uncertainty": "unc.meal_sensitivity",
+    "unit": "g PM2.5",
+    "value": "2.860",
+    "year": 2021
+   },
+   {
+    "direction": "less",
+    "display": "12.50",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "meal.high",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 2,
+    "source_id": "ef.meal",
+    "uncertainty": "unc.meal_sensitivity",
+    "unit": "g PM2.5",
+    "value": "12.500",
+    "year": 2021
+   },
+   {
+    "direction": "none",
+    "display": "30",
+    "evidence_kind": "simulated",
+    "format": "decimal",
+    "id": "room.volume",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 0,
+    "source_id": "input.demo",
+    "uncertainty": "unc.none",
+    "unit": "m³",
+    "value": "30.0",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "150",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "room.cadr",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 0,
+    "source_id": "room.epa",
+    "uncertainty": "unc.sizing_target",
+    "unit": "m³/h",
+    "value": "150.0",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "12:00–12:30",
+    "evidence_kind": "study-based scenario",
+    "format": "time",
+    "id": "window.best",
+    "input_ids": [
+     "errand.window"
+    ],
+    "period": "2026-11-12",
+    "precision": null,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.none",
+    "unit": "IST",
+    "value": "2026-11-12T12:00:00+05:30/2026-11-12T12:30:00+05:30",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "08:00–08:30",
+    "evidence_kind": "study-based scenario",
+    "format": "time",
+    "id": "window.baseline",
+    "input_ids": [
+     "errand.window"
+    ],
+    "period": "2026-11-12",
+    "precision": null,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.none",
+    "unit": "IST",
+    "value": "2026-11-12T08:00:00+05:30/2026-11-12T08:30:00+05:30",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "06 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "date",
+    "id": "order.date",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "order.invoke",
+    "uncertainty": "unc.none",
+    "unit": "date",
+    "value": "2026-11-06",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "382",
+    "evidence_kind": "archived observation",
+    "format": "count",
+    "id": "order.aqi",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "order.invoke",
+    "uncertainty": "unc.none",
+    "unit": "city AQI as stated in the order (Very Poor)",
+    "value": "382",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "22 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "date",
+    "id": "order.checked",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "contract.build",
+    "uncertainty": "unc.none",
+    "unit": "date",
+    "value": "2026-11-22",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "12 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "date",
+    "id": "replay.date",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.none",
+    "unit": "date",
+    "value": "2026-11-12",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "112",
+    "evidence_kind": "archived observation",
+    "format": "dial",
+    "id": "help.number",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "help.india",
+    "uncertainty": "unc.none",
+    "unit": "dial string",
+    "value": "112",
+    "year": 2026
+   }
+  ],
+  "task": "explain"
+ },
+ "note": "Generated by `python tools/check_repo.py --write-fixtures` from the real server.",
+ "notice": {
+  "candidate_ids": [
+   "historical_update",
+   "replay_label",
+   "order_asof",
+   "local_pm",
+   "free_action",
+   "verify_notice"
+  ],
+  "citations": [
+   "health.india",
+   "obs.av.nov",
+   "order.invoke"
+  ],
+  "mode": "template",
+  "proposal": null,
+  "reason": "no_consent",
+  "rendered": [
+   {
+    "lang": "en",
+    "slot_ids": [],
+    "source_ids": [],
+    "text": "Air update for residents (historical replay)"
+   },
+   {
+    "lang": "en",
+    "slot_ids": [],
+    "source_ids": [
+     "obs.av.nov"
+    ],
+    "text": "Historical replay: this notice describes a past day, not today."
+   },
+   {
+    "lang": "en",
+    "slot_ids": [
+     "order.date"
+    ],
+    "source_ids": [
+     "order.invoke"
+    ],
+    "text": "On that day, GRAP Stage III was in force for Delhi NCR under the order of 06 Nov 2026."
+   },
+   {
+    "lang": "en",
+    "slot_ids": [
+     "notice.pm",
+     "notice.pm_period"
+    ],
+    "source_ids": [
+     "obs.av.nov"
+    ],
+    "text": "The Anand Vihar station recorded 188 µg/m³ of PM2.5 for 12:00–13:00, 12 Nov 2026."
+   },
+   {
+    "lang": "en",
+    "slot_ids": [],
+    "source_ids": [
+     "health.india"
+    ],
+    "text": "One thing every home can do for free: skip optional incense, coils and other indoor burning."
+   },
+   {
+    "lang": "en",
+    "slot_ids": [],
+    "source_ids": [
+     "obs.av.nov",
+     "order.invoke"
+    ],
+    "text": "Please check the signed CAQM order and the station source linked below before sharing."
+   }
+  ],
+  "request_id": "fixture",
+  "slots": [
+   {
+    "direction": "none",
+    "display": "06 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "date",
+    "id": "order.date",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "order.invoke",
+    "uncertainty": "unc.none",
+    "unit": "date",
+    "value": "2026-11-06",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "188",
+    "evidence_kind": "archived observation",
+    "format": "count",
+    "id": "notice.pm",
+    "input_ids": [],
+    "period": "12:00–13:00, 12 Nov 2026",
+    "precision": null,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.none",
+    "unit": "µg/m³",
+    "value": "188",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "12:00–13:00, 12 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "time",
+    "id": "notice.pm_period",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.none",
+    "unit": "IST",
+    "value": "2026-11-12T12:00:00+05:30/2026-11-12T13:00:00+05:30",
+    "year": 2026
+   }
+  ],
+  "task": "notice"
+ },
+ "pinned": {
+  "action_ids": [
+   "keep_fixed.pickup",
+   "keep_fixed.errand",
+   "free.skip_incense",
+   "window_advice_withheld",
+   "commute.shared_ride",
+   "cook.lpg",
+   "room.size_info"
+  ],
+  "context": {
+   "as_of": "2026-11-12",
+   "language": "en",
+   "locality": "anand_vihar",
+   "mode": "archive",
+   "scenario_version": "demo-2026-11-22.1"
+  },
+  "fixed_events": [
+   "pickup",
+   "errand"
+  ],
+  "free_action_id": "free.skip_incense",
+  "generation_mode": "template",
+  "matched_station": {
+   "distance_km": "0.0",
+   "id": "av_dpcc",
+   "name": "Anand Vihar, Delhi - DPCC",
+   "source_id": "obs.av.nov"
+  },
+  "order": {
+   "as_of": "2026-11-12",
+   "continuing_stages": [
+    "I",
+    "II"
+   ],
+   "last_verified": "2026-11-22",
+   "order_ids": [
+    "order.invoke"
+   ],
+   "scoped_rule_ids": [
+    "order.oct30"
+   ],
+   "signed_url": "https://caqm.nic.in/FileUploadDomain/WebsiteDocument/GRAP/GRAP%20Orders/e93ab81c-af66-4c41-a6b1-41bdd4a8ff28.pdf",
+   "slots": [
+    {
+     "direction": "none",
+     "display": "06 Nov 2026",
+     "evidence_kind": "archived observation",
+     "format": "date",
+     "id": "order.date",
+     "input_ids": [],
+     "period": null,
+     "precision": null,
+     "source_id": "order.invoke",
+     "uncertainty": "unc.none",
+     "unit": "date",
+     "value": "2026-11-06",
+     "year": 2026
+    },
+    {
+     "direction": "none",
+     "display": "382",
+     "evidence_kind": "archived observation",
+     "format": "count",
+     "id": "order.aqi",
+     "input_ids": [],
+     "period": null,
+     "precision": null,
+     "source_id": "order.invoke",
+     "uncertainty": "unc.none",
+     "unit": "city AQI as stated in the order (Very Poor)",
+     "value": "382",
+     "year": 2026
+    },
+    {
+     "direction": "none",
+     "display": "22 Nov 2026",
+     "evidence_kind": "archived observation",
+     "format": "date",
+     "id": "order.checked",
+     "input_ids": [],
+     "period": null,
+     "precision": null,
+     "source_id": "contract.build",
+     "uncertainty": "unc.none",
+     "unit": "date",
+     "value": "2026-11-22",
+     "year": 2026
+    }
+   ],
+   "stage": "III",
+   "status": "stage_active",
+   "verified_recently": false
+  },
+  "ranking": {
+   "baseline": null,
+   "best": null,
+   "candidates": [],
+   "event_id": "errand",
+   "not_compared": [],
+   "reason_id": "event_fixed",
+   "state": "fixed"
+  },
+  "receipts": [
+   {
+    "alternative_slot": null,
+    "baseline_slot": {
+     "direction": "none",
+     "display": "119.5",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "contact.baseline",
+     "input_ids": [
+      "obs.av.nov:2026-11-12T08:00:00+05:30",
+      "errand.window"
+     ],
+     "period": "08:00–08:30",
+     "precision": 1,
+     "source_id": "obs.av.nov",
+     "uncertainty": "unc.personal_unavailable",
+     "unit": "µg·h/m³",
+     "value": "119.5",
+     "year": 2026
+    },
+    "boundary": "boundary.contact",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": null,
+    "evidence_kind": "study-based scenario",
+    "high_slot": null,
+    "input_ids": [],
+    "low_slot": null,
+    "metric": "outdoor_contact",
+    "period": null,
+    "range_kind": null,
+    "reason_id": "event_fixed",
+    "source_ids": [
+     "obs.av.nov"
+    ],
+    "state": "blocked",
+    "unit": "µg·h/m³"
+   },
+   {
+    "alternative_slot": null,
+    "baseline_slot": null,
+    "boundary": "boundary.trip",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": {
+     "direction": "same",
+     "display": "0",
+     "evidence_kind": "simulated",
+     "format": "decimal",
+     "id": "errand.delta",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 3,
+     "source_id": "input.demo",
+     "uncertainty": "unc.none",
+     "unit": "g PM2.5",
+     "value": "0",
+     "year": 2026
+    },
+    "evidence_kind": "simulated",
+    "high_slot": null,
+    "input_ids": [
+     "input.demo"
+    ],
+    "low_slot": null,
+    "metric": "errand_direct_pm25",
+    "period": null,
+    "range_kind": null,
+    "reason_id": "same_walk",
+    "source_ids": [
+     "input.demo"
+    ],
+    "state": "known_zero",
+    "unit": "g PM2.5"
+   },
+   {
+    "alternative_slot": null,
+    "baseline_slot": {
+     "direction": "less",
+     "display": "4.0–6.0",
+     "evidence_kind": "simulated",
+     "format": "range",
+     "id": "trip.km",
+     "input_ids": [
+      "trip.pickup_car",
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 1,
+     "source_id": "input.demo",
+     "uncertainty": "unc.distance_range",
+     "unit": "vehicle-km",
+     "value": "4/6",
+     "year": 2026
+    },
+    "boundary": "boundary.trip",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": {
+     "direction": "less",
+     "display": "0.014–0.021",
+     "evidence_kind": "study-based scenario",
+     "format": "range",
+     "id": "trip.delta",
+     "input_ids": [
+      "trip.pickup_car",
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 3,
+     "source_id": "ef.car",
+     "uncertainty": "unc.factor_point",
+     "unit": "g PM2.5",
+     "value": "0.01376/0.02064",
+     "year": 2025
+    },
+    "evidence_kind": "study-based scenario",
+    "high_slot": {
+     "direction": "less",
+     "display": "0.021",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "trip.high",
+     "input_ids": [
+      "trip.pickup_car",
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 3,
+     "source_id": "ef.car",
+     "uncertainty": "unc.factor_point",
+     "unit": "g PM2.5",
+     "value": "0.02064",
+     "year": 2025
+    },
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "low_slot": {
+     "direction": "less",
+     "display": "0.014",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "trip.low",
+     "input_ids": [
+      "trip.pickup_car",
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 3,
+     "source_id": "ef.car",
+     "uncertainty": "unc.factor_point",
+     "unit": "g PM2.5",
+     "value": "0.01376",
+     "year": 2025
+    },
+    "metric": "trip_direct_pm25",
+    "period": null,
+    "range_kind": "distance range (input)",
+    "reason_id": "trip_saved",
+    "source_ids": [
+     "ef.car"
+    ],
+    "state": "estimated",
+    "unit": "g PM2.5"
+   },
+   {
+    "alternative_slot": null,
+    "baseline_slot": null,
+    "boundary": "boundary.meal",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": {
+     "direction": "less",
+     "display": "7.74",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "meal.delta",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 2,
+     "source_id": "ef.meal",
+     "uncertainty": "unc.meal_sensitivity",
+     "unit": "g PM2.5",
+     "value": "7.740",
+     "year": 2021
+    },
+    "evidence_kind": "study-based scenario",
+    "high_slot": {
+     "direction": "less",
+     "display": "12.50",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "meal.high",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 2,
+     "source_id": "ef.meal",
+     "uncertainty": "unc.meal_sensitivity",
+     "unit": "g PM2.5",
+     "value": "12.500",
+     "year": 2021
+    },
+    "input_ids": [
+     "input.demo"
+    ],
+    "low_slot": {
+     "direction": "less",
+     "display": "2.86",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "meal.low",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 2,
+     "source_id": "ef.meal",
+     "uncertainty": "unc.meal_sensitivity",
+     "unit": "g PM2.5",
+     "value": "2.860",
+     "year": 2021
+    },
+    "metric": "meal_direct_pm25",
+    "period": null,
+    "range_kind": "mean±1 SD clipped at 0",
+    "reason_id": "meal_compare",
+    "source_ids": [
+     "ef.meal"
+    ],
+    "state": "estimated",
+    "unit": "g PM2.5"
+   },
+   {
+    "alternative_slot": null,
+    "baseline_slot": {
+     "direction": "none",
+     "display": "30",
+     "evidence_kind": "simulated",
+     "format": "decimal",
+     "id": "room.volume",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 0,
+     "source_id": "input.demo",
+     "uncertainty": "unc.none",
+     "unit": "m³",
+     "value": "30.0",
+     "year": 2026
+    },
+    "boundary": "boundary.room",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": {
+     "direction": "none",
+     "display": "150",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "room.cadr",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 0,
+     "source_id": "room.epa",
+     "uncertainty": "unc.sizing_target",
+     "unit": "m³/h",
+     "value": "150.0",
+     "year": 2026
+    },
+    "evidence_kind": "study-based scenario",
+    "high_slot": null,
+    "input_ids": [
+     "input.demo"
+    ],
+    "low_slot": null,
+    "metric": "smoke_cadr",
+    "period": null,
+    "range_kind": null,
+    "reason_id": "size_room",
+    "source_ids": [
+     "room.epa"
+    ],
+    "state": "estimated",
+    "unit": "m³/h"
+   },
+   {
+    "alternative_slot": null,
+    "baseline_slot": null,
+    "boundary": "boundary.free_action",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": null,
+    "evidence_kind": "simulated",
+    "high_slot": null,
+    "input_ids": [],
+    "low_slot": null,
+    "metric": "free_action",
+    "period": null,
+    "range_kind": null,
+    "reason_id": "action_unconfirmed",
+    "source_ids": [
+     "health.india"
+    ],
+    "state": "unknown",
+    "unit": "g PM2.5"
+   }
+  ],
+  "revision": 2,
+  "safety": "clear",
+  "safety_result": {
+   "kinds": [],
+   "matched": [],
+   "medicine": false,
+   "question_id": null,
+   "state": "clear",
+   "template_ids": []
+  },
+  "slots": [
+   {
+    "direction": "none",
+    "display": "119.5",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "contact.baseline",
+    "input_ids": [
+     "obs.av.nov:2026-11-12T08:00:00+05:30",
+     "errand.window"
+    ],
+    "period": "08:00–08:30",
+    "precision": 1,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.personal_unavailable",
+    "unit": "µg·h/m³",
+    "value": "119.5",
+    "year": 2026
+   },
+   {
+    "direction": "same",
+    "display": "0",
+    "evidence_kind": "simulated",
+    "format": "decimal",
+    "id": "errand.delta",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "input.demo",
+    "uncertainty": "unc.none",
+    "unit": "g PM2.5",
+    "value": "0",
+    "year": 2026
+   },
+   {
+    "direction": "less",
+    "display": "4.0–6.0",
+    "evidence_kind": "simulated",
+    "format": "range",
+    "id": "trip.km",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 1,
+    "source_id": "input.demo",
+    "uncertainty": "unc.distance_range",
+    "unit": "vehicle-km",
+    "value": "4/6",
+    "year": 2026
+   },
+   {
+    "direction": "less",
+    "display": "0.014–0.021",
+    "evidence_kind": "study-based scenario",
+    "format": "range",
+    "id": "trip.delta",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "ef.car",
+    "uncertainty": "unc.factor_point",
+    "unit": "g PM2.5",
+    "value": "0.01376/0.02064",
+    "year": 2025
+   },
+   {
+    "direction": "less",
+    "display": "0.014",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "trip.low",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "ef.car",
+    "uncertainty": "unc.factor_point",
+    "unit": "g PM2.5",
+    "value": "0.01376",
+    "year": 2025
+   },
+   {
+    "direction": "less",
+    "display": "0.021",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "trip.high",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "ef.car",
+    "uncertainty": "unc.factor_point",
+    "unit": "g PM2.5",
+    "value": "0.02064",
+    "year": 2025
+   },
+   {
+    "direction": "less",
+    "display": "7.74",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "meal.delta",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 2,
+    "source_id": "ef.meal",
+    "uncertainty": "unc.meal_sensitivity",
+    "unit": "g PM2.5",
+    "value": "7.740",
+    "year": 2021
+   },
+   {
+    "direction": "less",
+    "display": "2.86",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "meal.low",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 2,
+    "source_id": "ef.meal",
+    "uncertainty": "unc.meal_sensitivity",
+    "unit": "g PM2.5",
+    "value": "2.860",
+    "year": 2021
+   },
+   {
+    "direction": "less",
+    "display": "12.50",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "meal.high",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 2,
+    "source_id": "ef.meal",
+    "uncertainty": "unc.meal_sensitivity",
+    "unit": "g PM2.5",
+    "value": "12.500",
+    "year": 2021
+   },
+   {
+    "direction": "none",
+    "display": "30",
+    "evidence_kind": "simulated",
+    "format": "decimal",
+    "id": "room.volume",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 0,
+    "source_id": "input.demo",
+    "uncertainty": "unc.none",
+    "unit": "m³",
+    "value": "30.0",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "150",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "room.cadr",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 0,
+    "source_id": "room.epa",
+    "uncertainty": "unc.sizing_target",
+    "unit": "m³/h",
+    "value": "150.0",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "06 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "date",
+    "id": "order.date",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "order.invoke",
+    "uncertainty": "unc.none",
+    "unit": "date",
+    "value": "2026-11-06",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "382",
+    "evidence_kind": "archived observation",
+    "format": "count",
+    "id": "order.aqi",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "order.invoke",
+    "uncertainty": "unc.none",
+    "unit": "city AQI as stated in the order (Very Poor)",
+    "value": "382",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "22 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "date",
+    "id": "order.checked",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "contract.build",
+    "uncertainty": "unc.none",
+    "unit": "date",
+    "value": "2026-11-22",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "12 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "date",
+    "id": "replay.date",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.none",
+    "unit": "date",
+    "value": "2026-11-12",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "112",
+    "evidence_kind": "archived observation",
+    "format": "dial",
+    "id": "help.number",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "help.india",
+    "uncertainty": "unc.none",
+    "unit": "dial string",
+    "value": "112",
+    "year": 2026
+   }
+  ],
+  "source_ids": [
+   "contract.build",
+   "ef.car",
+   "ef.meal",
+   "health.india",
+   "help.india",
+   "input.demo",
+   "obs.av.nov",
+   "order.invoke",
+   "room.epa"
+  ],
+  "station_state": "matched",
+  "version": "plan-calc-2026-11-22.1"
+ },
+ "replay": {
+  "action_ids": [
+   "keep_fixed.pickup",
+   "move_errand",
+   "free.skip_incense",
+   "window_advice_withheld",
+   "commute.shared_ride",
+   "cook.lpg",
+   "room.size_info"
+  ],
+  "context": {
+   "as_of": "2026-11-12",
+   "language": "en",
+   "locality": "anand_vihar",
+   "mode": "archive",
+   "scenario_version": "demo-2026-11-22.1"
+  },
+  "fixed_events": [
+   "pickup"
+  ],
+  "free_action_id": "free.skip_incense",
+  "generation_mode": "template",
+  "matched_station": {
+   "distance_km": "0.0",
+   "id": "av_dpcc",
+   "name": "Anand Vihar, Delhi - DPCC",
+   "source_id": "obs.av.nov"
+  },
+  "order": {
+   "as_of": "2026-11-12",
+   "continuing_stages": [
+    "I",
+    "II"
+   ],
+   "last_verified": "2026-11-22",
+   "order_ids": [
+    "order.invoke"
+   ],
+   "scoped_rule_ids": [
+    "order.oct30"
+   ],
+   "signed_url": "https://caqm.nic.in/FileUploadDomain/WebsiteDocument/GRAP/GRAP%20Orders/e93ab81c-af66-4c41-a6b1-41bdd4a8ff28.pdf",
+   "slots": [
+    {
+     "direction": "none",
+     "display": "06 Nov 2026",
+     "evidence_kind": "archived observation",
+     "format": "date",
+     "id": "order.date",
+     "input_ids": [],
+     "period": null,
+     "precision": null,
+     "source_id": "order.invoke",
+     "uncertainty": "unc.none",
+     "unit": "date",
+     "value": "2026-11-06",
+     "year": 2026
+    },
+    {
+     "direction": "none",
+     "display": "382",
+     "evidence_kind": "archived observation",
+     "format": "count",
+     "id": "order.aqi",
+     "input_ids": [],
+     "period": null,
+     "precision": null,
+     "source_id": "order.invoke",
+     "uncertainty": "unc.none",
+     "unit": "city AQI as stated in the order (Very Poor)",
+     "value": "382",
+     "year": 2026
+    },
+    {
+     "direction": "none",
+     "display": "22 Nov 2026",
+     "evidence_kind": "archived observation",
+     "format": "date",
+     "id": "order.checked",
+     "input_ids": [],
+     "period": null,
+     "precision": null,
+     "source_id": "contract.build",
+     "uncertainty": "unc.none",
+     "unit": "date",
+     "value": "2026-11-22",
+     "year": 2026
+    }
+   ],
+   "stage": "III",
+   "status": "stage_active",
+   "verified_recently": false
+  },
+  "ranking": {
+   "baseline": {
+    "contact": "119.5",
+    "end": "2026-11-12T08:30:00+05:30",
+    "label": "08:00–08:30",
+    "start": "2026-11-12T08:00:00+05:30"
+   },
+   "best": {
+    "contact": "94",
+    "end": "2026-11-12T12:30:00+05:30",
+    "label": "12:00–12:30",
+    "start": "2026-11-12T12:00:00+05:30"
+   },
+   "candidates": [
+    {
+     "contact": "119.5",
+     "end": "2026-11-12T08:30:00+05:30",
+     "label": "08:00–08:30",
+     "start": "2026-11-12T08:00:00+05:30"
+    },
+    {
+     "contact": "119.5",
+     "end": "2026-11-12T08:45:00+05:30",
+     "label": "08:15–08:45",
+     "start": "2026-11-12T08:15:00+05:30"
+    },
+    {
+     "contact": "119.5",
+     "end": "2026-11-12T09:00:00+05:30",
+     "label": "08:30–09:00",
+     "start": "2026-11-12T08:30:00+05:30"
+    },
+    {
+     "contact": "116.125",
+     "end": "2026-11-12T09:15:00+05:30",
+     "label": "08:45–09:15",
+     "start": "2026-11-12T08:45:00+05:30"
+    },
+    {
+     "contact": "112.75",
+     "end": "2026-11-12T09:30:00+05:30",
+     "label": "09:00–09:30",
+     "start": "2026-11-12T09:00:00+05:30"
+    },
+    {
+     "contact": "112.75",
+     "end": "2026-11-12T09:45:00+05:30",
+     "label": "09:15–09:45",
+     "start": "2026-11-12T09:15:00+05:30"
+    },
+    {
+     "contact": "112.75",
+     "end": "2026-11-12T10:00:00+05:30",
+     "label": "09:30–10:00",
+     "start": "2026-11-12T09:30:00+05:30"
+    },
+    {
+     "contact": "109.500",
+     "end": "2026-11-12T10:15:00+05:30",
+     "label": "09:45–10:15",
+     "start": "2026-11-12T09:45:00+05:30"
+    },
+    {
+     "contact": "106.25",
+     "end": "2026-11-12T10:30:00+05:30",
+     "label": "10:00–10:30",
+     "start": "2026-11-12T10:00:00+05:30"
+    },
+    {
+     "contact": "106.25",
+     "end": "2026-11-12T10:45:00+05:30",
+     "label": "10:15–10:45",
+     "start": "2026-11-12T10:15:00+05:30"
+    },
+    {
+     "contact": "106.25",
+     "end": "2026-11-12T11:00:00+05:30",
+     "label": "10:30–11:00",
+     "start": "2026-11-12T10:30:00+05:30"
+    },
+    {
+     "contact": "94",
+     "end": "2026-11-12T12:30:00+05:30",
+     "label": "12:00–12:30",
+     "start": "2026-11-12T12:00:00+05:30"
+    },
+    {
+     "contact": "94",
+     "end": "2026-11-12T12:45:00+05:30",
+     "label": "12:15–12:45",
+     "start": "2026-11-12T12:15:00+05:30"
+    },
+    {
+     "contact": "94",
+     "end": "2026-11-12T13:00:00+05:30",
+     "label": "12:30–13:00",
+     "start": "2026-11-12T12:30:00+05:30"
+    },
+    {
+     "contact": "95.375",
+     "end": "2026-11-12T13:15:00+05:30",
+     "label": "12:45–13:15",
+     "start": "2026-11-12T12:45:00+05:30"
+    },
+    {
+     "contact": "96.75",
+     "end": "2026-11-12T13:30:00+05:30",
+     "label": "13:00–13:30",
+     "start": "2026-11-12T13:00:00+05:30"
+    },
+    {
+     "contact": "96.75",
+     "end": "2026-11-12T13:45:00+05:30",
+     "label": "13:15–13:45",
+     "start": "2026-11-12T13:15:00+05:30"
+    },
+    {
+     "contact": "96.75",
+     "end": "2026-11-12T14:00:00+05:30",
+     "label": "13:30–14:00",
+     "start": "2026-11-12T13:30:00+05:30"
+    },
+    {
+     "contact": "101.125",
+     "end": "2026-11-12T14:15:00+05:30",
+     "label": "13:45–14:15",
+     "start": "2026-11-12T13:45:00+05:30"
+    },
+    {
+     "contact": "105.5",
+     "end": "2026-11-12T14:30:00+05:30",
+     "label": "14:00–14:30",
+     "start": "2026-11-12T14:00:00+05:30"
+    },
+    {
+     "contact": "105.5",
+     "end": "2026-11-12T14:45:00+05:30",
+     "label": "14:15–14:45",
+     "start": "2026-11-12T14:15:00+05:30"
+    },
+    {
+     "contact": "105.5",
+     "end": "2026-11-12T15:00:00+05:30",
+     "label": "14:30–15:00",
+     "start": "2026-11-12T14:30:00+05:30"
+    }
+   ],
+   "event_id": "errand",
+   "not_compared": [
+    {
+     "end": "2026-11-12T11:15:00+05:30",
+     "label": "10:45–11:15",
+     "reason": "no_reading",
+     "start": "2026-11-12T10:45:00+05:30"
+    },
+    {
+     "end": "2026-11-12T11:30:00+05:30",
+     "label": "11:00–11:30",
+     "reason": "no_reading",
+     "start": "2026-11-12T11:00:00+05:30"
+    },
+    {
+     "end": "2026-11-12T11:45:00+05:30",
+     "label": "11:15–11:45",
+     "reason": "no_reading",
+     "start": "2026-11-12T11:15:00+05:30"
+    },
+    {
+     "end": "2026-11-12T12:00:00+05:30",
+     "label": "11:30–12:00",
+     "reason": "no_reading",
+     "start": "2026-11-12T11:30:00+05:30"
+    },
+    {
+     "end": "2026-11-12T12:15:00+05:30",
+     "label": "11:45–12:15",
+     "reason": "no_reading",
+     "start": "2026-11-12T11:45:00+05:30"
+    }
+   ],
+   "reason_id": "lower_window_found",
+   "state": "ranked"
+  },
+  "receipts": [
+   {
+    "alternative_slot": {
+     "direction": "none",
+     "display": "94.0",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "contact.alternative",
+     "input_ids": [
+      "obs.av.nov:2026-11-12T08:00:00+05:30",
+      "obs.av.nov:2026-11-12T12:00:00+05:30",
+      "errand.window"
+     ],
+     "period": "12:00–12:30",
+     "precision": 1,
+     "source_id": "obs.av.nov",
+     "uncertainty": "unc.personal_unavailable",
+     "unit": "µg·h/m³",
+     "value": "94",
+     "year": 2026
+    },
+    "baseline_slot": {
+     "direction": "none",
+     "display": "119.5",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "contact.baseline",
+     "input_ids": [
+      "obs.av.nov:2026-11-12T08:00:00+05:30",
+      "obs.av.nov:2026-11-12T12:00:00+05:30",
+      "errand.window"
+     ],
+     "period": "08:00–08:30",
+     "precision": 1,
+     "source_id": "obs.av.nov",
+     "uncertainty": "unc.personal_unavailable",
+     "unit": "µg·h/m³",
+     "value": "119.5",
+     "year": 2026
+    },
+    "boundary": "boundary.contact",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": {
+     "direction": "less",
+     "display": "25.5",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "contact.delta",
+     "input_ids": [
+      "obs.av.nov:2026-11-12T08:00:00+05:30",
+      "obs.av.nov:2026-11-12T12:00:00+05:30",
+      "errand.window"
+     ],
+     "period": "2026-11-12 08:00–08:30 vs 12:00–12:30 IST",
+     "precision": 1,
+     "source_id": "obs.av.nov",
+     "uncertainty": "unc.personal_unavailable",
+     "unit": "µg·h/m³",
+     "value": "25.5",
+     "year": 2026
+    },
+    "evidence_kind": "study-based scenario",
+    "high_slot": null,
+    "input_ids": [
+     "obs.av.nov:2026-11-12T08:00:00+05:30",
+     "obs.av.nov:2026-11-12T12:00:00+05:30",
+     "errand.window"
+    ],
+    "low_slot": null,
+    "metric": "outdoor_contact",
+    "period": "2026-11-12 08:00–08:30 vs 12:00–12:30 IST",
+    "range_kind": null,
+    "reason_id": "compare_contact",
+    "source_ids": [
+     "obs.av.nov"
+    ],
+    "state": "estimated",
+    "unit": "µg·h/m³"
+   },
+   {
+    "alternative_slot": null,
+    "baseline_slot": null,
+    "boundary": "boundary.trip",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": {
+     "direction": "same",
+     "display": "0",
+     "evidence_kind": "simulated",
+     "format": "decimal",
+     "id": "errand.delta",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 3,
+     "source_id": "input.demo",
+     "uncertainty": "unc.none",
+     "unit": "g PM2.5",
+     "value": "0",
+     "year": 2026
+    },
+    "evidence_kind": "simulated",
+    "high_slot": null,
+    "input_ids": [
+     "input.demo"
+    ],
+    "low_slot": null,
+    "metric": "errand_direct_pm25",
+    "period": null,
+    "range_kind": null,
+    "reason_id": "same_walk",
+    "source_ids": [
+     "input.demo"
+    ],
+    "state": "known_zero",
+    "unit": "g PM2.5"
+   },
+   {
+    "alternative_slot": null,
+    "baseline_slot": {
+     "direction": "less",
+     "display": "4.0–6.0",
+     "evidence_kind": "simulated",
+     "format": "range",
+     "id": "trip.km",
+     "input_ids": [
+      "trip.pickup_car",
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 1,
+     "source_id": "input.demo",
+     "uncertainty": "unc.distance_range",
+     "unit": "vehicle-km",
+     "value": "4/6",
+     "year": 2026
+    },
+    "boundary": "boundary.trip",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": {
+     "direction": "less",
+     "display": "0.014–0.021",
+     "evidence_kind": "study-based scenario",
+     "format": "range",
+     "id": "trip.delta",
+     "input_ids": [
+      "trip.pickup_car",
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 3,
+     "source_id": "ef.car",
+     "uncertainty": "unc.factor_point",
+     "unit": "g PM2.5",
+     "value": "0.01376/0.02064",
+     "year": 2025
+    },
+    "evidence_kind": "study-based scenario",
+    "high_slot": {
+     "direction": "less",
+     "display": "0.021",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "trip.high",
+     "input_ids": [
+      "trip.pickup_car",
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 3,
+     "source_id": "ef.car",
+     "uncertainty": "unc.factor_point",
+     "unit": "g PM2.5",
+     "value": "0.02064",
+     "year": 2025
+    },
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "low_slot": {
+     "direction": "less",
+     "display": "0.014",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "trip.low",
+     "input_ids": [
+      "trip.pickup_car",
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 3,
+     "source_id": "ef.car",
+     "uncertainty": "unc.factor_point",
+     "unit": "g PM2.5",
+     "value": "0.01376",
+     "year": 2025
+    },
+    "metric": "trip_direct_pm25",
+    "period": null,
+    "range_kind": "distance range (input)",
+    "reason_id": "trip_saved",
+    "source_ids": [
+     "ef.car"
+    ],
+    "state": "estimated",
+    "unit": "g PM2.5"
+   },
+   {
+    "alternative_slot": null,
+    "baseline_slot": null,
+    "boundary": "boundary.meal",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": {
+     "direction": "less",
+     "display": "7.74",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "meal.delta",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 2,
+     "source_id": "ef.meal",
+     "uncertainty": "unc.meal_sensitivity",
+     "unit": "g PM2.5",
+     "value": "7.740",
+     "year": 2021
+    },
+    "evidence_kind": "study-based scenario",
+    "high_slot": {
+     "direction": "less",
+     "display": "12.50",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "meal.high",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 2,
+     "source_id": "ef.meal",
+     "uncertainty": "unc.meal_sensitivity",
+     "unit": "g PM2.5",
+     "value": "12.500",
+     "year": 2021
+    },
+    "input_ids": [
+     "input.demo"
+    ],
+    "low_slot": {
+     "direction": "less",
+     "display": "2.86",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "meal.low",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 2,
+     "source_id": "ef.meal",
+     "uncertainty": "unc.meal_sensitivity",
+     "unit": "g PM2.5",
+     "value": "2.860",
+     "year": 2021
+    },
+    "metric": "meal_direct_pm25",
+    "period": null,
+    "range_kind": "mean±1 SD clipped at 0",
+    "reason_id": "meal_compare",
+    "source_ids": [
+     "ef.meal"
+    ],
+    "state": "estimated",
+    "unit": "g PM2.5"
+   },
+   {
+    "alternative_slot": null,
+    "baseline_slot": {
+     "direction": "none",
+     "display": "30",
+     "evidence_kind": "simulated",
+     "format": "decimal",
+     "id": "room.volume",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 0,
+     "source_id": "input.demo",
+     "uncertainty": "unc.none",
+     "unit": "m³",
+     "value": "30.0",
+     "year": 2026
+    },
+    "boundary": "boundary.room",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": {
+     "direction": "none",
+     "display": "150",
+     "evidence_kind": "study-based scenario",
+     "format": "decimal",
+     "id": "room.cadr",
+     "input_ids": [
+      "input.demo"
+     ],
+     "period": null,
+     "precision": 0,
+     "source_id": "room.epa",
+     "uncertainty": "unc.sizing_target",
+     "unit": "m³/h",
+     "value": "150.0",
+     "year": 2026
+    },
+    "evidence_kind": "study-based scenario",
+    "high_slot": null,
+    "input_ids": [
+     "input.demo"
+    ],
+    "low_slot": null,
+    "metric": "smoke_cadr",
+    "period": null,
+    "range_kind": null,
+    "reason_id": "size_room",
+    "source_ids": [
+     "room.epa"
+    ],
+    "state": "estimated",
+    "unit": "m³/h"
+   },
+   {
+    "alternative_slot": null,
+    "baseline_slot": null,
+    "boundary": "boundary.free_action",
+    "calc_version": "calc-2026-11-22.1",
+    "delta_slot": null,
+    "evidence_kind": "simulated",
+    "high_slot": null,
+    "input_ids": [],
+    "low_slot": null,
+    "metric": "free_action",
+    "period": null,
+    "range_kind": null,
+    "reason_id": "action_unconfirmed",
+    "source_ids": [
+     "health.india"
+    ],
+    "state": "unknown",
+    "unit": "g PM2.5"
+   }
+  ],
+  "revision": 0,
+  "safety": "clear",
+  "safety_result": {
+   "kinds": [],
+   "matched": [],
+   "medicine": false,
+   "question_id": null,
+   "state": "clear",
+   "template_ids": []
+  },
+  "slots": [
+   {
+    "direction": "none",
+    "display": "119.5",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "contact.baseline",
+    "input_ids": [
+     "obs.av.nov:2026-11-12T08:00:00+05:30",
+     "obs.av.nov:2026-11-12T12:00:00+05:30",
+     "errand.window"
+    ],
+    "period": "08:00–08:30",
+    "precision": 1,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.personal_unavailable",
+    "unit": "µg·h/m³",
+    "value": "119.5",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "94.0",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "contact.alternative",
+    "input_ids": [
+     "obs.av.nov:2026-11-12T08:00:00+05:30",
+     "obs.av.nov:2026-11-12T12:00:00+05:30",
+     "errand.window"
+    ],
+    "period": "12:00–12:30",
+    "precision": 1,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.personal_unavailable",
+    "unit": "µg·h/m³",
+    "value": "94",
+    "year": 2026
+   },
+   {
+    "direction": "less",
+    "display": "25.5",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "contact.delta",
+    "input_ids": [
+     "obs.av.nov:2026-11-12T08:00:00+05:30",
+     "obs.av.nov:2026-11-12T12:00:00+05:30",
+     "errand.window"
+    ],
+    "period": "2026-11-12 08:00–08:30 vs 12:00–12:30 IST",
+    "precision": 1,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.personal_unavailable",
+    "unit": "µg·h/m³",
+    "value": "25.5",
+    "year": 2026
+   },
+   {
+    "direction": "same",
+    "display": "0",
+    "evidence_kind": "simulated",
+    "format": "decimal",
+    "id": "errand.delta",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "input.demo",
+    "uncertainty": "unc.none",
+    "unit": "g PM2.5",
+    "value": "0",
+    "year": 2026
+   },
+   {
+    "direction": "less",
+    "display": "4.0–6.0",
+    "evidence_kind": "simulated",
+    "format": "range",
+    "id": "trip.km",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 1,
+    "source_id": "input.demo",
+    "uncertainty": "unc.distance_range",
+    "unit": "vehicle-km",
+    "value": "4/6",
+    "year": 2026
+   },
+   {
+    "direction": "less",
+    "display": "0.014–0.021",
+    "evidence_kind": "study-based scenario",
+    "format": "range",
+    "id": "trip.delta",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "ef.car",
+    "uncertainty": "unc.factor_point",
+    "unit": "g PM2.5",
+    "value": "0.01376/0.02064",
+    "year": 2025
+   },
+   {
+    "direction": "less",
+    "display": "0.014",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "trip.low",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "ef.car",
+    "uncertainty": "unc.factor_point",
+    "unit": "g PM2.5",
+    "value": "0.01376",
+    "year": 2025
+   },
+   {
+    "direction": "less",
+    "display": "0.021",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "trip.high",
+    "input_ids": [
+     "trip.pickup_car",
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 3,
+    "source_id": "ef.car",
+    "uncertainty": "unc.factor_point",
+    "unit": "g PM2.5",
+    "value": "0.02064",
+    "year": 2025
+   },
+   {
+    "direction": "less",
+    "display": "7.74",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "meal.delta",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 2,
+    "source_id": "ef.meal",
+    "uncertainty": "unc.meal_sensitivity",
+    "unit": "g PM2.5",
+    "value": "7.740",
+    "year": 2021
+   },
+   {
+    "direction": "less",
+    "display": "2.86",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "meal.low",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 2,
+    "source_id": "ef.meal",
+    "uncertainty": "unc.meal_sensitivity",
+    "unit": "g PM2.5",
+    "value": "2.860",
+    "year": 2021
+   },
+   {
+    "direction": "less",
+    "display": "12.50",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "meal.high",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 2,
+    "source_id": "ef.meal",
+    "uncertainty": "unc.meal_sensitivity",
+    "unit": "g PM2.5",
+    "value": "12.500",
+    "year": 2021
+   },
+   {
+    "direction": "none",
+    "display": "30",
+    "evidence_kind": "simulated",
+    "format": "decimal",
+    "id": "room.volume",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 0,
+    "source_id": "input.demo",
+    "uncertainty": "unc.none",
+    "unit": "m³",
+    "value": "30.0",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "150",
+    "evidence_kind": "study-based scenario",
+    "format": "decimal",
+    "id": "room.cadr",
+    "input_ids": [
+     "input.demo"
+    ],
+    "period": null,
+    "precision": 0,
+    "source_id": "room.epa",
+    "uncertainty": "unc.sizing_target",
+    "unit": "m³/h",
+    "value": "150.0",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "12:00–12:30",
+    "evidence_kind": "study-based scenario",
+    "format": "time",
+    "id": "window.best",
+    "input_ids": [
+     "errand.window"
+    ],
+    "period": "2026-11-12",
+    "precision": null,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.none",
+    "unit": "IST",
+    "value": "2026-11-12T12:00:00+05:30/2026-11-12T12:30:00+05:30",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "08:00–08:30",
+    "evidence_kind": "study-based scenario",
+    "format": "time",
+    "id": "window.baseline",
+    "input_ids": [
+     "errand.window"
+    ],
+    "period": "2026-11-12",
+    "precision": null,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.none",
+    "unit": "IST",
+    "value": "2026-11-12T08:00:00+05:30/2026-11-12T08:30:00+05:30",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "06 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "date",
+    "id": "order.date",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "order.invoke",
+    "uncertainty": "unc.none",
+    "unit": "date",
+    "value": "2026-11-06",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "382",
+    "evidence_kind": "archived observation",
+    "format": "count",
+    "id": "order.aqi",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "order.invoke",
+    "uncertainty": "unc.none",
+    "unit": "city AQI as stated in the order (Very Poor)",
+    "value": "382",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "22 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "date",
+    "id": "order.checked",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "contract.build",
+    "uncertainty": "unc.none",
+    "unit": "date",
+    "value": "2026-11-22",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "12 Nov 2026",
+    "evidence_kind": "archived observation",
+    "format": "date",
+    "id": "replay.date",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "obs.av.nov",
+    "uncertainty": "unc.none",
+    "unit": "date",
+    "value": "2026-11-12",
+    "year": 2026
+   },
+   {
+    "direction": "none",
+    "display": "112",
+    "evidence_kind": "archived observation",
+    "format": "dial",
+    "id": "help.number",
+    "input_ids": [],
+    "period": null,
+    "precision": null,
+    "source_id": "help.india",
+    "uncertainty": "unc.none",
+    "unit": "dial string",
+    "value": "112",
+    "year": 2026
+   }
+  ],
+  "source_ids": [
+   "contract.build",
+   "ef.car",
+   "ef.meal",
+   "health.india",
+   "help.india",
+   "input.demo",
+   "obs.av.nov",
+   "order.invoke",
+   "room.epa"
+  ],
+  "station_state": "matched",
+  "version": "plan-calc-2026-11-22.1"
+ }
+}
