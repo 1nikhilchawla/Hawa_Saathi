@@ -56,7 +56,10 @@ body {
   left: 0.5rem;
 }
 
-:focus-visible {
+:focus-visible,
+input:focus,
+select:focus,
+textarea:focus {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

@@ -5,8 +5,16 @@ here. Anything not yet done says so.
 
 ## R30 keyboard, zoom and teach-back
 
-Status: pending — not yet performed. Automated part (jest-axe on every screen, one `h1`,
+Status: **human check pending.** Automated part (jest-axe on every screen, one `h1`,
 landmarks, skip link, emergency focus) runs in `web/src/App.test.tsx`.
+
+Agent-run probe, 23 Nov 2026 (automated, not a human check): Chrome, built app served by
+FastAPI. Keyboard only (Tab/Enter) from `#/profile`: 30 tab stops reach "Build my plan"; Enter
+opens Today; Tab reaches the errand's "I can't change this" and Enter pins it ("No change
+claimed" shown). Every focused control had a computed outline except the two `type="time"`
+inputs, where Chrome shows focus with its native highlighted time segment and the outline check
+cannot see it. At a 640 px wide viewport (200 % zoom of 1280 px) Today has no horizontal
+overflow (scrollWidth − clientWidth = 0). Teach-back and screen-reader use: not done.
 
 ## A08 live canary
 
