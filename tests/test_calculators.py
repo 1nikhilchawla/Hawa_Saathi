@@ -179,7 +179,9 @@ def test_r34_same_walk_moved_is_known_zero_and_car_retime_is_not_zero() -> None:
     assert walk.state == "known_zero"
     assert walk.reason_id == "same_walk"
     assert walk.delta_slot.display == "0"
+    assert walk.boundary == "boundary.errand"
     car = retime_delta("vehicle")
+    assert car.boundary == "boundary.trip"
     assert car.state == "unknown"
     assert car.reason_id == "same_direct_exhaust"
 

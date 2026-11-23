@@ -23,6 +23,7 @@ from app.models import EvidenceKind, FuelUse, Receipt, ReceiptState, Slot, TripL
 
 GRAMS = "g PM2.5"
 TRIP_BOUNDARY = "boundary.trip"
+ERRAND_BOUNDARY = "boundary.errand"
 MEAL_BOUNDARY = "boundary.meal"
 # (vehicle, emission standard, fuel) -> registry factor name; values live in the registry.
 TRIP_FACTORS: Mapping[tuple[str, str, str], str] = {
@@ -285,7 +286,7 @@ def retime_delta(activity: str) -> Receipt:
         metric="errand_direct_pm25",
         state="known_zero",
         unit=GRAMS,
-        boundary=TRIP_BOUNDARY,
+        boundary=ERRAND_BOUNDARY,
         period=None,
         baseline_slot=None,
         alternative_slot=None,

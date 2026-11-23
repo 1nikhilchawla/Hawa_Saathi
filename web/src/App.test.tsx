@@ -91,6 +91,12 @@ describe('screens and accessibility (R30 automated part)', () => {
     expect(screen.getByText(/0\.014–0\.021 g PM2\.5/)).toBeInTheDocument();
     expect(screen.getByText(/7\.74 g PM2\.5/)).toBeInTheDocument();
     expect(screen.getByText(/150 m³\/h/)).toBeInTheDocument();
+    const errandRelease = within(screen.getByRole('region', { name: 'Errand' })).getByRole('article', { name: 'Pollution you release' });
+    expect(errandRelease).toHaveTextContent('A walk releases no exhaust at any time of day.');
+    expect(errandRelease).not.toHaveTextContent('vehicle leg');
+    const order = screen.getByRole('region', { name: 'Legal order on this date' });
+    expect(order).toHaveTextContent('Order of 06 Nov 2026 · 382 city AQI as stated in the order (Very Poor)');
+    expect(order).not.toHaveTextContent('))');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(await seriousViolations(container)).toEqual([]);
   });

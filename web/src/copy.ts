@@ -81,6 +81,7 @@ const BOUNDARIES: Record<string, string> = {
   'boundary.contact':
     'Outdoor station-based concentration-time for the same adult, route and duration. Not inhaled dose, not daily exposure, not a health benefit.',
   'boundary.trip': 'Direct exhaust PM2.5 from the vehicle leg only. No CO₂e, no city-air effect.',
+  'boundary.errand': 'Direct emissions from the errand itself. A walk releases no exhaust at any time of day.',
   'boundary.meal': 'In-use PM2.5 from the stove in the study scenario. Personal exposure stays unknown.',
   'boundary.room':
     'Clean-air delivery target for a mechanical particle cleaner. No reduction percentage, no carbon monoxide protection, no purchase needed.',

@@ -308,8 +308,8 @@ function OrderCard({ plan }: { plan: Plan }) {
           Order of <SlotValue slot={date} />
           {aqi ? (
             <>
-              {' '}
-              (city AQI stated in the order: {aqi.display}, {aqi.unit.replace('city AQI as stated in the order ', '')})
+              {' · '}
+              <SlotValue slot={aqi} />
             </>
           ) : null}
         </p>
