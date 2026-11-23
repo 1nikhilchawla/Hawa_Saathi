@@ -381,13 +381,28 @@
       "tests": [
         "web/src/App.test.tsx::profile has one h1, landmarks, skip link and no serious axe findings",
         "web/src/App.test.tsx::today renders both receipts from server slots with no serious axe findings",
-        "web/src/App.test.tsx::help, ask and RWA screens have no serious axe findings"
+        "web/src/App.test.tsx::help, ask and RWA screens have no serious axe findings",
+        "web/e2e/main.spec.ts::E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return"
       ],
       "manual": "R30 keyboard, zoom and teach-back"
     },
     "A08": {
       "tests": [],
       "manual": "A08 live canary"
+    },
+    "E01": {
+      "tests": [
+        "web/e2e/main.spec.ts::E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return"
+      ]
+    },
+    "R31": {
+      "tests": [
+        "web/e2e/main.spec.ts::E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return"
+      ]
+    },
+    "E02": {
+      "tests": [],
+      "manual": "E02 timings, bundle, Lighthouse and coverage"
     }
   }
 }

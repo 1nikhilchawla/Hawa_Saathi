@@ -247,7 +247,19 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
-function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+let started: Promise<void> | null = null;
+
+/**
+ * Start this page load's server partition once: a reload has fresh in-memory state, so the
+ * previous revision counter and private AI cache entries are cleared before the first POST.
+ */
+export function startSession(): Promise<void> {
+  started ??= call<void>('/v1/session/reset', { method: 'POST' }).catch(() => undefined);
+  return started;
+}
+
+async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  await startSession();
   return call<T>(path, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

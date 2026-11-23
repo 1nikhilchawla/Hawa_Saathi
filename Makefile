@@ -1,6 +1,12 @@
 # Hawa Saathi task runner. Functional targets run offline; only bootstrap reaches the network.
 UV ?= uv
+ifeq ($(OS),Windows_NT)
+NPM ?= npm.cmd
+NPX ?= npx.cmd
+else
 NPM ?= npm
+NPX ?= npx
+endif
 
 .PHONY: bootstrap check lint typecheck test coverage-gates repo-check web-check web-build \
 	e2e lighthouse demo bench live-smoke fixtures
@@ -40,10 +46,10 @@ web-build:
 	cd web && $(NPM) run build
 
 e2e: web-build
-	cd web && npx playwright test
+	cd web && $(NPX) playwright test
 
 lighthouse: web-build
-	cd web && npx lhci autorun
+	cd web && $(NPX) --yes @lhci/cli@0.15.1 autorun
 
 fixtures:
 	$(UV) run python tools/check_repo.py --write-fixtures

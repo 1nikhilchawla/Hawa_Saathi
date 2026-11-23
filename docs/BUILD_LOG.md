@@ -165,3 +165,29 @@ latest plan 30.88 / 38.94 ms (**mocked upstreams**).
 **Open issues**
 - R30 keyboard/zoom/teach-back, screen reader, Hindi and clinical review: not yet performed.
 - The drive hosting the repo dropped once mid-session; no files were lost (verified by git status).
+
+## P8 · CI and browser (ends 2026-11-23 08:23)
+
+**Built**
+- `.github/workflows/check.yml`: jobs python / web / e2e / lighthouse on push and PR,
+  `permissions: contents: read`, actions pinned by commit SHA (resolved with `git ls-remote`:
+  checkout v4.2.2, setup-node v4.4.0, setup-uv v6.4.3; lightweight tags). Only install/audit steps
+  reach the network.
+- `web/playwright.config.ts` + `web/e2e/main.spec.ts` (E01 + R31 offline return) against the
+  real FastAPI server serving the built app; `web/lighthouserc.cjs` (accessibility ≥ 95).
+- Fixes found by E01: (1) after a reload the server rejected revision 0 with 409 — the client now
+  starts a fresh server partition once per page load (`startSession`); (2) `/v1/replay` is
+  precached at service-worker install so the first offline return has it.
+- Makefile: `web-check` (typecheck, ESLint, Prettier, Vitest, build, bundle gate), `e2e`,
+  `lighthouse`, `fixtures`; `repo-check` now uses `--require-complete` (all 58 IDs mapped).
+- Lighthouse CI is run through pinned `npx @lhci/cli@0.15.1` instead of a dependency: installing
+  it added 13 high-severity advisories to the lockfile; without it `npm audit` reports 0.
+
+**Results (local, real):** pytest 272 passed / 0 failed / 0 skipped; Vitest 56 passed; Playwright
+E01 1 passed (local Chrome); Lighthouse accessibility 100, best practices 100; pip-audit: no known
+vulnerabilities; npm audit: 0 vulnerabilities; coverage calculators 94 %, safety 94 %, app 91 %;
+initial JS 61.5 KiB gzip. `make check` python part and `make web-check` both green.
+
+**Open issues**
+- GitHub Actions has never run (no remote); CI results are local equivalents only.
+- R30 manual items (keyboard walk, 200 % zoom, teach-back, screen reader) still pending.

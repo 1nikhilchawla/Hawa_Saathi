@@ -16,7 +16,7 @@ function serviceWorker(): Plugin {
       const chunks = Object.values(bundle).filter((f): f is Rollup.OutputChunk => f.type === 'chunk');
       const entry = chunks.find((c) => c.isEntry);
       if (entry === undefined) throw new Error('no entry chunk');
-      const shell = new Set<string>(['/', '/index.html', '/OFL.txt']);
+      const shell = new Set<string>(['/', '/index.html', '/OFL.txt', '/v1/replay']);
       const visit = (chunk: Rollup.OutputChunk) => {
         shell.add(`/${chunk.fileName}`);
         for (const css of chunk.viteMetadata?.importedCss ?? []) shell.add(`/${css}`);
