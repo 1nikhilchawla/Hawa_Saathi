@@ -123,3 +123,17 @@ export function limit(name: string): number {
   if (entry === undefined || typeof entry.value !== 'string') throw new Error(`unknown limit ${name}`);
   return Number.parseInt(entry.value, 10);
 }
+
+const FORMULAS: Record<string, string> = {
+  outdoor_contact:
+    'Station PM2.5 for each hour × the part of that hour the errand overlaps, added up; usual time minus the new time, same duration.',
+  errand_direct_pm25: 'Moving the same walk to another time changes no exhaust.',
+  trip_direct_pm25: 'Inventory exhaust factor for this car class × vehicle-km cancelled, minus any detour, as a conservative range.',
+  meal_direct_pm25: 'Study emission factor × kg of every fuel burned, before minus after; the range uses the study spread.',
+  smoke_cadr: 'Room length × width × height × an illustrative clean-air target rate for smoke.',
+};
+
+/** Plain-language formula for a receipt metric (no numbers; they come from slots). */
+export function formulaText(metric: string): string {
+  return FORMULAS[metric] ?? '';
+}

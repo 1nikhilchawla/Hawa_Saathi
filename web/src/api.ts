@@ -103,6 +103,35 @@ export interface Plan {
   order: OrderState | null;
   generation_mode: 'template';
   revision: number;
+  series: SeriesPoint[];
+  series_source_id: string | null;
+  series_evidence: EvidenceKind | null;
+  markers: Markers | null;
+}
+
+/** One hour of the chart series from the server (published value or gap). */
+export interface SeriesPoint {
+  start: string;
+  end: string;
+  label: string;
+  value: string | null;
+  status: 'reported' | 'missing';
+}
+
+/** A window drawn on the chart. */
+export interface WindowMark {
+  start: string;
+  end: string;
+  label: string;
+}
+
+/** Chart annotations computed on the server. */
+export interface Markers {
+  baseline_window: WindowMark | null;
+  best_window: WindowMark | null;
+  allowed_span: WindowMark | null;
+  fixed_events: { label_id: string; at: string; label: string }[];
+  axis_ticks: string[];
 }
 
 /** A rendered AI or template line. */

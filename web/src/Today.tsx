@@ -1,15 +1,15 @@
 /**
- * Today: the ranked window, the two receipts, "I can't change this" beside every action,
- * commute, cooking and indoor cards, an order card, the Why drawer and the sources drawer.
+ * Today: lead with the answer (plan hero with both receipts), then the evidence (24-hour chart,
+ * legal order), then more ways to cut smoke. Every number is a server slot or series value.
  */
-import { useEffect, useState } from 'react';
+import { CalendarClock, Car, CookingPot, House, Leaf, Lock, RotateCcw, Shield } from 'lucide-react';
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import {
   ApiError,
   fetchAI,
   fetchConditions,
   fetchPlan,
   fetchReplay,
-  fetchSource,
   type AIResult,
   type Conditions,
   type Plan,
@@ -17,9 +17,15 @@ import {
   type Slot,
   type Source,
 } from './api';
-import { actionText, langAttr, orderText, reasonText, t } from './copy';
-import { ReceiptCard, SlotValue } from './Receipt';
+import DayChart from './components/DayChart';
+import { RangeBar } from './components/RangeBar';
+import { SourcePills } from './components/SourcePill';
+import { Banner, Button, Card, Skeleton, StateChip, Toast, Toggle, ReceiptTile, SlotValue } from './components/ui';
+import { actionText, boundaryText, formulaText, langAttr, orderText, reasonText, t } from './copy';
 import type { PinnableAction, ScreenProps } from './state';
+
+const SourceDrawer = lazy(() => import('./components/SourceDrawer'));
+type Opener = (source: Source, opener: HTMLButtonElement) => void;
 
 function receiptOf(plan: Plan, metric: string): Receipt | undefined {
   return plan.receipts.find((r) => r.metric === metric);
@@ -29,11 +35,59 @@ function slotOf(plan: Plan, id: string): Slot | undefined {
   return plan.slots.find((s) => s.id === id);
 }
 
-function CantChange({ action, pinned, onPin }: { action: PinnableAction; pinned: boolean; onPin: (a: PinnableAction) => void }) {
+/** "How we calculated this": formula, sources, evidence, period and limitation. */
+function HowCalc({ receipt, onOpen }: { receipt: Receipt; onOpen: Opener }) {
   return (
-    <button type="button" className="cant" aria-pressed={pinned} disabled={pinned} onClick={() => onPin(action)}>
-      {pinned ? 'Kept as it is' : "I can't change this"}
-    </button>
+    <details className="how">
+      <summary>How we calculated this</summary>
+      <dl>
+        <dt>Method</dt>
+        <dd>{formulaText(receipt.metric)}</dd>
+        <dt>Sources</dt>
+        <dd>
+          <SourcePills ids={receipt.source_ids} onOpen={onOpen} />
+        </dd>
+        <dt>Evidence</dt>
+        <dd>{receipt.evidence_kind}</dd>
+        {receipt.period ? (
+          <>
+            <dt>Period</dt>
+            <dd>{receipt.period}</dd>
+          </>
+        ) : null}
+        <dt>Limits</dt>
+        <dd>{boundaryText(receipt.boundary)}</dd>
+      </dl>
+    </details>
+  );
+}
+
+/** The tertiary "I can't change this" control, or the kept-as-is chip once used. */
+function CantChange({ action, pinned, onPin }: { action: PinnableAction; pinned: boolean; onPin: (a: PinnableAction) => void }) {
+  if (pinned) {
+    return (
+      <span className="kept">
+        <StateChip state="blocked" label="Kept as is — saving removed" />
+      </span>
+    );
+  }
+  return (
+    <Button variant="tertiary" icon={Lock} onClick={() => onPin(action)}>
+      I can&apos;t change this
+    </Button>
+  );
+}
+
+function FreeTip({ plan }: { plan: Plan }) {
+  if (!plan.free_action_id) return null;
+  return (
+    <div className="free-tip">
+      <Leaf size={22} aria-hidden="true" />
+      <p>
+        <span className="badge-free">Free</span>
+        {actionText(plan.free_action_id)}
+      </p>
+    </div>
   );
 }
 
@@ -43,10 +97,12 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
   const [failure, setFailure] = useState<{ generation: number; kind: 'offline' | 'error' } | null>(null);
   const [fallback, setFallback] = useState<Plan | null>(null);
   const [conditions, setConditions] = useState<Conditions | null>(null);
+  const [retry, setRetry] = useState(0);
   const [after, setAfter] = useState('');
   const [room, setRoom] = useState(state.request.inputs.room ?? { length_m: '', width_m: '', height_m: '' });
   const [why, setWhy] = useState<'idle' | 'loading'>('idle');
-  const [sources, setSources] = useState<Source[]>([]);
+  const [drawer, setDrawer] = useState<{ source: Source; opener: HTMLButtonElement } | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const blocked = state.safety !== null && state.safety.state !== 'clear';
 
   useEffect(() => {
@@ -72,7 +128,7 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
         }
       });
     return () => controller.abort();
-  }, [state.request, state.plan, state.generation, blocked, dispatch]);
+  }, [state.request, state.plan, state.generation, blocked, dispatch, retry]);
 
   useEffect(() => {
     const { locality, mode, as_of } = state.request.context;
@@ -86,25 +142,34 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
   if (blocked) {
     return (
       <>
-        <h1>{t('navToday', lang)}</h1>
-        <p role="status">Planning is paused for safety. </p>
-        <button type="button" onClick={() => navigate('help')}>
-          {t('getHelp', lang)}
-        </button>
+        <div className="page-head">
+          <h1>{t('navToday', lang)}</h1>
+        </div>
+        <Banner
+          tone="warn"
+          action={
+            <Button variant="danger" onClick={() => navigate('help')}>
+              {t('getHelp', lang)}
+            </Button>
+          }
+        >
+          Planning is paused for safety.
+        </Banner>
       </>
     );
   }
 
   const plan = state.plan ?? fallback;
   const failed = failure?.generation === state.generation ? failure.kind : null;
-  const status = state.plan === null && failed === null ? 'loading' : (failed ?? 'idle');
+  const loading = state.plan === null && failed === null;
   const pin = (action: PinnableAction) => dispatch({ type: 'pin', action });
+  const open: Opener = (source, opener) => setDrawer({ source, opener });
 
   async function explain() {
     if (!state.plan) return;
     setWhy('loading');
     try {
-      const result: AIResult = await fetchAI('explain', { plan_request: state.request, focus: 'time', consent: state.consent });
+      const result = await fetchAI('explain', { plan_request: state.request, focus: 'time', consent: state.consent });
       dispatch({ type: 'explain', result });
     } catch {
       dispatch({ type: 'explain', result: null });
@@ -113,174 +178,213 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
     }
   }
 
-  async function openSources() {
-    if (!plan || sources.length > 0) return;
-    const records = await Promise.all(plan.source_ids.map((id) => fetchSource(id).catch(() => null)));
-    setSources(records.filter((r): r is Source => r !== null));
-  }
-
   return (
     <>
-      <h1>{t('navToday', lang)}</h1>
-      {status === 'loading' ? (
-        <p role="status" aria-live="polite">
-          {t('loading', lang)}
-        </p>
+      <div className="page-head">
+        <h1>{t('navToday', lang)}</h1>
+        {plan ? <PlanContext plan={plan} /> : null}
+      </div>
+      {failed === 'offline' ? (
+        <Banner tone="offline">{t('offline', lang)} Your changes will be recalculated when you are back online.</Banner>
       ) : null}
-      {status === 'offline' ? <p role="status">{t('offline', lang)} Your changes will be recalculated when you are back online.</p> : null}
-      {status === 'error' ? <p role="status">The plan could not be built. Check your inputs on My household.</p> : null}
+      {failed === 'error' ? (
+        <Banner
+          tone="error"
+          action={
+            <Button small variant="secondary" icon={RotateCcw} onClick={() => setRetry(retry + 1)}>
+              Try again
+            </Button>
+          }
+        >
+          The plan could not be built. Check your inputs on Household.
+        </Banner>
+      ) : null}
+      {plan?.ranking?.reason_id.startsWith('latest_') ? <StaleBanner conditions={conditions} reason={plan.ranking.reason_id} /> : null}
+      {loading && plan === null ? (
+        <div aria-busy="true">
+          <p className="visually-hidden" role="status">
+            {t('loading', lang)}
+          </p>
+          <Skeleton kind="hero" />
+          <Skeleton kind="chart" />
+        </div>
+      ) : null}
       {plan === null ? null : (
-        <div aria-busy={status === 'loading'}>
-          <PlanHeader plan={plan} />
-          <OrderCard plan={plan} />
-          <section className="card" aria-labelledby="errand-h">
-            <h2 id="errand-h">Errand</h2>
-            <p>
-              Fixed:{' '}
-              {plan.fixed_events.map((id) => {
-                const w = state.request.inputs.event_windows.find((x) => x.event === id);
-                return (
-                  <span key={id} className="chip">
-                    <span aria-hidden="true">📌 </span>
-                    {id === 'pickup' ? 'School pickup' : id} {w ? w.start : ''}
-                  </span>
-                );
-              })}
+        <div aria-busy={loading}>
+          <section className="hero" aria-labelledby="hero-eyebrow">
+            <p className="eyebrow" id="hero-eyebrow">
+              Your best move today
             </p>
-            <ErrandAction plan={plan} />
-            <div className="row">
-              <label>
-                Only after
-                <input type="time" step={900} value={after} onChange={(e) => setAfter(e.target.value)} />
-              </label>
-              <button type="button" disabled={after === ''} onClick={() => dispatch({ type: 'constraint', after })}>
-                Apply
-              </button>
-              <button type="button" onClick={() => dispatch({ type: 'constraint', after: null })}>
-                Clear
-              </button>
-              <CantChange action="errand" pinned={state.pinned.includes('errand')} onPin={pin} />
-            </div>
-            <MissingHours conditions={conditions} />
-            <div className="receipts">
+            <Headline plan={plan} />
+            <MissingHours plan={plan} />
+            <div className="grid-2">
               {receiptOf(plan, 'outdoor_contact') ? (
-                <ReceiptCard title={t('airBreathe', lang)} receipt={receiptOf(plan, 'outdoor_contact')!} />
+                <ReceiptTile
+                  title={t('airBreathe', lang)}
+                  receipt={receiptOf(plan, 'outdoor_contact')!}
+                  sub={<BaselineLine receipt={receiptOf(plan, 'outdoor_contact')!} />}
+                >
+                  <HowCalc receipt={receiptOf(plan, 'outdoor_contact')!} onOpen={open} />
+                </ReceiptTile>
               ) : null}
               {receiptOf(plan, 'errand_direct_pm25') ? (
-                <ReceiptCard title={t('pollutionRelease', lang)} receipt={receiptOf(plan, 'errand_direct_pm25')!} />
+                <ReceiptTile title={t('pollutionRelease', lang)} receipt={receiptOf(plan, 'errand_direct_pm25')!}>
+                  <HowCalc receipt={receiptOf(plan, 'errand_direct_pm25')!} onOpen={open} />
+                </ReceiptTile>
               ) : null}
             </div>
-          </section>
-
-          <section className="card" aria-labelledby="commute-h">
-            <h2 id="commute-h">Commute: share the ride that is already going</h2>
-            {state.pinned.includes('commute') ? (
-              <p>Kept as it is. No saving is claimed for a change that did not happen.</p>
-            ) : receiptOf(plan, 'trip_direct_pm25') ? (
-              <ReceiptCard
-                title={t('pollutionRelease', lang)}
-                receipt={receiptOf(plan, 'trip_direct_pm25')!}
-                extra={
-                  <label className="choice">
-                    <input
-                      type="checkbox"
-                      checked={state.request.inputs.trip?.original_runs ?? false}
-                      onChange={(e) => dispatch({ type: 'trip_runs', runs: e.target.checked })}
-                    />
-                    The car still went
-                  </label>
-                }
-              />
-            ) : null}
-            <CantChange action="commute" pinned={state.pinned.includes('commute')} onPin={pin} />
-          </section>
-
-          <section className="card" aria-labelledby="cook-h">
-            <h2 id="cook-h">Cooking: the same meal on LPG</h2>
-            {state.pinned.includes('cooking') ? (
-              <p>Kept as it is. No saving is claimed for a change that did not happen.</p>
-            ) : receiptOf(plan, 'meal_direct_pm25') ? (
-              <ReceiptCard title={t('pollutionRelease', lang)} receipt={receiptOf(plan, 'meal_direct_pm25')!} />
-            ) : null}
-            <CantChange action="cooking" pinned={state.pinned.includes('cooking')} onPin={pin} />
-          </section>
-
-          <section className="card" aria-labelledby="indoor-h">
-            <h2 id="indoor-h">Indoors</h2>
-            {plan.free_action_id ? (
-              <p className="free">
-                <span aria-hidden="true">🌿 </span>
-                {actionText(plan.free_action_id)}
-              </p>
-            ) : null}
-            <p>{actionText('window_advice_withheld')}</p>
-            <form
-              className="row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                dispatch({ type: 'room', room });
-              }}
-            >
-              {(['length_m', 'width_m', 'height_m'] as const).map((key) => (
-                <label key={key}>
-                  {key === 'length_m' ? 'Length (m)' : key === 'width_m' ? 'Width (m)' : 'Height (m)'}
-                  <input
-                    inputMode="decimal"
-                    pattern="[0-9]+(\.[0-9]+)?"
-                    required
-                    value={room[key]}
-                    onChange={(e) => setRoom({ ...room, [key]: e.target.value })}
-                  />
+            <div className="actions">
+              {plan.ranking?.state === 'ranked' && slotOf(plan, 'window.best') ? (
+                <Button
+                  variant="primary"
+                  icon={CalendarClock}
+                  onClick={() => setToast(`Planned for ${slotOf(plan, 'window.best')?.display ?? ''}`)}
+                >
+                  Use this time
+                </Button>
+              ) : null}
+              <form
+                className="inline-fields"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (after !== '') dispatch({ type: 'constraint', after });
+                }}
+              >
+                <label className="field">
+                  <span>Only after</span>
+                  <input type="time" step={900} value={after} onChange={(e) => setAfter(e.target.value)} />
                 </label>
-              ))}
-              <button type="submit">Size a particle cleaner</button>
-            </form>
-            {receiptOf(plan, 'smoke_cadr') ? <ReceiptCard title="Room sizer" receipt={receiptOf(plan, 'smoke_cadr')!} /> : null}
+                <Button variant="secondary" type="submit" disabled={after === ''}>
+                  Apply
+                </Button>
+                <Button variant="tertiary" onClick={() => dispatch({ type: 'constraint', after: null })}>
+                  Clear
+                </Button>
+              </form>
+              <CantChange action="errand" pinned={state.pinned.includes('errand')} onPin={pin} />
+            </div>
+            <Toast message={toast} />
+            {state.pinned.includes('errand') ? <FreeTip plan={plan} /> : null}
+            <div className="actions">
+              <Button variant="tertiary" onClick={explain} loading={why === 'loading'} disabled={state.plan === null}>
+                {why === 'loading' ? t('loading', lang) : 'Explain this plan'}
+              </Button>
+            </div>
+            {state.explain ? <AiLines result={state.explain} onOpen={open} /> : null}
           </section>
 
-          <details className="card">
-            <summary>Why this plan?</summary>
-            <button type="button" onClick={explain} disabled={why === 'loading' || state.plan === null}>
-              {why === 'loading' ? t('loading', lang) : 'Explain'}
-            </button>
-            {state.explain ? <AiLines result={state.explain} /> : null}
-          </details>
+          {plan.series.length > 0 && plan.markers ? (
+            <Card
+              id="chart-h"
+              className="section"
+              title={
+                <>
+                  Air at {plan.matched_station?.name.split(',')[0] ?? 'the station'} on{' '}
+                  {slotOf(plan, 'replay.date')?.display ?? plan.context.as_of} (hourly station readings)
+                </>
+              }
+            >
+              <DayChart
+                series={plan.series}
+                markers={plan.markers}
+                dateLabel={slotOf(plan, 'replay.date')?.display ?? plan.context.as_of}
+              />
+            </Card>
+          ) : null}
 
-          <details className="card" onToggle={openSources}>
-            <summary>Sources</summary>
-            <ul>
-              {sources.map((s) => (
-                <li key={s.id}>
-                  <a href={s.url.startsWith('https://') ? s.url : undefined} rel="noreferrer noopener" target="_blank">
-                    {s.publisher}
-                  </a>{' '}
-                  ({s.year}) — {s.locator}
-                </li>
-              ))}
-            </ul>
-          </details>
+          <OrderStrip plan={plan} />
+
+          <section className="section" aria-labelledby="more-h">
+            <h2 id="more-h">More ways to cut smoke</h2>
+            <div className="grid-3">
+              <Card id="commute-h" level={3} icon={Car} title="Commute: share the ride that is already going">
+                {state.pinned.includes('commute') ? (
+                  <FreeTip plan={plan} />
+                ) : receiptOf(plan, 'trip_direct_pm25') ? (
+                  <ReceiptTile
+                    title={t('pollutionRelease', lang)}
+                    receipt={receiptOf(plan, 'trip_direct_pm25')!}
+                    sub="Dedicated car leg replaced by a ride that was already going"
+                  >
+                    <Toggle
+                      label="The car still went"
+                      checked={state.request.inputs.trip?.original_runs ?? false}
+                      onChange={(runs) => dispatch({ type: 'trip_runs', runs })}
+                    />
+                    <HowCalc receipt={receiptOf(plan, 'trip_direct_pm25')!} onOpen={open} />
+                  </ReceiptTile>
+                ) : null}
+                <CantChange action="commute" pinned={state.pinned.includes('commute')} onPin={pin} />
+              </Card>
+              <Card id="cook-h" level={3} icon={CookingPot} title="Cooking: the same meal on LPG">
+                {state.pinned.includes('cooking') ? <FreeTip plan={plan} /> : <MealTile plan={plan} onOpen={open} lang={lang} />}
+                <CantChange action="cooking" pinned={state.pinned.includes('cooking')} onPin={pin} />
+              </Card>
+              <Card id="indoor-h" level={3} icon={House} title="Indoors">
+                <FreeTip plan={plan} />
+                <p className="meta section">{actionText('window_advice_withheld')}</p>
+                <details className="how" open>
+                  <summary>Size a particle cleaner</summary>
+                  <form
+                    className="inline-fields section"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      dispatch({ type: 'room', room });
+                    }}
+                  >
+                    {(['length_m', 'width_m', 'height_m'] as const).map((key) => (
+                      <label key={key} className="field">
+                        <span>{key === 'length_m' ? 'Length (m)' : key === 'width_m' ? 'Width (m)' : 'Height (m)'}</span>
+                        <input
+                          inputMode="decimal"
+                          pattern="[0-9]+(\.[0-9]+)?"
+                          required
+                          value={room[key]}
+                          onChange={(e) => setRoom({ ...room, [key]: e.target.value })}
+                        />
+                      </label>
+                    ))}
+                    <Button variant="secondary" type="submit">
+                      Size it
+                    </Button>
+                  </form>
+                  {receiptOf(plan, 'smoke_cadr') ? (
+                    <div className="section">
+                      <ReceiptTile
+                        title="Room sizer"
+                        receipt={receiptOf(plan, 'smoke_cadr')!}
+                        sub={<BaselineLine receipt={receiptOf(plan, 'smoke_cadr')!} />}
+                      >
+                        <HowCalc receipt={receiptOf(plan, 'smoke_cadr')!} onOpen={open} />
+                      </ReceiptTile>
+                    </div>
+                  ) : null}
+                </details>
+              </Card>
+            </div>
+          </section>
         </div>
       )}
+      {drawer ? (
+        <Suspense fallback={null}>
+          <SourceDrawer
+            source={drawer.source}
+            onClose={() => {
+              const opener = drawer.opener;
+              setDrawer(null);
+              opener.focus();
+            }}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }
 
-function ErrandAction({ plan }: { plan: Plan }) {
-  const best = slotOf(plan, 'window.best');
-  if (plan.ranking?.state === 'ranked' && best) {
-    return (
-      <p className="action">
-        Move the errand to <SlotValue slot={best} />.
-      </p>
-    );
-  }
-  return <p className="action">{reasonText(plan.ranking?.reason_id ?? 'no_flexible_event')}</p>;
-}
-
-function PlanHeader({ plan }: { plan: Plan }) {
-  const date = plan.slots.find((s) => s.id === 'replay.date');
+function PlanContext({ plan }: { plan: Plan }) {
+  const date = slotOf(plan, 'replay.date');
   return (
-    <p className="evidence">
+    <p className="meta">
       {plan.context.mode === 'archive' ? 'Archived observation' : 'Latest data'}
       {date ? (
         <>
@@ -294,74 +398,150 @@ function PlanHeader({ plan }: { plan: Plan }) {
   );
 }
 
-function OrderCard({ plan }: { plan: Plan }) {
+function Headline({ plan }: { plan: Plan }) {
+  const best = slotOf(plan, 'window.best');
+  if (plan.ranking?.state === 'ranked' && best) {
+    return (
+      <h2 className="hero__title">
+        Move the errand to <SlotValue slot={best} />
+      </h2>
+    );
+  }
+  return <h2 className="hero__title">{reasonText(plan.ranking?.reason_id ?? 'no_flexible_event')}</h2>;
+}
+
+function BaselineLine({ receipt }: { receipt: Receipt }) {
+  if (receipt.baseline_slot && receipt.alternative_slot) {
+    return (
+      <>
+        <SlotValue slot={receipt.baseline_slot} /> → <SlotValue slot={receipt.alternative_slot} />
+      </>
+    );
+  }
+  if (receipt.baseline_slot) {
+    return (
+      <>
+        for <SlotValue slot={receipt.baseline_slot} />
+      </>
+    );
+  }
+  return null;
+}
+
+function MissingHours({ plan }: { plan: Plan }) {
+  const missing = plan.series.filter((p) => p.status === 'missing');
+  if (missing.length === 0) return null;
+  return (
+    <p className="missing-note">
+      {missing.map((p) => (
+        <span key={p.start}>{p.label}: no reading, not compared</span>
+      ))}
+    </p>
+  );
+}
+
+function MealTile({ plan, onOpen, lang }: { plan: Plan; onOpen: Opener; lang: 'en' | 'hi' | 'pa' }) {
+  const meal = receiptOf(plan, 'meal_direct_pm25');
+  if (!meal) return null;
+  const range = meal.low_slot && meal.high_slot && meal.delta_slot && meal.state === 'estimated';
+  return (
+    <ReceiptTile
+      title={t('pollutionRelease', lang)}
+      receipt={meal}
+      sub={
+        range && meal.low_slot && meal.high_slot ? (
+          <>
+            per meal · range <SlotValue slot={meal.low_slot} /> to <SlotValue slot={meal.high_slot} />
+          </>
+        ) : undefined
+      }
+    >
+      {range && meal.low_slot && meal.high_slot && meal.delta_slot ? (
+        <RangeBar low={meal.low_slot} central={meal.delta_slot} high={meal.high_slot} />
+      ) : null}
+      <HowCalc receipt={meal} onOpen={onOpen} />
+    </ReceiptTile>
+  );
+}
+
+function OrderStrip({ plan }: { plan: Plan }) {
   const order = plan.order;
   if (!order) return null;
   const date = order.slots.find((s) => s.id === 'order.date');
   const aqi = order.slots.find((s) => s.id === 'order.aqi');
+  const checked = order.slots.find((s) => s.id === 'order.checked');
   return (
-    <section className="card order" aria-labelledby="order-h">
-      <h2 id="order-h">Legal order on this date</h2>
-      <p>{orderText(order.status)}</p>
-      {date ? (
-        <p>
-          Order of <SlotValue slot={date} />
-          {aqi ? (
-            <>
-              {' · '}
-              <SlotValue slot={aqi} />
-            </>
-          ) : null}
-        </p>
-      ) : null}
+    <section className="order-strip" aria-label="Legal order on this date">
+      <Shield size={22} aria-hidden="true" />
+      <p className="order-strip__text">
+        {orderText(order.status)}
+        {date ? (
+          <>
+            {' · order of '}
+            <SlotValue slot={date} />
+          </>
+        ) : null}
+        {aqi ? (
+          <span className="meta">
+            {' · '}
+            <SlotValue slot={aqi} />
+          </span>
+        ) : null}
+      </p>
       {order.signed_url ? (
-        <p>
-          <a href={order.signed_url} rel="noreferrer noopener" target="_blank">
-            Signed order (CAQM)
-          </a>
-        </p>
+        <a href={order.signed_url} rel="noreferrer noopener" target="_blank">
+          View signed order
+        </a>
       ) : null}
-      {order.slots.find((s) => s.id === 'order.checked') ? (
-        <p className="provenance">
-          last verified <SlotValue slot={order.slots.find((s) => s.id === 'order.checked')!} />
-        </p>
+      {checked ? (
+        <span className="meta">
+          last verified <SlotValue slot={checked} />
+        </span>
       ) : null}
     </section>
   );
 }
 
-function MissingHours({ conditions }: { conditions: Conditions | null }) {
-  const missing = conditions?.hours?.filter((h) => h.quality === 'missing') ?? [];
-  if (missing.length === 0) return null;
+function StaleBanner({ conditions, reason }: { conditions: Conditions | null; reason: string }) {
+  const last = conditions?.hours?.at(-1);
   return (
-    <ul className="missing">
-      {missing.map((h) => (
-        <li key={h.slot.id}>
-          <span aria-hidden="true">? </span>
-          {h.slot.period}: no reading, not compared
-        </li>
-      ))}
-    </ul>
+    <Banner tone="warn">
+      {last?.slot.period ? `Showing the last reading from ${last.slot.period}. ` : ''}
+      {reasonText(reason)}
+    </Banner>
   );
 }
 
-/** Rendered AI or template lines with their mode label and sources. */
-export function AiLines({ result }: { result: AIResult }) {
+/** Rendered AI or template lines with their mode tag and source pills. */
+export function AiLines({ result, onOpen, tag }: { result: AIResult; onOpen?: Opener; tag?: ReactNode }) {
   const label =
-    result.mode === 'model'
-      ? 'AI-written wording; every number is filled in by the server'
+    tag ??
+    (result.mode === 'model'
+      ? 'AI-written · numbers checked by the app'
       : result.mode === 'abstained'
-        ? 'No answer: the reviewed sources do not cover this'
-        : `Standard template${result.reason ? ` (${result.reason})` : ''}`;
+        ? "We don't have a reliable source for that"
+        : `Standard template${result.reason ? ` (${result.reason})` : ''}`);
   return (
-    <div className="ai-lines" aria-live="polite">
-      <p className="mode-tag">{label}</p>
-      {result.rendered.map((line, index) => (
-        <p key={index} lang={langAttr(line.lang)}>
-          {line.text}
-        </p>
-      ))}
-      {result.citations.length > 0 ? <p className="provenance">sources {result.citations.join(', ')}</p> : null}
+    <div className={`card section ${result.mode === 'abstained' ? 'answer--abstain' : ''}`} aria-live="polite">
+      <p>
+        <StateChip
+          state={result.mode === 'model' ? 'simulated' : result.mode === 'abstained' ? 'unknown' : 'estimated'}
+          label={String(label)}
+        />
+      </p>
+      <div className="section stack-sm">
+        {result.rendered.map((line, index) => (
+          <p key={index} lang={langAttr(line.lang)}>
+            {line.text}
+          </p>
+        ))}
+      </div>
+      {result.citations.length > 0 ? (
+        <div className="section">
+          <p className="meta">Sources</p>
+          {onOpen ? <SourcePills ids={result.citations} onOpen={onOpen} /> : <p className="meta">sources {result.citations.join(', ')}</p>}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,0 +1,122 @@
+/* Design tokens. Every colour pair used for text or UI boundaries is checked by
+   web/scripts/contrast.mjs (results in docs/UI_CHANGES.md). */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #f0ede6;
+  --ink: #1c2321;
+  --ink-2: #4b5552;
+  --line: #ddd8ce;
+  --line-strong: #8a8378;
+  --primary: #0f5e57;
+  --primary-ink: #ffffff;
+  --primary-soft: #e3f0ee;
+  --accent: #c26a12;
+  --accent-ink: #8a4b0c;
+  --danger: #b3261e;
+  --danger-ink: #ffffff;
+  --danger-text: #b3261e;
+  --danger-soft: #fbe9e7;
+  --good: #1e6b3a;
+  --good-soft: #e4f2e8;
+  --warn-bg: #fff4e0;
+  --warn-ink: #7a4306;
+  --archive: #42566b;
+  --archive-soft: #e6ecf2;
+  --focus: #0f5e57;
+
+  --ramp-1: #eadfc8;
+  --ramp-2: #d3be97;
+  --ramp-3: #b0916a;
+  --ramp-4: #7e6346;
+  --ramp-5: #4a3a2c;
+  --bar-stroke: #6b5b4b;
+  --band: #e3f0ee;
+
+  --font-ui:
+    'Plus Jakarta Sans Variable', 'Noto Sans Devanagari', 'Noto Sans Gurmukhi', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-hi: 'Noto Sans Devanagari', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-pa: 'Noto Sans Gurmukhi', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+  --fs-hero: 2.75rem;
+  --fs-h1: 2rem;
+  --fs-h2: 1.375rem;
+  --fs-h3: 1.0625rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-meta: 0.8125rem;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  --r-card: 14px;
+  --r-ctl: 10px;
+  --r-pill: 999px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.06);
+  --ease: 180ms ease-out;
+  --topbar-h: 64px;
+  --bottomnav-h: 56px;
+}
+
+@media (max-width: 719px) {
+  :root {
+    --fs-hero: 2.25rem;
+    --fs-h1: 1.625rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111513;
+    --surface: #1a201e;
+    --surface-2: #232a27;
+    --ink: #edf0ee;
+    --ink-2: #b8c2be;
+    --line: #34403b;
+    --line-strong: #8e9a95;
+    --primary: #6cc2b7;
+    --primary-ink: #0b1f1c;
+    --primary-soft: #18302d;
+    --accent: #e9a35a;
+    --accent-ink: #f0b877;
+    --danger: #b3261e;
+    --danger-ink: #ffffff;
+    --danger-text: #ff8a80;
+    --danger-soft: #3a1714;
+    --good: #7fd6a0;
+    --good-soft: #17301f;
+    --warn-bg: #3a2c12;
+    --warn-ink: #f3c98a;
+    --archive: #a9bdd2;
+    --archive-soft: #1f2a35;
+    --focus: #6cc2b7;
+    --ramp-1: #5a4d3c;
+    --ramp-2: #7a6750;
+    --ramp-3: #a08766;
+    --ramp-4: #c7ad86;
+    --ramp-5: #eadbbf;
+    --bar-stroke: #d9c8a8;
+    --band: #18302d;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
+  }
+}

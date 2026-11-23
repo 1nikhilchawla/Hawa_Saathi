@@ -8,23 +8,25 @@ async function today(page: Page) {
 }
 
 test('E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return', async ({ page, context }) => {
-  // Household on the replay day, no danger.
+  // Household on the replay day, no danger: walk the four steps.
   await page.goto('/#/profile');
   await expect(page.getByRole('heading', { level: 1, name: 'My household' })).toBeVisible();
-  await expect(page.getByRole('note')).toContainText('Historical replay');
+  await expect(page.locator('.topbar').getByText(/Historical replay/)).toBeVisible();
+  for (let i = 0; i < 3; i += 1) await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Build my plan' }).click();
 
   // Archive, ranked window and the two receipts.
+  const hero = page.getByRole('region', { name: 'Your best move today' });
   await expect(page.getByRole('article', { name: 'Air you breathe' })).toBeVisible();
-  await expect(page.getByText('Archived observation · 12 Nov 2026 · Anand Vihar, Delhi - DPCC')).toBeVisible();
-  await expect(page.getByText('Move the errand to 12:00–12:30.')).toBeVisible();
+  await expect(page.getByText('Archived observation · 12 Nov 2026 · Anand Vihar, Delhi - DPCC · on this date')).toBeVisible();
+  await expect(hero.getByRole('heading', { name: 'Move the errand to 12:00–12:30' })).toBeVisible();
   const air = page.getByRole('article', { name: 'Air you breathe' });
   await expect(air).toContainText('25.5 µg·h/m³ less');
   await expect(air).toContainText('119.5 µg·h/m³ → 94.0 µg·h/m³');
   await expect(page.getByText('11:00–12:00: no reading, not compared')).toBeVisible();
-  const errand = page.getByRole('region', { name: 'Errand' });
-  await expect(errand.getByRole('article', { name: 'Pollution you release' })).toContainText('0 g PM2.5');
+  await expect(hero.getByRole('article', { name: 'Pollution you release' })).toContainText('0 g PM2.5');
   await expect(page.getByRole('region', { name: 'Legal order on this date' })).toContainText('GRAP Stage III in force on this date');
+  await expect(page.getByRole('img', { name: /one hour missing \(11:00–12:00\)/ })).toBeVisible();
 
   // Commute swap, then "car still went".
   const commute = page.getByRole('region', { name: /Commute/ });
@@ -38,16 +40,17 @@ test('E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency
   await expect(page.getByRole('region', { name: 'Indoors' })).toContainText('150 m³/h');
 
   // A constraint changes the plan; then "I can't change this" keeps the errand fixed.
-  await errand.getByLabel('Only after').fill('14:00');
-  await errand.getByRole('button', { name: 'Apply' }).click();
-  await expect(page.getByText('Move the errand to 14:00–14:30.')).toBeVisible();
+  await hero.getByLabel('Only after').fill('14:00');
+  await hero.getByRole('button', { name: 'Apply' }).click();
+  await expect(hero.getByRole('heading', { name: 'Move the errand to 14:00–14:30' })).toBeVisible();
   await expect(air).toContainText('14.0 µg·h/m³ less');
-  await errand.getByRole('button', { name: "I can't change this" }).click();
+  await hero.getByRole('button', { name: "I can't change this" }).click();
   await expect(page.getByRole('article', { name: 'Air you breathe' })).toContainText('No change claimed');
-  await expect(page.getByText('Free step today: skip optional incense or agarbatti indoors.')).toBeVisible();
+  await expect(hero.getByText('Kept as is — saving removed')).toBeVisible();
+  await expect(hero.getByText('Free step today: skip optional incense or agarbatti indoors.')).toBeVisible();
 
   // Grounded question.
-  await page.getByRole('link', { name: 'Ask' }).click();
+  await page.getByRole('link', { name: 'Ask', exact: true }).click();
   await page.getByRole('button', { name: 'Paudhe se dhuaan saaf?' }).click();
   await expect(page.getByText(/houseplants clean room air far too slowly/)).toBeVisible();
 
@@ -56,10 +59,10 @@ test('E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency
   await page.getByRole('button', { name: 'Draft preview' }).click();
   await expect(page.getByText(/Historical replay: this notice describes a past day/)).toBeVisible();
   await expect(page.getByText(/188 µg\/m³ of PM2\.5 for 12:00–13:00/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Copy notice text' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copy notice' })).toBeVisible();
 
-  // Emergency: a burning angithi pre-empts everything (the radio unmounts as Help opens).
-  await page.getByRole('link', { name: 'My household' }).click();
+  // Emergency: a burning angithi pre-empts everything (the tile unmounts as Help opens).
+  await page.getByRole('link', { name: 'Household' }).click();
   await page.getByLabel('Angithi / charcoal').click();
   const alert = page.getByRole('alert');
   await expect(alert).toBeFocused();

@@ -232,3 +232,30 @@ def test_every_displayed_slot_has_unit_source_and_evidence_label() -> None:
 
 def test_replay_plan_is_deterministic() -> None:
     assert replay_plan().model_dump_json() == replay_plan().model_dump_json()
+
+
+def test_series_matches_archive_csv_and_markers_match_ranking(archive) -> None:
+    plan = replay_plan()
+    assert len(plan.series) == 24
+    assert sum(point.value is not None for point in plan.series) == 23
+    missing = [p for p in plan.series if p.status == "missing"]
+    assert [(p.label, p.value) for p in missing] == [("11:00–12:00", None)]
+    assert [p.value for p in plan.series] == [h.value for h in archive]
+    assert [p.start for p in plan.series] == [h.start for h in archive]
+    assert (plan.series_source_id, plan.series_evidence) == ("obs.av.nov", "archived observation")
+    markers = plan.markers
+    assert (markers.best_window.start, markers.best_window.end) == (
+        plan.ranking.best.start,
+        plan.ranking.best.end,
+    )
+    assert markers.best_window.label == "12:00–12:30"
+    assert markers.baseline_window.label == "08:00–08:30"
+    assert markers.allowed_span.label == "08:00–15:00"
+    assert [(e.label_id, e.label) for e in markers.fixed_events] == [("pickup", "15:30")]
+    assert markers.axis_ticks[-1] >= max(p.value for p in plan.series if p.value is not None)
+
+
+def test_series_is_empty_on_danger() -> None:
+    plan = build_plan(danger(demo_request(), burning_now="charcoal"))
+    assert plan.series == ()
+    assert plan.markers is None

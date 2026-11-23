@@ -41,6 +41,7 @@ web-check: web-build
 	cd web && $(NPM) run format:check
 	cd web && $(NPM) test
 	cd web && $(NPM) run size
+	cd web && $(NPM) run contrast
 
 web-build:
 	cd web && $(NPM) run build

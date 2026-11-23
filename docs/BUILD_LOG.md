@@ -260,3 +260,20 @@ which the deploy rule requires.
      replace the doc-derived fixture with a recording.
    - R30 manual check, screen reader and teach-back, plus Hindi and clinical sign-off. Fix: a
      human must perform each and record it in `docs/manual-checks.md`.
+
+## UI redesign (ends 2026-11-23 09:24)
+
+Frontend redesigned to the brief (tokens, components, 4-step Household, Today hero + hand-built
+24-hour chart, order strip, swap cards with calculation disclosures and source drawer, chat-style
+Ask, notice-sheet RWA, emergency-first Help). One read-only API addition: `plan.series` and
+`plan.markers` (+ registry `chart_axis_step`). Details: `docs/UI_CHANGES.md`.
+
+**Results (local, real):** `make check` exit 0 — pytest 274 passed, Vitest 69 passed,
+check_repo 0 problems, contrast script all pairs pass (light and dark); Playwright 7 passed (E01
++ layout at 360/768/1280, bottom nav, Help contrast, tab order); Lighthouse accessibility 100,
+best practices 100; initial JS 61.5 → 72.2 KiB gzip; npm audit 0.
+
+**Bugs found and fixed while doing it:** mobile nav wrapper had no box; tile overlay intercepted
+radio clicks; dark-mode red Help tab failed contrast (new `--danger-text` token); topbar
+overflowed below 420 px (brand name collapses to the mark); chart top label clipped; room sizer
+showed a meaningless direction word.

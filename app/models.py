@@ -439,6 +439,42 @@ class Station(Strict):
     source_id: str
 
 
+class SeriesPoint(Strict):
+    """One hour of the chart series (published value or a gap), IST labels."""
+
+    start: AwareDatetime
+    end: AwareDatetime
+    label: str
+    value: Dec | None
+    status: Literal["reported", "missing"]
+
+
+class WindowMark(Strict):
+    """A time window drawn on the chart."""
+
+    start: AwareDatetime
+    end: AwareDatetime
+    label: str
+
+
+class EventMark(Strict):
+    """A fixed event drawn on the chart."""
+
+    label_id: str
+    at: AwareDatetime
+    label: str
+
+
+class Markers(Strict):
+    """Chart annotations derived from the inputs and the ranking (no new numbers)."""
+
+    baseline_window: WindowMark | None
+    best_window: WindowMark | None
+    allowed_span: WindowMark | None
+    fixed_events: tuple[EventMark, ...]
+    axis_ticks: tuple[Dec, ...]
+
+
 class Plan(Strict):
     """Deterministic plan: safety, ranking, receipts and every displayed slot."""
 
@@ -458,6 +494,10 @@ class Plan(Strict):
     order: OrderState | None
     generation_mode: Literal["template"]
     revision: int
+    series: tuple[SeriesPoint, ...] = ()
+    series_source_id: str | None = None
+    series_evidence: EvidenceKind | None = None
+    markers: Markers | None = None
 
 
 # ---------------------------------------------------------------- AI (§8)

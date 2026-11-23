@@ -6,7 +6,10 @@
         "tests/test_data.py::test_d01_raw_and_extract_hashes_match_provenance",
         "tests/test_data.py::test_d01_tool_rebuilds_extract_from_raw_bytes",
         "tests/test_data.py::test_d01_archive_has_24_rows_23_values_one_missing",
-        "tests/test_data.py::test_d01_values_match_independent_oracle"
+        "tests/test_data.py::test_d01_values_match_independent_oracle",
+        "tests/test_planner.py::test_series_matches_archive_csv_and_markers_match_ranking",
+        "web/src/components/DayChart.test.tsx::draws 24 hours from the API series: 23 bars and one hatched no-reading gap",
+        "web/src/components/DayChart.test.tsx::shows the same series as a real table, with no serious axe findings"
       ]
     },
     "R02": {
@@ -23,7 +26,8 @@
     },
     "R05": {
       "tests": [
-        "tests/test_data.py::test_r05_single_pm_hour_is_concentration_only"
+        "tests/test_data.py::test_r05_single_pm_hour_is_concentration_only",
+        "web/src/components/DayChart.test.tsx::summarises the data in its accessible name, including the missing hour"
       ]
     },
     "R08": {
@@ -48,7 +52,9 @@
         "tests/test_safety.py::test_s02_help_copy_is_bilingual_with_pending_review",
         "web/src/safety.test.ts::renders 112 from the india_help slot in English and Hindi",
         "web/src/App.test.tsx::a burning angithi jumps to an assertive, focused 112 alert and clears cards",
-        "web/src/App.test.tsx::help works offline with no network at all"
+        "web/src/App.test.tsx::help works offline with no network at all",
+        "web/e2e/layout.spec.ts::the Help call button text has at least 4.5:1 contrast and a visible focus ring",
+        "web/src/components/components.test.tsx::is an assertive, focused alert with a white tel: call button when active"
       ]
     },
     "R09": {
@@ -148,7 +154,7 @@
       "tests": [
         "tests/test_planner.py::test_r20_shift_stays_fixed_and_blocks_overlapping_windows",
         "tests/test_planner.py::test_pickup_stays_fixed_through_every_replan",
-        "web/src/App.test.tsx::pins the errand, bumps the revision and removes the saving claim"
+        "web/src/App.test.tsx::pins the errand, bumps the revision and removes the saving"
       ]
     },
     "R21": {
@@ -278,7 +284,7 @@
       "tests": [
         "tests/test_ai.py::test_r25_every_number_comes_from_the_slot_ledger",
         "tests/test_ai.py::test_a02_explanation_locks_numbers_from_slots",
-        "web/src/App.test.tsx::every visible number on Today comes from a server slot or a household input (R25 UI scan)"
+        "web/src/App.test.tsx::every visible number on Today comes from a server slot, series or household input (R25 UI scan)"
       ]
     },
     "D02": {
@@ -382,7 +388,10 @@
         "web/src/App.test.tsx::profile has one h1, landmarks, skip link and no serious axe findings",
         "web/src/App.test.tsx::today renders both receipts from server slots with no serious axe findings",
         "web/src/App.test.tsx::help, ask and RWA screens have no serious axe findings",
-        "web/e2e/main.spec.ts::E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return"
+        "web/e2e/main.spec.ts::E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return",
+        "web/e2e/layout.spec.ts::tab order follows the visual order of the shell",
+        "web/e2e/layout.spec.ts::the bottom tab bar is visible on a 360px phone and hidden on desktop",
+        "web/src/App.test.tsx::household steps move focus to the step heading and safety gates Continue"
       ],
       "manual": "R30 keyboard, zoom and teach-back"
     },

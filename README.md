@@ -12,6 +12,16 @@ cooking swaps, myth answers from a vetted corpus and a public RWA notice. If any
 indoor combustion or a red-flag symptom, every card is replaced by emergency help and the
 number to call.
 
+## Screens
+
+| Today: plan hero and 24-hour chart | Help (360 px) | Household, step 1 (768 px) |
+|---|---|---|
+| ![Today with the plan hero, two receipts and the hourly chart](docs/screenshots/after/today-1280.png) | ![Help with the red emergency hero and white call button](docs/screenshots/after/help-360.png) | ![Household step 1 with safety tiles](docs/screenshots/after/profile-768.png) |
+
+All five routes at 360, 768 and 1280 px are in [`docs/screenshots/after/`](docs/screenshots/after/)
+(before: [`docs/screenshots/before/`](docs/screenshots/before/)); design notes in
+[`docs/UI_CHANGES.md`](docs/UI_CHANGES.md).
+
 ## 1. Problem and audience
 
 Delhi families in winter smog have fixed obligations and very little money or room to change.
@@ -147,9 +157,9 @@ Then open `http://127.0.0.1:8000/#/profile`. Targets: `bootstrap`, `check`, `dem
 |---|---|---|
 | Code quality | ruff, ruff format, mypy --strict, tsc, ESLint (`react/no-danger`), Prettier, `check_repo.py` (docstrings, JSDoc, source IDs, risk map, no work markers, UI fixtures in sync) | all clean |
 | Security | pip-audit, npm audit, size/origin/MIME/rate/injection/privacy tests, header assertions | pip-audit: no known vulnerabilities; npm audit: 0 |
-| Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, bundle gate, `tools/bench.py` | initial JS 61.5 KiB gzip (budget 200); timings below |
-| Testing | pytest + Hypothesis, coverage gates, Vitest + RTL + jest-axe, Playwright E01, `check_archive.py` | pytest 272 passed; Vitest 56 passed; E01 passed; coverage calculators 94 %, safety 94 % |
-| Accessibility | jest-axe (0 serious/critical), Lighthouse ≥ 95, manual notes | axe 0 serious/critical on 5 screens; Lighthouse accessibility 100; manual checks pending |
+| Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, bundle gate, `tools/bench.py` | initial JS 72.2 KiB gzip (budget 200); timings below |
+| Testing | pytest + Hypothesis, coverage gates, Vitest + RTL + jest-axe, Playwright E01 + layout, `check_archive.py` | pytest 274 passed; Vitest 69 passed; Playwright 7 passed; coverage calculators 94 %, safety 94 % |
+| Accessibility | jest-axe (0 serious/critical), contrast script, Lighthouse ≥ 95, manual notes | axe 0 serious/critical on 5 screens and every component; all token pairs pass; Lighthouse accessibility 100; manual checks pending |
 | Problem alignment | §2 table; E01 walks every clause | E01 passed |
 
 Timings come from `python tools/bench.py`: in-process ASGI, n = 20 per cohort. Cohorts that

@@ -1,9 +1,10 @@
 /**
- * App shell: hash routes, landmarks, skip link, replay badge, Get help, reset, offline banner.
- * An emergency or urgent safety result jumps to Help and clears previous cards.
+ * App root: hash routes inside the shell. An emergency or urgent safety result jumps to Help and
+ * clears previous cards; Ask and RWA load lazily.
  */
 import { Suspense, lazy, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { resetSession } from './api';
+import { AppShell } from './components/AppShell';
 import { t } from './copy';
 import Help from './Help';
 import { useOnline } from './offline';
@@ -54,7 +55,11 @@ export default function App() {
   }
 
   const props = { state, dispatch, navigate };
-  const urgent = state.safety !== null && state.safety.state !== 'clear';
+  const date =
+    state.plan?.slots.find((s) => s.id === 'replay.date')?.display ??
+    new Date(`${state.request.context.as_of}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  const place = state.plan?.matched_station?.name.split(',')[0] ?? 'Anand Vihar';
+  const context = state.request.context.mode === 'archive' ? `${t('replayBadge', lang)} · ${date} · ${place}` : 'Latest data';
   const screen =
     route === 'help' ? (
       <Help alert={state.safety} />
@@ -69,60 +74,16 @@ export default function App() {
     );
 
   return (
-    <>
-      <a
-        className="skip"
-        href="#main"
-        onClick={(e) => {
-          e.preventDefault();
-          main.current?.focus();
-        }}
-      >
-        {t('skip', lang)}
-      </a>
-      <header className="top">
-        <p className="brand">{t('appName', lang)}</p>
-        {state.request.context.mode === 'archive' ? (
-          <p className="badge" role="note">
-            <span aria-hidden="true">⏪ </span>
-            {t('replayBadge', lang)} · {state.plan?.slots.find((s) => s.id === 'replay.date')?.display ?? state.request.context.as_of}
-          </p>
-        ) : null}
-        <nav aria-label="Main">
-          <ul>
-            {(['profile', 'today', 'ask', 'rwa'] as const).map((r) => (
-              <li key={r}>
-                <a href={`#/${r}`} aria-current={route === r ? 'page' : undefined}>
-                  {t(r === 'profile' ? 'navProfile' : r === 'today' ? 'navToday' : r === 'ask' ? 'navAsk' : 'navRwa', lang)}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href="#/help" className={urgent ? 'help-link urgent' : 'help-link'} aria-current={route === 'help' ? 'page' : undefined}>
-                <span aria-hidden="true">✚ </span>
-                {t('getHelp', lang)}
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </header>
-      {!online ? (
-        <p className="offline" role="status">
-          {t('offline', lang)}
-        </p>
-      ) : null}
-      <main id="main" ref={main} tabIndex={-1}>
-        <Suspense fallback={<p role="status">{t('loading', lang)}</p>}>{screen}</Suspense>
-      </main>
-      <footer>
-        <p>{t('reviewNote', lang)} Emergency copy: clinical and language review pending.</p>
-        <button type="button" onClick={reset}>
-          Reset and clear my data
-        </button>
-        <p>
-          Monitoring data: CPCB/DPCC via EnviroCatalysts. Fonts: Noto (<a href="/OFL.txt">OFL</a>).
-        </p>
-      </footer>
-    </>
+    <AppShell
+      route={route}
+      lang={lang}
+      context={context}
+      online={online}
+      mainRef={main}
+      onLang={(next) => dispatch({ type: 'profile', changes: { language: next } })}
+      onReset={reset}
+    >
+      <Suspense fallback={<p role="status">{t('loading', lang)}</p>}>{screen}</Suspense>
+    </AppShell>
   );
 }

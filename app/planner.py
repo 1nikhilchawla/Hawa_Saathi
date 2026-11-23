@@ -32,9 +32,11 @@ from app.models import (
     Constraint,
     Context,
     Event,
+    EventMark,
     EventWindow,
     Hour,
     Inputs,
+    Markers,
     Plan,
     PlanRequest,
     Profile,
@@ -42,9 +44,11 @@ from app.models import (
     Receipt,
     SafetyFlags,
     SafetyResult,
+    SeriesPoint,
     Slot,
     Station,
     Ventilation,
+    WindowMark,
 )
 from app.safety.gate import assess_safety
 
@@ -363,6 +367,74 @@ def build_plan(
         order=order,
         generation_mode="template",
         revision=profile.revision,
+        series=chart_series(series, ctx.as_of),
+        series_source_id=series[0].source_id if series else None,
+        series_evidence=series[0].evidence_kind if series else None,
+        markers=chart_markers(series, ctx.as_of, inputs, target, windows, fixed_ids, ranking),
+    )
+
+
+def _hhmm(moment: datetime) -> str:
+    """'HH:MM' in IST."""
+    return f"{moment.astimezone(IST):%H:%M}"
+
+
+def _mark(start: datetime, end: datetime) -> WindowMark:
+    return WindowMark(start=start, end=end, label=f"{_hhmm(start)}–{_hhmm(end)}")
+
+
+def chart_series(hours: Sequence[Hour], day: date) -> tuple[SeriesPoint, ...]:
+    """The hourly series for the chart: the same hours the ranking used, for `day` in IST."""
+    return tuple(
+        SeriesPoint(
+            start=h.start.astimezone(IST),
+            end=h.end.astimezone(IST),
+            label=f"{_hhmm(h.start)}–{_hhmm(h.end)}",
+            value=h.value if h.quality != "missing" else None,
+            status="missing" if h.value is None or h.quality == "missing" else "reported",
+        )
+        for h in hours
+        if h.start.astimezone(IST).date() == day
+    )
+
+
+def chart_markers(
+    hours: Sequence[Hour],
+    day: date,
+    inputs: Inputs,
+    target: str | None,
+    windows: dict[str, EventWindow],
+    fixed_ids: Sequence[str],
+    ranking: Ranking | None,
+) -> Markers:
+    """Windows, fixed events and axis ticks for the chart, all from inputs and the ranking."""
+    baseline = None
+    if target is not None and target in windows:
+        baseline = _mark(*to_window(day, windows[target]))
+    best = None
+    if ranking is not None and ranking.state == "ranked" and ranking.best is not None:
+        best = _mark(ranking.best.start, ranking.best.end)
+    span = inputs.allowed_span
+    allowed = _mark(_at(day, span.start), _at(day, span.end)) if span else None
+    events = tuple(
+        EventMark(
+            label_id=i, at=to_window(day, windows[i])[0], label=_hhmm(to_window(day, windows[i])[0])
+        )
+        for i in fixed_ids
+        if i in windows
+    )
+    reported = [h.value for h in hours if h.value is not None]
+    ticks: tuple[Decimal, ...] = ()
+    if reported:
+        step = registry().dec("chart_axis_step")
+        top = (max(reported) / step).to_integral_value(rounding="ROUND_CEILING") * step
+        ticks = (Decimal(0), top / 2, top)
+    return Markers(
+        baseline_window=baseline,
+        best_window=best,
+        allowed_span=allowed,
+        fixed_events=events,
+        axis_ticks=ticks,
     )
 
 

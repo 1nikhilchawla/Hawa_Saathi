@@ -1,0 +1,200 @@
+/**
+ * DayChart: a hand-built SVG of the 24 hourly PM2.5 readings returned by the server
+ * (`plan.series`) with the allowed span, usual time, best window and fixed events
+ * (`plan.markers`). Bar heights and colours are geometry only; every number and time shown is
+ * taken from the series or markers. A missing hour is drawn hatched with "no reading", never as
+ * a zero bar. Hourly concentration is not an AQI, so no NAQI colours or labels are used.
+ */
+import { Suspense, lazy, useId, useState } from 'react';
+import type { Markers, SeriesPoint } from '../api';
+import { Button } from './ui';
+
+const DayTable = lazy(() => import('./DayTable'));
+
+const W = 960;
+const H = 320;
+const TOP = 66;
+const BOTTOM = 272;
+const RAMP = ['var(--ramp-1)', 'var(--ramp-2)', 'var(--ramp-3)', 'var(--ramp-4)', 'var(--ramp-5)'];
+
+function minutesOfDay(iso: string): number {
+  const time = iso.slice(11, 16);
+  const [h, m] = time.split(':').map((x) => Number.parseInt(x, 10));
+  return (h ?? 0) * 60 + (m ?? 0);
+}
+
+/** Lowest reported hour and number of missing hours, as words for the accessible summary. */
+export function chartSummary(series: SeriesPoint[], dateLabel: string): string {
+  const reported = series.filter((p) => p.status === 'reported' && p.value !== null);
+  const lowest = reported.reduce<SeriesPoint | null>((best, p) => (best === null || Number(p.value) < Number(best.value) ? p : best), null);
+  const missing = series.filter((p) => p.status === 'missing');
+  const count = missing.length === 1 ? 'one hour' : 'several hours';
+  const missingText = missing.length === 0 ? 'no hours missing' : `${count} missing (${missing.map((p) => p.label).join(', ')})`;
+  return `Hourly PM2.5 on ${dateLabel}; lowest reported hour ${lowest ? lowest.label : 'none'}; ${missingText}.`;
+}
+
+/** The 24-hour chart card body. */
+export default function DayChart({ series, markers, dateLabel }: { series: SeriesPoint[]; markers: Markers; dateLabel: string }) {
+  const [table, setTable] = useState(false);
+  const patternId = useId().replace(/:/g, '');
+  const ticks = markers.axis_ticks;
+  const top = Number(ticks.at(-1) ?? '1');
+  const slot = W / 24;
+  const x = (iso: string) => (minutesOfDay(iso) / 1440) * W;
+  const y = (value: number) => BOTTOM - (value / top) * (BOTTOM - TOP);
+  const band = markers.allowed_span;
+  const usual = markers.baseline_window;
+  const best = markers.best_window;
+  return (
+    <div>
+      <div className="chart">
+        <svg className="chart__axis" viewBox={`0 0 48 ${H}`} aria-hidden="true" focusable="false">
+          {ticks.map((tick) => (
+            <text key={tick} x="44" y={y(Number(tick)) + 4} textAnchor="end" fontSize="12" fill="var(--ink-2)">
+              {tick}
+            </text>
+          ))}
+        </svg>
+        <div className="chart__scroll">
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={chartSummary(series, dateLabel)}>
+            <defs>
+              <pattern id={patternId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="var(--bar-stroke)" strokeWidth="2" />
+              </pattern>
+            </defs>
+            {band ? (
+              <rect
+                data-testid="allowed-span"
+                x={x(band.start)}
+                y={TOP - 10}
+                width={x(band.end) - x(band.start)}
+                height={BOTTOM - TOP + 10}
+                fill="var(--band)"
+              />
+            ) : null}
+            {ticks.map((tick) => (
+              <line key={tick} x1="0" x2={W} y1={y(Number(tick))} y2={y(Number(tick))} stroke="var(--line)" strokeWidth="1" />
+            ))}
+            {series.map((point) => {
+              const bx = x(point.start) + 3;
+              const bw = slot - 6;
+              if (point.status === 'missing' || point.value === null) {
+                return (
+                  <g key={point.start} data-testid="bar-missing">
+                    <rect
+                      x={bx}
+                      y={TOP + 40}
+                      width={bw}
+                      height={BOTTOM - TOP - 40}
+                      fill={`url(#${patternId})`}
+                      stroke="var(--bar-stroke)"
+                      strokeDasharray="4 3"
+                    />
+                    <text x={bx + bw / 2} y={TOP + 30} textAnchor="middle" fontSize="11" fill="var(--ink)">
+                      no reading
+                    </text>
+                  </g>
+                );
+              }
+              const value = Number(point.value);
+              const step = Math.min(RAMP.length - 1, Math.floor((value / top) * RAMP.length));
+              return (
+                <rect
+                  key={point.start}
+                  data-testid="bar"
+                  data-value={point.value}
+                  x={bx}
+                  y={y(value)}
+                  width={bw}
+                  height={BOTTOM - y(value)}
+                  rx="3"
+                  fill={RAMP[step]}
+                  stroke="var(--bar-stroke)"
+                  strokeWidth="1"
+                />
+              );
+            })}
+            {usual ? (
+              <g data-testid="usual-bracket">
+                <rect
+                  x={x(usual.start)}
+                  y={TOP - 34}
+                  width={Math.max(x(usual.end) - x(usual.start), 4)}
+                  height="8"
+                  fill="none"
+                  stroke="var(--ink)"
+                  strokeWidth="2"
+                />
+                <text x={x(usual.start)} y={TOP - 38} fontSize="12" fill="var(--ink)">
+                  Usual time {usual.label}
+                </text>
+              </g>
+            ) : null}
+            {best ? (
+              <g data-testid="best-bracket" data-start={best.start} data-end={best.end}>
+                <rect x={x(best.start)} y={TOP - 18} width={Math.max(x(best.end) - x(best.start), 4)} height="8" fill="var(--primary)" />
+                <text x={x(best.start)} y={TOP - 22} fontSize="12" fontWeight="700" fill="var(--primary)">
+                  Best {best.label}
+                </text>
+              </g>
+            ) : null}
+            {markers.fixed_events.map((event) => (
+              <g key={event.label_id} data-testid="fixed-marker">
+                <line
+                  x1={x(event.at)}
+                  x2={x(event.at)}
+                  y1={TOP - 10}
+                  y2={BOTTOM}
+                  stroke="var(--ink)"
+                  strokeWidth="2"
+                  strokeDasharray="5 4"
+                />
+                <text x={x(event.at) + 4} y={TOP + 2} fontSize="12" fill="var(--ink)">
+                  {event.label_id === 'pickup' ? 'School pickup (fixed)' : `${event.label_id} (fixed)`} {event.label}
+                </text>
+              </g>
+            ))}
+            {series.map((point, index) =>
+              index % 3 === 0 ? (
+                <text
+                  key={`l-${point.start}`}
+                  x={x(point.start) + slot / 2}
+                  y={BOTTOM + 20}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fill="var(--ink-2)"
+                >
+                  {point.label.slice(0, 5)}
+                </text>
+              ) : null,
+            )}
+            <line x1="0" x2={W} y1={BOTTOM} y2={BOTTOM} stroke="var(--line-strong)" strokeWidth="1" />
+          </svg>
+        </div>
+      </div>
+      <div className="chart-legend">
+        <span>PM2.5, µg/m³ (hourly station reading)</span>
+        <span>
+          <span className="swatch swatch--1" />
+          <span className="swatch swatch--3" />
+          <span className="swatch swatch--5" />
+          lower → higher
+        </span>
+        <span>
+          <span className="swatch swatch--band" />
+          allowed time for the errand
+        </span>
+      </div>
+      <div className="actions">
+        <Button small variant="secondary" aria-expanded={table} onClick={() => setTable(!table)}>
+          {table ? 'Hide table' : 'Show as table'}
+        </Button>
+      </div>
+      {table ? (
+        <Suspense fallback={<p role="status">Loading table…</p>}>
+          <DayTable series={series} dateLabel={dateLabel} />
+        </Suspense>
+      ) : null}
+    </div>
+  );
+}

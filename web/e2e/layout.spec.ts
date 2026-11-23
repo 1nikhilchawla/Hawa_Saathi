@@ -1,0 +1,76 @@
+import { expect, test } from '@playwright/test';
+
+const ROUTES = ['profile', 'today', 'ask', 'rwa', 'help'];
+
+function luminance(rgb: string): number {
+  const [r, g, b] = (rgb.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map((v) => Number(v) / 255);
+  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(r ?? 0) + 0.7152 * lin(g ?? 0) + 0.0722 * lin(b ?? 0);
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+}
+
+for (const width of [360, 768, 1280]) {
+  test(`no horizontal page scroll on any route at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const route of ROUTES) {
+      await page.goto(`/#/${route}`);
+      await page.reload();
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test('the bottom tab bar is visible on a 360px phone and hidden on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto('/#/today');
+  await expect(page.getByRole('navigation', { name: 'Main (mobile)' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByRole('navigation', { name: 'Main (mobile)' })).toBeHidden();
+});
+
+test('the Help call button text has at least 4.5:1 contrast and a visible focus ring', async ({ page }) => {
+  await page.goto('/#/help');
+  const call = page.getByRole('link', { name: /Call 112/ });
+  const colors = await call.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { fg: style.color, bg: style.backgroundColor, decoration: style.textDecorationLine };
+  });
+  expect(contrast(colors.fg, colors.bg)).toBeGreaterThanOrEqual(4.5);
+  expect(colors.decoration).toBe('none');
+  await call.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  const outline = await call.evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(outline).not.toBe('none');
+});
+
+test('tab order follows the visual order of the shell', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/#/profile');
+  await page.reload();
+  const names: string[] = [];
+  for (let i = 0; i < 10; i += 1) {
+    await page.keyboard.press('Tab');
+    names.push(await page.evaluate(() => (document.activeElement?.textContent ?? '').trim().slice(0, 40)));
+  }
+  expect(names.slice(0, 10)).toEqual([
+    'Skip to main content',
+    'Hawa Saathi',
+    expect.stringContaining('Historical replay'),
+    'EN',
+    'हिं',
+    'Get help',
+    'Household',
+    'Today',
+    'Ask',
+    'RWA notice',
+  ]);
+});
