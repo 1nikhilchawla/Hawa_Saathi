@@ -3,7 +3,7 @@ import { axe } from 'jest-axe';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Plan } from '../api';
 import fixtures from '../fixtures/server.json';
-import DayChart, { chartSummary } from './DayChart';
+import DayChart, { chartLayout, chartSummary } from './DayChart';
 
 const plan = fixtures.replay as unknown as Plan;
 const markers = plan.markers!;
@@ -54,5 +54,21 @@ describe('DayChart', () => {
     });
     const results = await axe(container);
     expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  });
+
+  it('U-2: at phone width the chart fits its container and labels every 3rd hour', () => {
+    const narrow = chartLayout(320);
+    expect(narrow.width).toBe(320);
+    expect(narrow.labelEvery).toBe(3);
+    expect(chartLayout(1280).labelEvery).toBeLessThan(3);
+  });
+
+  it('U-2: every label in the chart is at least 12 px, and no fixed minimum width forces a scroll', () => {
+    const { container } = render(<DayChart series={plan.series} markers={plan.markers!} dateLabel="12 Nov 2026" />);
+    const sizes = [...container.querySelectorAll('svg text')].map((t) => Number(t.getAttribute('font-size')));
+    expect(sizes.length).toBeGreaterThan(0);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
+    const chart = container.querySelector('.chart__scroll svg');
+    expect(chart?.getAttribute('width')).toBe('100%');
   });
 });

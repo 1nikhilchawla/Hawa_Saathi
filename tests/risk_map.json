@@ -96,6 +96,13 @@
         "web/src/App.test.tsx::A11_no_untranslated_strings: every screen in Hindi shows no English outside lang marks"
       ]
     },
+    "A11Y-01": {
+      "tests": [
+        "web/src/components/DayChart.test.tsx::U-2: at phone width the chart fits its container and labels every 3rd hour",
+        "web/src/components/DayChart.test.tsx::U-2: every label in the chart is at least 12 px, and no fixed minimum width forces a scroll",
+        "web/e2e/layout.spec.ts::U-2: at 360px the hourly chart fits its card and every label is at least 12px"
+      ]
+    },
     "ALIGN-01": {
       "tests": [
         "tests/test_ai.py::test_align01_the_30_oct_direction_resolves_only_inside_its_window",

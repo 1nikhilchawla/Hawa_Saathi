@@ -5,7 +5,7 @@
  * taken from the series or markers. A missing hour is drawn hatched with "no reading", never as
  * a zero bar. Hourly concentration is not an AQI, so no NAQI colours or labels are used.
  */
-import { Suspense, lazy, useId, useState } from 'react';
+import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import type { Markers, SeriesPoint } from '../api';
 import type { Lang } from '../copy';
 import { translate, useLang } from '../i18n';
@@ -14,6 +14,9 @@ import { Button } from './ui';
 const DayTable = lazy(() => import('./DayTable'));
 
 const W = 960;
+/** Widths at or below this are phones: label every third hour. */
+const NARROW = 419;
+const MIN_W = 280;
 const H = 320;
 const TOP = 66;
 const BOTTOM = 272;
@@ -43,16 +46,40 @@ export function chartSummary(series: SeriesPoint[], dateLabel: string, lang: Lan
   });
 }
 
+/**
+ * Geometry for a container width (U-2): the SVG is drawn at the container's own width, so one
+ * viewBox unit is one CSS pixel and 12-unit text stays 12 px on a phone; phones label every
+ * third hour, wider screens every second hour.
+ */
+export function chartLayout(width: number): { width: number; labelEvery: number } {
+  return { width: Math.max(Math.round(width), MIN_W), labelEvery: width <= NARROW ? 3 : 2 };
+}
+
 /** The 24-hour chart card body. */
 export default function DayChart({ series, markers, dateLabel }: { series: SeriesPoint[]; markers: Markers; dateLabel: string }) {
   const lang = useLang();
   const tr = (text: string, vars?: Record<string, string>) => translate(text, lang, vars);
   const [table, setTable] = useState(false);
   const patternId = useId().replace(/:/g, '');
+  const scroller = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState(W);
+  const [scrollable, setScrollable] = useState(false);
+  useEffect(() => {
+    const el = scroller.current;
+    if (el === null || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry && entry.contentRect.width > 0) setMeasured(entry.contentRect.width);
+      setScrollable(el.scrollWidth > el.clientWidth + 1);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const layout = chartLayout(measured);
+  const width = layout.width;
   const ticks = markers.axis_ticks;
   const top = Number(ticks.at(-1) ?? '1');
-  const slot = W / 24;
-  const x = (iso: string) => (minutesOfDay(iso) / 1440) * W;
+  const slot = width / 24;
+  const x = (iso: string) => (minutesOfDay(iso) / 1440) * width;
   const y = (value: number) => BOTTOM - (value / top) * (BOTTOM - TOP);
   const band = markers.allowed_span;
   const usual = markers.baseline_window;
@@ -68,12 +95,13 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
           ))}
         </svg>
         <div
+          ref={scroller}
           className="chart__scroll"
           tabIndex={0}
           role="region"
-          aria-label={tr('Hourly PM2.5 chart. Scroll sideways for the rest of the day.')}
+          aria-label={tr(scrollable ? 'Hourly PM2.5 chart. Scroll sideways for the rest of the day.' : 'Hourly PM2.5 chart')}
         >
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={chartSummary(series, dateLabel, lang)}>
+          <svg viewBox={`0 0 ${width} ${H}`} width="100%" role="img" aria-label={chartSummary(series, dateLabel, lang)}>
             <defs>
               <pattern id={patternId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <line x1="0" y1="0" x2="0" y2="8" stroke="var(--bar-stroke)" strokeWidth="2" />
@@ -90,11 +118,11 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
               />
             ) : null}
             {ticks.map((tick) => (
-              <line key={tick} x1="0" x2={W} y1={y(Number(tick))} y2={y(Number(tick))} stroke="var(--line)" strokeWidth="1" />
+              <line key={tick} x1="0" x2={width} y1={y(Number(tick))} y2={y(Number(tick))} stroke="var(--line)" strokeWidth="1" />
             ))}
             {series.map((point) => {
-              const bx = x(point.start) + 3;
-              const bw = slot - 6;
+              const bw = slot * 0.75;
+              const bx = x(point.start) + (slot - bw) / 2;
               if (point.status === 'missing' || point.value === null) {
                 return (
                   <g key={point.start} data-testid="bar-missing">
@@ -107,7 +135,7 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
                       stroke="var(--bar-stroke)"
                       strokeDasharray="4 3"
                     />
-                    <text x={bx + bw / 2} y={TOP + 30} textAnchor="middle" fontSize="11" fill="var(--ink)">
+                    <text x={bx + bw / 2} y={TOP + 30} textAnchor="middle" fontSize="12" fill="var(--ink)">
                       {tr('no reading')}
                     </text>
                   </g>
@@ -172,7 +200,7 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
               </g>
             ))}
             {series.map((point, index) =>
-              index % 3 === 0 ? (
+              index % layout.labelEvery === 0 ? (
                 <text
                   key={`l-${point.start}`}
                   x={x(point.start) + slot / 2}
@@ -185,10 +213,15 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
                 </text>
               ) : null,
             )}
-            <line x1="0" x2={W} y1={BOTTOM} y2={BOTTOM} stroke="var(--line-strong)" strokeWidth="1" />
+            <line x1="0" x2={width} y1={BOTTOM} y2={BOTTOM} stroke="var(--line-strong)" strokeWidth="1" />
           </svg>
         </div>
       </div>
+      {scrollable ? (
+        <p className="meta chart__hint" aria-hidden="true">
+          {tr('Scroll sideways for the rest of the day →')}
+        </p>
+      ) : null}
       <div className="chart-legend">
         <span>{tr('PM2.5, µg/m³ (hourly station reading)')}</span>
         <span>

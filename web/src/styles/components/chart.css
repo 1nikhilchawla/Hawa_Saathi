@@ -16,8 +16,10 @@
 .chart__scroll svg {
   display: block;
   width: 100%;
-  min-width: 640px;
   height: auto;
+}
+.chart__hint {
+  margin-top: var(--s2);
 }
 .chart-legend {
   display: flex;

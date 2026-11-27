@@ -79,3 +79,19 @@ test('tab order follows the visual order of the shell', async ({ page }) => {
     'RWA notice',
   ]);
 });
+
+test('U-2: at 360px the hourly chart fits its card and every label is at least 12px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/#/today');
+  await page.getByRole('button', { name: 'Try an example household' }).click();
+  await expect(page.getByRole('article', { name: 'Air you breathe' })).toBeVisible();
+  const scroller = page.locator('.chart__scroll');
+  await scroller.scrollIntoViewIfNeeded();
+  const fit = await scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(fit).toBeLessThanOrEqual(1);
+  const sizes = await page.locator('.chart__scroll svg text').evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().height));
+  expect(sizes.length).toBeGreaterThan(0);
+  // Rendered glyph boxes of 12px text are at least about 12px tall.
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(11.5);
+  await expect(page.getByRole('button', { name: 'Show as table' })).toBeVisible();
+});
