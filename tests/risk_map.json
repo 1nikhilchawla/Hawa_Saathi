@@ -743,6 +743,11 @@
         "tests/test_tooling.py::test_test01_ci_pins_every_action_and_has_no_windows_only_commands",
         "tests/test_tooling.py::test_e02_ci_runs_every_gate_and_the_budgets_hold_their_limits"
       ]
+    },
+    "U-1": {
+      "tests": [
+        "web/src/App.test.tsx::U-1: the answer is the hero — \"Your best move today\" comes before the station reading and the chart"
+      ]
     }
   }
 }

@@ -257,8 +257,8 @@ function Planned({ state, dispatch, navigate }: ScreenProps) {
           {tr('The plan could not be built. Check your inputs on Household.')}
         </Banner>
       ) : null}
-      <StationHero conditions={conditions} place={place} onOpen={open} />
-      {plan?.ranking?.reason_id.startsWith('latest_') ? <StaleBanner conditions={conditions} reason={plan.ranking.reason_id} /> : null}
+      {/* U-1: the answer leads; until a plan exists, the station reading stays at the top. */}
+      {plan === null ? <StationHero conditions={conditions} place={place} onOpen={open} /> : null}
       {loading && plan === null ? (
         <div aria-busy="true">
           <p className="visually-hidden" role="status">
@@ -334,6 +334,8 @@ function Planned({ state, dispatch, navigate }: ScreenProps) {
             {state.explain ? <AiLines result={state.explain} onOpen={open} /> : null}
           </section>
 
+          <StationHero conditions={conditions} place={place} onOpen={open} />
+          {plan.ranking?.reason_id.startsWith('latest_') ? <StaleBanner conditions={conditions} reason={plan.ranking.reason_id} /> : null}
           {conditions ? <RegionalCard conditions={conditions} onOpen={open} /> : null}
 
           {plan.series.length > 0 && plan.markers ? (

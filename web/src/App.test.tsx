@@ -610,6 +610,18 @@ describe('Today with the example household (2.2–2.4)', () => {
     expect(order).not.toHaveTextContent('Latest order we hold');
   });
 
+  it('U-1: the answer is the hero — "Your best move today" comes before the station reading and the chart', async () => {
+    render(<App />);
+    await exampleToday();
+    const hero = screen.getByRole('region', { name: 'Your best move today' });
+    const station = screen.getByRole('region', { name: 'PM2.5 at the station' });
+    const order = screen.getByRole('region', { name: 'Legal order on this date' });
+    expect(hero.compareDocumentPosition(station) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(hero.compareDocumentPosition(order) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(hero).getByRole('article', { name: 'Air you breathe' })).toBeInTheDocument();
+    expect(within(hero).getByRole('article', { name: 'Pollution you release' })).toBeInTheDocument();
+  });
+
   it('greets without a name and leads with the station hero and an honest status line', async () => {
     render(<App />);
     await exampleToday();
