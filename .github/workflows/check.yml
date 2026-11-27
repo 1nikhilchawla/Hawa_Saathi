@@ -1,5 +1,6 @@
 name: check
 
+# The same gates a developer runs locally (`make check`), on Linux, on every push and pull request.
 on:
   push:
   pull_request:
@@ -7,93 +8,69 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   APP_ENV: test
   ENABLE_PAID_AI: "false"
+  # Pinned to the versions the gates were last run with locally (.python-version, web engines).
+  PYTHON_VERSION: "3.12.14"
+  NODE_VERSION: "22.18.0"
+  UV_VERSION: "0.12.17"
 
 jobs:
-  python:
-    name: Python quality, tests, coverage, audit
+  check:
+    name: make check (lint, types, tests, coverage gates, repo check, web build and tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: astral-sh/setup-uv@e92bafb6253dcd438e0484186d7669ea7a8ca1cc # v6.4.3
         with:
-          python-version: "3.12"
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
       - name: Install (network)
-        run: uv sync --frozen --all-groups
+        run: make bootstrap
       - name: Audit dependencies (network)
-        run: uv run pip-audit
-      - name: Lint
         run: |
-          uv run ruff check .
-          uv run ruff format --check .
-      - name: Types
-        run: uv run mypy --strict app
-      - name: Archive provenance
-        run: uv run python tools/check_archive.py
-      - name: Tests with coverage
-        run: uv run pytest --cov=app --cov-report=term
-      - name: Coverage gates (calculators, safety)
-        run: |
-          uv run coverage report --include="app/calculators/*" --fail-under=80
-          uv run coverage report --include="app/safety/*" --fail-under=80
-          uv run coverage report --include="app/llm/*" --fail-under=80
-          uv run coverage report --include="app/api/*" --fail-under=80
-      - name: Repository hygiene and risk map
-        run: uv run python tools/check_repo.py --require-complete
+          uv run pip-audit
+          cd web && npm audit --audit-level=high
+      - name: All offline gates
+        run: make check
       - name: Benchmark (in-process; upstream cohorts mocked)
         run: uv run python tools/bench.py
 
-  web:
-    name: Web quality, tests, bundle, audit
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Install (network)
-        run: npm ci
-      - name: Audit dependencies (network)
-        run: npm audit --audit-level=high
-      - name: Types, lint, format
-        run: |
-          npm run typecheck
-          npm run lint
-          npm run format:check
-      - name: Unit, component and accessibility tests
-        run: npm test
-      - name: Build and bundle-size gate
-        run: |
-          npm run build
-          npm run size
-
   e2e:
-    name: Playwright E01 and offline return
+    name: Playwright (E01 journey, safety, layout, axe)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: astral-sh/setup-uv@e92bafb6253dcd438e0484186d7669ea7a8ca1cc # v6.4.3
         with:
-          python-version: "3.12"
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: "22"
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Install (network)
         run: |
-          uv sync --frozen
-          cd web && npm ci && npx playwright install --with-deps chromium
+          make bootstrap
+          cd web && npx playwright install --with-deps chromium
       - name: Build
-        run: cd web && npm run build
-      - name: E01
+        run: make web-build
+      - name: Playwright
         run: cd web && npx playwright test
         env:
           CI: "true"
@@ -105,17 +82,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: astral-sh/setup-uv@e92bafb6253dcd438e0484186d7669ea7a8ca1cc # v6.4.3
         with:
-          python-version: "3.12"
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: "22"
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Install (network)
-        run: |
-          uv sync --frozen
-          cd web && npm ci
+        run: make bootstrap
       - name: Build
-        run: cd web && npm run build
+        run: make web-build
       - name: Lighthouse (accessibility >= 95)
         run: cd web && npx --yes @lhci/cli@0.15.1 autorun

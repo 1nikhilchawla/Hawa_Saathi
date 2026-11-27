@@ -4,7 +4,8 @@
 |---|---|
 | **Live app** | Not deployed yet. [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile) are ready; [`PUSH.md`](PUSH.md) has the exact push and deploy steps. This line changes to the verified HTTPS URL only after `/healthz`, `/v1/status`, the recorded-day flow, the emergency flow and the headers are checked on it. |
 | **Repository** | Not pushed yet (no remote). See [`PUSH.md`](PUSH.md). |
-| **CI** | [`.github/workflows/check.yml`](.github/workflows/check.yml) runs every gate below on each push; the status badge goes here after the first push (PUSH.md step 6). |
+<!-- After the first push, replace <OWNER>/<REPO> in the badge below with the GitHub owner and repository name. -->
+| **CI** | [![check](https://github.com/<OWNER>/<REPO>/actions/workflows/check.yml/badge.svg)](https://github.com/<OWNER>/<REPO>/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. **It has not run yet**: the repository has no remote. The badge shows the real result once the owner pushes (PUSH.md step 6). |
 | **Data** | Recorded CPCB/DPCC station readings for Anand Vihar on **12 Nov 2026** (23 of 24 hours; 11:00–12:00 missing, kept as a gap). **Live station feed not connected** (no OpenAQ key). The CAMS regional model is fetched live without a key and shown only as a labelled estimate; it never ranks times without a fresh station reading. |
 | **AI** | **AI off — answers use checked templates.** No paid model call has been made. `GET /v1/status` reports the mode; paid calls need a key, a spend cap and `ENABLE_PAID_AI=true`. |
 | **Reviews pending** | Emergency copy (clinical) and Hindi text (native speaker). |

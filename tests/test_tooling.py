@@ -192,14 +192,48 @@ def test_e02_benchmark_reports_nearest_rank_percentiles_and_aborts_on_errors() -
         asyncio.run(measure(3, failing, lambda: None))
 
 
-def test_e02_ci_runs_every_gate_and_the_budgets_hold_their_limits() -> None:
+def ci_commands() -> str:
+    """The workflow text plus every Makefile recipe CI reaches through `run: make <target>`.
+
+    Make variables are expanded to their command names and quotes dropped, so a gate counts
+    whether the workflow runs it directly or through `make check`.
+    """
     workflow = (ROOT / ".github/workflows/check.yml").read_text(encoding="utf-8")
+    deps: dict[str, list[str]] = {}
+    recipes: dict[str, list[str]] = {}
+    target = ""
+    for line in (ROOT / "Makefile").read_text(encoding="utf-8").splitlines():
+        rule = re.match(r"^([\w-]+):(?!=)(.*)$", line)
+        if rule:
+            target = rule.group(1)
+            deps[target] = rule.group(2).split()
+            recipes[target] = []
+        elif line.startswith("\t") and target:
+            recipes[target].append(line.strip())
+    todo = re.findall(r"run: make ([\w-]+)", workflow)
+    todo += re.findall(r"^\s+make ([\w-]+)$", workflow, re.MULTILINE)
+    seen: set[str] = set()
+    while todo:
+        name = todo.pop()
+        if name in seen or name not in deps:
+            continue
+        seen.add(name)
+        todo.extend(d for d in deps[name] if not d.startswith("web/"))
+    reached = "\n".join(line for name in sorted(seen) for line in recipes[name])
+    expanded = re.sub(r"\$\((UV|NPM|NPX)\)", lambda m: m.group(1).lower(), reached)
+    return (workflow + "\n" + expanded).replace('"', "")
+
+
+def test_e02_ci_runs_every_gate_and_the_budgets_hold_their_limits() -> None:
+    workflow = ci_commands()
     for step in (
         "ruff check",
         "mypy --strict app",
         "pytest --cov=app",
-        '--include="app/calculators/*" --fail-under=80',
-        '--include="app/safety/*" --fail-under=80',
+        "--include=app/calculators/* --fail-under=80",
+        "--include=app/safety/* --fail-under=80",
+        "--include=app/llm/* --fail-under=80",
+        "--include=app/api/* --fail-under=80",
         "check_repo.py --require-complete",
         "tools/bench.py",
         "npm audit",
@@ -214,3 +248,45 @@ def test_e02_ci_runs_every_gate_and_the_budgets_hold_their_limits() -> None:
     match = re.search(r"BUDGET_KIB = (\d+);", budget)
     assert match is not None
     assert int(match.group(1)) <= 200
+
+
+# ---------------------------------------------------------------- TEST-01 (CI ready to go green)
+
+WORKFLOW = ROOT / ".github" / "workflows" / "check.yml"
+
+
+def test_test01_ci_runs_make_check_on_ubuntu_with_local_versions() -> None:
+    """The push-triggered workflow runs the same `make check` as a developer, on Linux."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "runs-on: ubuntu-latest" in text
+    assert re.search(r"^\s+run: make bootstrap$", text, re.MULTILINE)
+    assert re.search(r"^\s+run: make check$", text, re.MULTILINE)
+    python = (ROOT / ".python-version").read_text(encoding="utf-8").strip()
+    pinned_python = re.search(r'PYTHON_VERSION: "([\d.]+)"', text)
+    assert pinned_python
+    assert pinned_python.group(1).startswith(python)
+    node = re.search(r'NODE_VERSION: "(\d+)\.\d+\.\d+"', text)
+    engines = json.loads((ROOT / "web" / "package.json").read_text(encoding="utf-8"))["engines"]
+    assert node
+    assert engines["node"] == f">={node.group(1)}"
+    assert "enable-cache: true" in text  # uv cache
+    assert "cache: npm" in text
+    assert "npm ci" in text or "make bootstrap" in text
+    assert "npx playwright install --with-deps chromium" in text
+
+
+def test_test01_ci_pins_every_action_and_has_no_windows_only_commands() -> None:
+    text = WORKFLOW.read_text(encoding="utf-8")
+    uses = re.findall(r"uses: (\S+)", text)
+    assert uses
+    assert all(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", u) for u in uses)
+    for windows_only in (
+        "npm.cmd",
+        "npx.cmd",
+        "mingw32-make",
+        "powershell",
+        "pwsh",
+        "cmd /c",
+        "\\",
+    ):
+        assert windows_only not in text
