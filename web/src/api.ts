@@ -164,15 +164,20 @@ export interface Source {
   locator: string;
   retrieved_on: string | null;
   jurisdiction: string;
+  sha256?: string | null;
 }
 
 export type EventKind = 'pickup' | 'errand' | 'shift' | 'meal';
 
 /** Household event. */
+/** How the family travels for an event; `unknown` until they say. */
+export type TravelMode = 'walk' | 'cycle' | 'auto' | 'bus' | 'car' | 'shared' | 'unknown';
+
 export interface HouseholdEvent {
   id: string;
   kind: EventKind;
   activity: 'walk' | 'strenuous';
+  mode: TravelMode;
 }
 
 /** Structured safety answers. */
@@ -224,8 +229,10 @@ export interface Inputs {
     before: { fuel: string; stove: string; kg: string }[];
     after: { fuel: string; stove: string; kg: string }[];
   } | null;
-  room: { length_m: string; width_m: string; height_m: string } | null;
+  room: { length_m: string; width_m: string; height_m: string; evidence: 'user-reported' | 'simulated' } | null;
   action_confirmed: boolean;
+  /** Whose numbers these are: the family's own entries or the example household. */
+  origin: 'example' | 'user';
 }
 
 /** Plan context. */
@@ -328,16 +335,88 @@ export interface HourRow {
   slot: Slot;
 }
 
-/** GET /v1/conditions (archive mode carries the station hours for the date). */
+/** The station hero: the newest available reading and how it was obtained. */
+export interface Hero {
+  status: 'recorded' | 'live' | 'unavailable';
+  recorded_on: string | null;
+  age: string | null;
+  slot: Slot | null;
+}
+
+/** The regional model card: never a station reading, ranks only when every QA rule passes. */
+export interface Regional {
+  state: 'available' | 'unavailable';
+  reason: string | null;
+  label: string;
+  attribution: string;
+  source_id: string;
+  evidence_kind: 'forecast';
+  rank_eligible: boolean;
+  rank_reason: string | null;
+  current: Slot | null;
+  hours: Slot[];
+}
+
+/** GET /v1/conditions: greeting, station hero, regional model, order and warnings. */
 export interface Conditions {
   mode: 'archive' | 'latest';
   locality: string;
-  station_state: string;
-  station?: string | null;
+  greeting: 'morning' | 'afternoon' | 'evening';
+  station_state: 'matched' | 'distant' | 'unmapped';
+  station: string | null;
+  station_distance: Slot | null;
+  live_feed: boolean;
   evidence_kind?: string;
   hours?: HourRow[];
+  hero: Hero | null;
+  regional: Regional;
   warnings: string[];
   sources: string[];
+}
+
+/** GET /v1/status: whether model wording is on. Names only, never a key. */
+export interface Status {
+  providerEnabled: boolean;
+  provider: string;
+  model: string;
+  mode: 'model' | 'template';
+  liveStation: boolean;
+}
+
+/** Fetch the AI and live-data status. */
+export function fetchStatus(signal?: AbortSignal): Promise<Status> {
+  return call<Status>('/v1/status', { signal: signal ?? null });
+}
+
+/** GET /v1/sources: every source, the archive provenance and the locality coordinates record. */
+export interface SourceList {
+  sources: Source[];
+  archive: {
+    source_id: string;
+    monitoring_authority: string;
+    distributor: string;
+    credit_as_downloaded: string;
+    source_url: string;
+    retrieved_on_ist: string;
+    archive_date_local: string;
+    station_column_exact: string;
+    slots: number;
+    reported: number;
+    missing: [string, string][];
+    raw: { path: string; bytes: number; sha256: string };
+    derived: { path: string; bytes: number; sha256: string };
+  };
+  /** Missing archive hours as display text, e.g. "HH:MM–HH:MM IST, date". */
+  archive_missing: string[];
+  localities: {
+    items: { id: string; label_en: string; label_hi: string }[];
+    coordinates: { publisher: string; retrieved_on: string; raw: Record<string, { path: string; bytes: number; sha256: string }> };
+  };
+}
+
+/** Fetch the full source list. */
+export function fetchSources(signal?: AbortSignal): Promise<SourceList> {
+  return call<SourceList>('/v1/sources', { signal: signal ?? null });
 }
 
 /** Fetch observation, order and freshness context for a locality. */

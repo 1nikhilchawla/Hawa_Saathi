@@ -1,11 +1,13 @@
 /**
- * App shell: sticky top bar (brand, replay context, language switch, Get help), desktop tabs,
- * mobile bottom tab bar, global banners, main landmark and footer.
+ * App shell: sticky top bar (brand, recorded-date context, language switch, Get help), desktop
+ * tabs with the household label, mobile bottom tab bar, global banners, main landmark and a footer
+ * with the AI status and the Sources & data link. Every string follows the chosen language.
  */
 import { Archive, CalendarClock, House, LifeBuoy, Megaphone, MessageCircleQuestion, Phone, type LucideIcon } from 'lucide-react';
 import type { ReactNode, RefObject } from 'react';
 import type { Lang } from '../copy';
 import { t } from '../copy';
+import { EN, Tx, useT } from '../i18n';
 import type { Route } from '../state';
 import { BrandMark } from './icons';
 import { Banner, Button } from './ui';
@@ -17,8 +19,9 @@ const TABS: { route: Route; label: string; icon: LucideIcon }[] = [
   { route: 'rwa', label: 'RWA notice', icon: Megaphone },
 ];
 
-/** The replay context pill with a disclosure explaining what replay means. */
+/** The recorded-date pill with a disclosure explaining what the readings are. */
 export function ContextPill({ text }: { text: string }) {
+  const tr = useT();
   return (
     <details className="context">
       <summary>
@@ -27,8 +30,10 @@ export function ContextPill({ text }: { text: string }) {
       </summary>
       <div className="context__panel">
         <p>
-          This is a historical replay: real hourly station readings from a past day, shown as they were recorded. Nothing here is a forecast
-          for today.
+          {tr(
+            'These are real hourly readings recorded at a station on that day, shown as they were recorded. The live station feed is not connected, so nothing here is today’s reading.',
+          )}{' '}
+          <a href="#/sources">{tr('Sources & data')}</a>
         </p>
       </div>
     </details>
@@ -37,6 +42,7 @@ export function ContextPill({ text }: { text: string }) {
 
 /** Sticky top bar. */
 export function TopBar({ context, lang, onLang }: { context: string; lang: Lang; onLang: (lang: 'en' | 'hi') => void }) {
+  const tr = useT();
   return (
     <header className="topbar">
       <div className="topbar__inner">
@@ -46,8 +52,8 @@ export function TopBar({ context, lang, onLang }: { context: string; lang: Lang;
         </a>
         <ContextPill text={context} />
         <span className="topbar__spacer" />
-        <div className="lang" role="group" aria-label="Language">
-          <button type="button" aria-pressed={lang !== 'hi'} onClick={() => onLang('en')}>
+        <div className="lang" role="group" aria-label={tr('Language')}>
+          <button type="button" aria-pressed={lang !== 'hi'} onClick={() => onLang('en')} lang="en">
             EN
           </button>
           <button type="button" aria-pressed={lang === 'hi'} onClick={() => onLang('hi')} lang="hi">
@@ -63,16 +69,21 @@ export function TopBar({ context, lang, onLang }: { context: string; lang: Lang;
   );
 }
 
-/** Desktop segmented tabs. */
-export function TabNav({ route }: { route: Route }) {
+/** Desktop segmented tabs, with the household they apply to. */
+export function TabNav({ route, household }: { route: Route; household: string }) {
+  const tr = useT();
   return (
-    <nav className="tabnav" aria-label="Main">
+    <nav className="tabnav" aria-label={tr('Main')}>
+      <p className="tabnav__household">
+        <House size={16} aria-hidden="true" />
+        {household}
+      </p>
       <ul>
         {TABS.map((tab) => (
           <li key={tab.route}>
             <a href={`#/${tab.route}`} aria-current={route === tab.route ? 'page' : undefined}>
               <tab.icon size={18} aria-hidden="true" />
-              {tab.label}
+              {tr(tab.label)}
             </a>
           </li>
         ))}
@@ -83,21 +94,22 @@ export function TabNav({ route }: { route: Route }) {
 
 /** Mobile bottom tab bar, with Help as a red tab. */
 export function BottomNav({ route }: { route: Route }) {
+  const tr = useT();
   return (
-    <nav className="bottomnav" aria-label="Main (mobile)">
+    <nav className="bottomnav" aria-label={tr('Main (mobile)')}>
       <ul>
         {TABS.map((tab) => (
           <li key={tab.route}>
             <a href={`#/${tab.route}`} aria-current={route === tab.route ? 'page' : undefined}>
               <tab.icon size={22} aria-hidden="true" />
-              {tab.label}
+              {tr(tab.label)}
             </a>
           </li>
         ))}
         <li>
           <a className="bottomnav__help" href="#/help" aria-current={route === 'help' ? 'page' : undefined}>
             <LifeBuoy size={22} aria-hidden="true" />
-            Help
+            {tr('Help')}
           </a>
         </li>
       </ul>
@@ -110,6 +122,8 @@ export function AppShell({
   route,
   lang,
   context,
+  household,
+  aiStatus,
   online,
   mainRef,
   onLang,
@@ -119,12 +133,15 @@ export function AppShell({
   route: Route;
   lang: Lang;
   context: string;
+  household: string;
+  aiStatus: string;
   online: boolean;
   mainRef: RefObject<HTMLElement>;
   onLang: (lang: 'en' | 'hi') => void;
   onReset: () => void;
   children: ReactNode;
 }) {
+  const tr = useT();
   return (
     <>
       <a
@@ -138,21 +155,38 @@ export function AppShell({
         {t('skip', lang)}
       </a>
       <TopBar context={context} lang={lang} onLang={onLang} />
-      <TabNav route={route} />
+      <TabNav route={route} household={household} />
       <main id="main" className="main" ref={mainRef} tabIndex={-1}>
         <div className="mobile-context">
           <ContextPill text={context} />
+          <p className="meta">{household}</p>
         </div>
         {!online ? <Banner tone="offline">{t('offline', lang)}</Banner> : null}
         {children}
       </main>
       <footer className="footer">
         <p>
-          Monitoring data: CPCB/DPCC via EnviroCatalysts. Fonts: Plus Jakarta Sans and Noto (<a href="/OFL.txt">SIL OFL</a>). Hindi draft —
-          review pending. Emergency copy: clinical and language review pending.
+          <strong>{aiStatus}.</strong>{' '}
+          <Tx
+            text="Monitoring data: {network} via {distributor}."
+            parts={{ network: <EN>CPCB/DPCC</EN>, distributor: <EN>EnviroCatalysts</EN> }}
+          />{' '}
+          <a href="#/sources">{tr('Sources & data')}</a>.{' '}
+          <Tx
+            text="Fonts: {fonts} ({licence})."
+            parts={{
+              fonts: <EN>Plus Jakarta Sans, Noto</EN>,
+              licence: (
+                <a href="/OFL.txt" lang="en">
+                  SIL OFL
+                </a>
+              ),
+            }}
+          />{' '}
+          {tr('Hindi draft — review pending. Emergency copy: clinical and language review pending.')}
         </p>
         <Button small variant="secondary" onClick={onReset}>
-          Reset and clear my data
+          {tr('Reset and clear my data')}
         </Button>
       </footer>
       <BottomNav route={route} />

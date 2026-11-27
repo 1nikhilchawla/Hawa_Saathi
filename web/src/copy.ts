@@ -10,7 +10,15 @@ export type Lang = 'en' | 'hi' | 'pa';
 const UI = {
   appName: { en: 'Hawa Saathi', hi: 'हवा साथी' },
   skip: { en: 'Skip to main content', hi: 'मुख्य सामग्री पर जाएँ' },
-  replayBadge: { en: 'Historical replay', hi: 'ऐतिहासिक रीप्ले' },
+  recordedOn: { en: 'Recorded on', hi: 'दर्ज तारीख' },
+  greeting_morning: { en: 'Good morning', hi: 'सुप्रभात' },
+  greeting_afternoon: { en: 'Good afternoon', hi: 'नमस्ते' },
+  greeting_evening: { en: 'Good evening', hi: 'शुभ संध्या' },
+  exampleHousehold: { en: 'Example household', hi: 'उदाहरण घर' },
+  yourHousehold: { en: 'Your household', hi: 'आपका घर' },
+  noHousehold: { en: 'No household yet', hi: 'अभी कोई घर नहीं' },
+  tryExample: { en: 'Try an example household', hi: 'उदाहरण घर देखें' },
+  navSources: { en: 'Sources & data', hi: 'स्रोत और डेटा' },
   getHelp: { en: 'Get help', hi: 'मदद लें' },
   navProfile: { en: 'My household', hi: 'मेरा घर' },
   navToday: { en: 'Today', hi: 'आज' },
@@ -22,8 +30,8 @@ const UI = {
   cantChange: { en: "I can't change this", hi: 'मैं इसे नहीं बदल सकता' },
   loading: { en: 'Working it out…', hi: 'हिसाब लगाया जा रहा है…' },
   offline: {
-    en: 'You are offline. Showing the saved historical replay and Help.',
-    hi: 'आप ऑफ़लाइन हैं। सहेजा गया ऐतिहासिक रीप्ले और मदद दिखाई जा रही है।',
+    en: 'You are offline. Showing the saved recorded day and Help.',
+    hi: 'आप ऑफ़लाइन हैं। सहेजा गया दर्ज दिन और मदद दिखाई जा रही है।',
   },
   reviewNote: { en: 'Hindi text is a draft pending native review.', hi: 'हिंदी पाठ मसौदा है, समीक्षा बाकी है।' },
 } as const;
@@ -47,14 +55,16 @@ const REASONS: Record<string, string> = {
   qa_flag: 'Estimate unavailable: a reading in this window is flagged for checking.',
   event_fixed: 'You marked this as fixed, so no saving is claimed for a move that did not happen.',
   no_flexible_event: 'Tell us which event can move to compare times.',
-  station_unmapped: 'No station is mapped to this locality, so times are not compared.',
-  station_distant: 'The nearest station is far away, so times are not compared.',
+  station_unmapped: 'No station data for this locality yet, so times are not compared.',
+  station_distant: 'No station data for this locality yet: the nearest station with data is too far away, so times are not compared.',
   activity_limit: 'Air is poor today: strenuous outdoor activity is not scheduled into any window.',
   no_eligible_window: 'No allowed time has a reading to compare.',
   baseline_unknown: 'Your usual time has no reading, so there is no clear comparison.',
   baseline_not_worse: 'No allowed time is lower than your usual time: no clear comparison.',
   lower_window_found: 'A lower window was found within your allowed times.',
   same_walk: 'Same walk, different time: the pollution you release does not change.',
+  same_cycle: 'Same bicycle ride, different time: the pollution you release does not change.',
+  mode_not_entered: 'How you travel was not entered, so the pollution you release is not estimated.',
   same_direct_exhaust: 'Same direct exhaust: moving a vehicle trip in time does not change it.',
   trip_saved: 'Direct exhaust avoided by joining a ride that was already going.',
   trip_ran: 'The car still went, so nothing was avoided.',
@@ -70,6 +80,20 @@ const REASONS: Record<string, string> = {
   factor_unmatched: 'Estimate unavailable: no study factor matches this fuel and stove.',
   size_room: 'Illustrative sizing target for a particle cleaner at its running speed.',
 };
+
+const RANK_REASONS: Record<string, string> = {
+  archive_mode: 'Not used to rank times: the plan uses the recorded station readings.',
+  no_key: 'Not used to rank times: the live station feed is not connected.',
+  observation_unavailable: 'Not used to rank times: there is no recent station reading to check it against.',
+  stale: 'Not used to rank times: the latest station reading is too old.',
+  station_distant: 'Not used to rank times: no station with data is close enough to check it against.',
+  station_unmapped: 'Not used to rank times: no station with data is close enough to check it against.',
+};
+
+/** Why the regional model is not ranking windows. */
+export function rankReasonText(id: string | null): string {
+  return (id && RANK_REASONS[id]) ?? 'Not used to rank times: a freshness check did not pass.';
+}
 
 /** Plain-language text for a receipt or ranking reason ID. */
 export function reasonText(id: string): string {

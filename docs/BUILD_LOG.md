@@ -336,3 +336,53 @@ Worked through the evaluation report's findings in priority order. No paid model
 - Initial JS: 72.8 KiB gzip.
 - `ruff check .` fails only on the judge's untracked `reports/` folder, which is not part of the
   repo. With it excluded, ruff is clean.
+
+## Reference parity round (ends 2026-11-26 15:30)
+
+- Rebuilt the reference service's better behaviours with local patterns; details, evidence and the
+  parity table are in [`PARITY.md`](PARITY.md).
+- Backend: `GET /v1/status`, `GET /v1/sources`, `app/conditions.py` (greeting, station hero,
+  regional CAMS card that never ranks without a fresh observation), `Inputs.origin` and
+  `RoomDims.evidence` (user-reported vs simulated), Karkarduma and Dwarka Sector 21 with recorded
+  OpenStreetMap coordinates, text-only safety screening for Ask and the notice, notice fact choices.
+- Frontend: blank onboarding, example household with "Enter my details", plain labels with exact
+  provenance one tap away, confirmed exit from safety help, Sources & data page, AI status line.
+- Tools: `tools/openaq_backfill.py`, `tools/import_portal.py`, `web/scripts/screenshots.mjs`.
+- Deploy prep: `Dockerfile`, `render.yaml`, `PUSH.md`; `make demo` honours `DEMO_HOST`/`PORT`.
+- Results: pytest 305, Vitest 82, Playwright 6, coverage calculators 94 %, safety 95 %, Lighthouse
+  accessibility 100, initial JS 78.1 KiB gzip; gitleaks 8.30.1 found no leaks in 12 commits or the
+  202 files to be committed. Not done: push, CI run, deploy.
+
+## Safety and language round F1–F9 (2026-11-26)
+
+- **F1:** `data/safety.json` (safety-2026-11-26.1) adds fire and gas-leak categories with English
+  and Hindi copy citing `fire.dfs`, `gas.bpcl` and `lpg.1906`. It also covers room smoke, blue-lips
+  spellings and child fast breathing in Hinglish, a transliteration `variants` map, and two-part
+  phrases matched in either order. Both gates mirror it. Abstained answers carry the 112 line.
+- **F2:** the emergency is session-level on the client; only "Leave safety help" → Yes ends it.
+- **F3:** the safety gate runs before the rate limiter on `/v1/ai/*` and `/v1/plan`; the client
+  shows 112 on 429 and 5xx.
+- **F4:**
+  - Every UI string goes through `useT`/`Tx`, with Hindi drafts in `web/src/hi.ts` (lazy chunk, precached by the service worker).
+  - English that must stay is marked `lang="en"`.
+  - Server units with a quoted order category keep the category as stated.
+  - Choosing the example household no longer resets the language.
+  - The A11 test renders every screen in Hindi.
+- **F5:** `Event.mode` ("How do you go?"); an unknown mode is a "Not entered" receipt, never 0 g.
+- **F6:** step-3 copy and a deterministic time parser whose results are suggestions only.
+- **F7:** the ventilation question is hidden when nothing is burning.
+- **F8:** the notice names the nearest station with its distance, and uses Today's reading rule
+  (latest hour at or before this time of day). The E01 notice check now asserts the rule.
+- **F9:** `--no-server-header` on every launch line.
+- **Results (local, real):**
+  - pytest 374 passed.
+  - Coverage: calculators 94 %, safety 96 %, llm 89 %, api 93 %.
+  - Vitest 136 passed.
+  - Playwright 8 passed (Chrome).
+  - check_repo `--require-complete`: 0 problems (93 IDs).
+  - Lighthouse: accessibility 100, best practices 100, performance 92–94.
+  - Initial JS 83.2 KiB gzip.
+  - gitleaks 8.30.1: no leaks in 12 commits or the 210 files to be committed.
+- **Not done:**
+  - Clinical and native-speaker review of the new copy.
+  - Push, CI run and deploy.

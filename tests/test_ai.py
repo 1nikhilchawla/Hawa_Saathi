@@ -5,12 +5,14 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-from datetime import date
+from datetime import UTC, date, datetime, time
 from typing import Any
 
 import httpx
 import pytest
 
+from app.adapters.archive import load_archive
+from app.conditions import replay_hour
 from app.config import ROOT, load_settings
 from app.llm import validate as v
 from app.llm.cache import AICache
@@ -25,8 +27,8 @@ from app.llm.port import (
 )
 from app.llm.redact import redact
 from app.llm.tasks import AIService, AskBody, ExplainBody, NoticeBody, ProfileBody
-from app.models import Consent, SafetyFlags
-from app.planner import demo_request
+from app.models import Consent, SafetyFlags, decimal_text
+from app.planner import IST, demo_request
 
 FIXTURE = json.loads((ROOT / "tests/fixtures/model.json").read_text(encoding="utf-8"))
 YES = Consent(adult_managed=True, allow_remote=True)
@@ -74,7 +76,9 @@ def service(
     client = httpx.AsyncClient(transport=httpx.MockTransport(rec))
     impl = (AnthropicProvider if provider == "anthropic" else XAIProvider)(client, "test-key", "m")
     cache = AICache(secret=b"k" * 32, clock=clock or (lambda: 0.0))
-    return AIService(impl, cache, today=lambda: date(2026, 11, 22)), rec
+    # Notices read the recorded hour for this time of day; fix it at 13:05 IST (12:00–13:00).
+    noon = datetime(2026, 11, 12, 7, 35, tzinfo=UTC)
+    return AIService(impl, cache, today=lambda: date(2026, 11, 22), clock=lambda: noon), rec
 
 
 def profile_body(text: str, consent: Consent = YES, flags: SafetyFlags = SAFE, **kw) -> ProfileBody:
@@ -469,8 +473,8 @@ async def test_a04_replay_notice_from_public_facts() -> None:
     svc, rec = service([])
     result = await svc.notice(notice_body(date(2026, 11, 12)), "s1")
     lines = [r.text for r in result.rendered]
-    assert lines[0].startswith("Air update for residents (historical replay)")
-    assert lines[1].startswith("Historical replay")
+    assert lines[0].startswith("Air update for residents (recorded on a past day)")
+    assert lines[1].startswith("Recorded on a past day")
     assert "GRAP Stage III was in force" in lines[2]
     assert "06 Nov 2026" in lines[2]
     assert "188 µg/m³" in lines[3]
@@ -480,12 +484,51 @@ async def test_a04_replay_notice_from_public_facts() -> None:
     assert rec.requests == []
 
 
+async def test_f8_notice_names_the_nearest_station_and_uses_todays_reading_rule() -> None:
+    svc, rec = service([])
+    body = notice_body(date(2026, 11, 12)).model_copy(update={"locality": "karkarduma"})
+    result = await svc.notice(body, "s1")
+    joined = texts(result)
+    assert "nearest station with data, about 1.9 km away" in joined
+    assert "the latest hour on record at or before this time of day" in joined
+    assert "geo.osm" in result.citations
+    # Same rule as the station hero on Today: the newest hour that had ended by 13:05 IST.
+    hero = replay_hour(load_archive(), date(2026, 11, 12), time(13, 5), IST)
+    assert hero is not None
+    assert f"{decimal_text(hero.value)} µg/m³" in joined  # type: ignore[arg-type]
+    plain = await svc.notice(notice_body(date(2026, 11, 12)), "s2")
+    assert "nearest station" not in texts(plain)
+    assert rec.requests == []
+
+
+def test_f8_a_model_notice_cannot_drop_the_station_distance() -> None:
+    facts = ["replay_f", "pm_f", "dist_f", "free_f", "check_f"]
+    base = {
+        "audience": "rwa",
+        "headline": "historical_update",
+        "tone": "neighbourly",
+        "message": "",
+    }
+    missing = {
+        **base,
+        "clauses": ["replay_label", "local_pm", "free_action", "verify_notice"],
+        "facts": ["replay_f", "pm_f", "free_f", "check_f"],
+    }
+    assert v.check_notice(missing, facts, True) == "distance_missing"
+    lonely = {
+        **base,
+        "clauses": ["replay_label", "station_distance", "free_action", "verify_notice"],
+        "facts": ["replay_f", "dist_f", "free_f", "check_f"],
+    }
+    assert v.check_notice(lonely, facts, True) == "distance_without_reading"
+
+
 async def test_a04_after_revocation_the_notice_says_revoked() -> None:
     svc, _ = service([])
     result = await svc.notice(notice_body(date(2026, 11, 18)), "s1")
     joined = texts(result)
     assert "Stage III was revoked" in joined
-    assert "Historical replay:" not in joined
+    assert "Recorded on a past day:" not in joined
 
 
 async def test_a04_closure_message_from_model_is_rejected() -> None:

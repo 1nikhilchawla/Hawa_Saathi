@@ -4,9 +4,11 @@
  */
 import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { CircleAlert, Info, TriangleAlert, WifiOff, type LucideIcon } from 'lucide-react';
-import type { Receipt, Slot } from '../api';
+import type { Receipt, Slot, Source } from '../api';
 import { reasonText } from '../copy';
-import { STATE_META, evidenceState, type ChipState } from './icons';
+import { EN, Tx, hasTranslation, useT } from '../i18n';
+import { STATE_META, type ChipState } from './icons';
+import { SourcePill } from './SourcePill';
 
 /** Button variants. */
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger';
@@ -59,13 +61,14 @@ export function Card({
 }
 
 /** A state chip: colour, icon and word together. */
-export function StateChip({ state, label }: { state: ChipState; label?: string }) {
+export function StateChip({ state, label }: { state: ChipState; label?: string | undefined }) {
+  const tr = useT();
   const meta = STATE_META[state];
   const Icon = meta.icon;
   return (
     <span className={`chip chip--${state}`}>
       <Icon size={14} aria-hidden="true" />
-      {label ?? meta.word}
+      {tr(label ?? meta.word)}
     </span>
   );
 }
@@ -124,6 +127,7 @@ export function Toggle({ label, checked, onChange }: { label: string; checked: b
 /** A large selectable tile around a native radio input (name = label; hint via aria-describedby). */
 export function ChoiceTile({
   name,
+  value,
   checked,
   onChange,
   icon: Icon,
@@ -131,6 +135,7 @@ export function ChoiceTile({
   hint,
 }: {
   name: string;
+  value: string;
   checked: boolean;
   onChange: () => void;
   icon: LucideIcon;
@@ -140,7 +145,7 @@ export function ChoiceTile({
   const id = useId();
   return (
     <div className="choice">
-      <input id={`${id}-in`} type="radio" name={name} checked={checked} onChange={onChange} aria-describedby={`${id}-hint`} />
+      <input id={`${id}-in`} type="radio" name={name} value={value} checked={checked} onChange={onChange} aria-describedby={`${id}-hint`} />
       <Icon size={26} aria-hidden="true" />
       <label htmlFor={`${id}-in`} className="choice__label">
         {label}
@@ -152,13 +157,33 @@ export function ChoiceTile({
   );
 }
 
-/** Render a slot value with its unit (time, date and dial strings carry no unit suffix). */
+/** Server text with English words (a date like "12 Nov 2026", an order's own wording). */
+const LATIN_WORD = /[A-Za-z]{2,}/;
+
+/**
+ * Render a slot value with its unit (time, date and dial strings carry no unit suffix). Values
+ * written by the server in English keep lang="en" inside a Hindi page.
+ */
 export function SlotValue({ slot }: { slot: Slot }) {
-  const unit = slot.format === 'time' || slot.format === 'date' || slot.format === 'dial' ? '' : ` ${slot.unit}`;
+  const tr = useT();
+  const unit = slot.format === 'time' || slot.format === 'date' || slot.format === 'dial' ? '' : slot.unit;
+  // A label quoted in brackets ("Very Poor" from an order) stays exactly as stated, marked English.
+  const quoted = /^(.*) \((.+)\)$/.exec(unit);
+  const pattern = quoted ? `${quoted[1]} ({label})` : '';
+  if (quoted && hasTranslation(pattern))
+    return (
+      <span className="slot" data-slot={slot.id}>
+        <span lang={LATIN_WORD.test(slot.display) ? 'en' : undefined}>{slot.display}</span>{' '}
+        <Tx text={pattern} parts={{ label: <EN>{quoted[2]}</EN> }} />
+      </span>
+    );
+  // Otherwise the unit is translated when the dictionary has it; an untranslated unit ("km") is English.
+  const translated = hasTranslation(unit);
+  const english = LATIN_WORD.test(slot.display) || (!translated && LATIN_WORD.test(unit));
   return (
-    <span className="slot" data-slot={slot.id}>
+    <span className="slot" data-slot={slot.id} lang={english ? 'en' : undefined}>
       {slot.display}
-      {unit}
+      {unit === '' ? '' : ` ${translated ? tr(unit) : unit}`}
     </span>
   );
 }
@@ -170,28 +195,51 @@ const DIRECTION_WORD: Record<Slot['direction'], string> = {
   none: 'no clear direction',
 };
 
-/** A receipt tile: hero number, sub-line, state chip and evidence chip. */
-export function ReceiptTile({ title, receipt, sub, children }: { title: string; receipt: Receipt; sub?: ReactNode; children?: ReactNode }) {
+/** Opens the source drawer for a source, returning focus to the opener; `evidence` is the exact label. */
+export type SourceOpener = (source: Source, opener: HTMLButtonElement, evidence?: string) => void;
+
+/**
+ * A receipt tile: hero number, sub-line, one state chip and one source pill. The pill uses a plain
+ * label ("CPCB/DPCC station · date", "Example", "Your entry"); the exact evidence label, source
+ * ID and hash are in the drawer it opens.
+ */
+export function ReceiptTile({
+  title,
+  receipt,
+  sub,
+  children,
+  onOpen,
+  recordedOn,
+}: {
+  title: string;
+  receipt: Receipt;
+  sub?: ReactNode;
+  children?: ReactNode;
+  onOpen: SourceOpener;
+  recordedOn?: string | undefined;
+}) {
+  const tr = useT();
   const delta = receipt.delta_slot;
   const state: ChipState = receipt.state === 'unknown' ? 'unknown' : receipt.state;
+  const primary = receipt.source_ids[0];
   return (
     <article className="tile" aria-label={title}>
       <p className="tile__title">{title}</p>
       {delta ? (
         <p className="tile__hero">
           <SlotValue slot={delta} />
-          {delta.direction !== 'none' || delta.format === 'range' ? <small> {DIRECTION_WORD[delta.direction]}</small> : null}
+          {delta.direction !== 'none' || delta.format === 'range' ? <small> {tr(DIRECTION_WORD[delta.direction])}</small> : null}
         </p>
       ) : (
         <p className="tile__hero">
-          <small>{reasonText(receipt.reason_id)}</small>
+          <small>{tr(reasonText(receipt.reason_id))}</small>
         </p>
       )}
       {sub ? <p className="tile__sub">{sub}</p> : null}
-      {delta ? <p className="tile__sub">{reasonText(receipt.reason_id)}</p> : null}
+      {delta ? <p className="tile__sub">{tr(reasonText(receipt.reason_id))}</p> : null}
       <div className="tile__foot">
-        <StateChip state={state} />
-        <StateChip state={evidenceState(receipt.evidence_kind)} label={receipt.evidence_kind} />
+        <StateChip state={state} label={receipt.reason_id === 'mode_not_entered' ? 'Not entered' : undefined} />
+        {primary ? <SourcePill id={primary} evidence={receipt.evidence_kind} recordedOn={recordedOn} onOpen={onOpen} /> : null}
       </div>
       {children}
     </article>

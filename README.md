@@ -1,26 +1,43 @@
 # Hawa Saathi
 
-**Status:** runs locally only (no public deployment) · AI tasks tested with mocked providers;
-live mode **template only** (no paid model call made, no provider key on the build machine) ·
-emergency copy and Hindi text: **clinical and native-language review pending**.
+| | |
+|---|---|
+| **Live app** | Not deployed yet. [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile) are ready; [`PUSH.md`](PUSH.md) has the exact push and deploy steps. This line changes to the verified HTTPS URL only after `/healthz`, `/v1/status`, the recorded-day flow, the emergency flow and the headers are checked on it. |
+| **Repository** | Not pushed yet (no remote). See [`PUSH.md`](PUSH.md). |
+| **CI** | [`.github/workflows/check.yml`](.github/workflows/check.yml) runs every gate below on each push; the status badge goes here after the first push (PUSH.md step 6). |
+| **Data** | Recorded CPCB/DPCC station readings for Anand Vihar on **12 Nov 2026** (23 of 24 hours; 11:00–12:00 missing, kept as a gap). **Live station feed not connected** (no OpenAQ key). The CAMS regional model is fetched live without a key and shown only as a labelled estimate; it never ranks times without a fresh station reading. |
+| **AI** | **AI off — answers use checked templates.** No paid model call has been made. `GET /v1/status` reports the mode; paid calls need a key, a spend cap and `ENABLE_PAID_AI=true`. |
+| **Reviews pending** | Emergency copy (clinical) and Hindi text (native speaker). |
 
-Hawa Saathi helps a caregiver in Anand Vihar, Delhi plan a day around smog. They pin what
-cannot move (a 15:30 school pickup), describe what can, and get a cleaner window for the flexible
-errand from real archived station data. Two separate receipts show "Air you breathe" and
-"Pollution you release". It also offers a free indoor step, a purifier room sizer, commute and
-cooking swaps, myth answers from a vetted corpus and a public RWA notice. If anyone reports
-indoor combustion or a red-flag symptom, every card is replaced by emergency help and the
-number to call.
+```powershell
+uv sync --frozen --all-groups; cd web; npm ci; cd ..
+make check          # lint, types, pytest, coverage gates, repo check, Vitest, bundle and contrast
+make e2e            # Playwright: journey, layout, real-browser axe
+make lighthouse     # accessibility ≥ 95 on every route
+make demo           # http://127.0.0.1:8000
+```
+
+Hawa Saathi helps a caregiver in Delhi plan a day around smog. A first visit opens a blank
+four-step household setup (or an example household, labelled as one). The family says where they
+live, answers the safety question, and says what is fixed and what can move. Today then shows the
+station's recorded reading, a lower-pollution window for the flexible errand, and two separate
+receipts: "Air you breathe" and "Pollution you release". It also offers a free indoor step, a
+purifier room sizer, commute and cooking swaps, answers from a vetted corpus and a public RWA
+notice. If anyone reports indoor combustion or a red-flag symptom (on Household, in Ask, in a
+pasted notice or in "Describe your day"), routine suggestions pause and Help shows what to do and
+the number to call; leaving Help needs an explicit "Yes".
 
 ## Screens
 
-| Today: plan hero and 24-hour chart | Help (360 px) | Household, step 1 (768 px) |
+| Today (example household) | Help with the exit question (360 px) | First visit: blank setup |
 |---|---|---|
-| ![Today with the plan hero, two receipts and the hourly chart](docs/screenshots/after/today-1280.png) | ![Help with the red emergency hero and white call button](docs/screenshots/after/help-360.png) | ![Household step 1 with safety tiles](docs/screenshots/after/profile-768.png) |
+| ![Today with the greeting, station hero, plan and receipts](docs/screenshots/final/example-today-1280.png) | ![Help with the red emergency hero, call button and the leave-help question](docs/screenshots/final/help-exit-question-360.png) | ![Household step 1 with nothing selected and the example option](docs/screenshots/final/profile-1280.png) |
 
-All five routes at 360, 768 and 1280 px are in [`docs/screenshots/after/`](docs/screenshots/after/)
-(before: [`docs/screenshots/before/`](docs/screenshots/before/)); design notes in
-[`docs/UI_CHANGES.md`](docs/UI_CHANGES.md).
+Every route at 360 and 1280 px, the example and a family's own household, and the dark theme are
+in [`docs/screenshots/final/`](docs/screenshots/final/). Earlier rounds:
+[`before/`](docs/screenshots/before/) and [`after/`](docs/screenshots/after/); the reference
+service's public flows: [`reference/`](docs/screenshots/reference/). The parity work is described
+in [`docs/PARITY.md`](docs/PARITY.md).
 
 ## 1. Problem and audience
 
@@ -36,7 +53,7 @@ notice. GenAI handles the language. Code owns every number, date, source and saf
 |---|---|---|---|
 | GenAI-powered | Four tasks in [`app/llm/tasks.py`](app/llm/tasks.py) (`AIService.profile/explain/ask/notice`), with cache, redaction, rendering and deterministic facts in `app/llm/{cache,redact,render,facts}.py`; validators in [`app/llm/validate.py`](app/llm/validate.py), provider port [`app/llm/port.py`](app/llm/port.py), template fallback | Hinglish sentence → typed proposal; explanation `message` with locked numbers | A01–A05, A10 |
 | Families and communities | Adult-managed profile ([`web/src/Profile.tsx`](web/src/Profile.tsx)); RWA notice from public facts (`public_facts` in [`facts.py`](app/llm/facts.py), [`web/src/Rwa.tsx`](web/src/Rwa.tsx)) | Notice shows public facts only | A04, A09, R28 |
-| Severe winter smog | Archive loader [`app/adapters/archive.py`](app/adapters/archive.py); order resolver [`app/adapters/orders.py`](app/adapters/orders.py) | "Archived observation · 12 Nov 2026 · Anand Vihar, Delhi - DPCC" + Stage III order card | D01, D03, R27 |
+| Severe winter smog | Archive loader [`app/adapters/archive.py`](app/adapters/archive.py); order resolver [`app/adapters/orders.py`](app/adapters/orders.py) | Station hero "PM2.5 at the station · Showing recorded readings from 12 Nov 2026 · live station feed not connected" + Stage III order card | D01, D03, R27 |
 | Low-emission routine | `trip_delta`, `meal_delta`, `retime_delta` in [`app/calculators/emissions.py`](app/calculators/emissions.py) | 0.014–0.021 g car leg → "car still went" 0 g; 7.74 g cooking | C02, C03, R22, R34 |
 | Indoor air hacks | Free source-control step (planner); `size_room` in [`app/calculators/indoor.py`](app/calculators/indoor.py) | 4 × 3 × 2.5 m room → 150 m³/h smoke CADR | C04, R21 |
 | Sustainable alternatives | Commute and cooking cards ([`web/src/Today.tsx`](web/src/Today.tsx)) | Side-by-side receipts | C02, C03 |
@@ -149,33 +166,42 @@ Then open `http://127.0.0.1:8000/#/profile`. Targets: `bootstrap`, `check`, `dem
   unavailable" and "action unconfirmed" are distinct unknown states, and a missing input is never
   shown as zero.
 - **Evidence:** every datum carries exactly one evidence label. These are archived observation,
-  forecast, user-reported, study-based scenario and simulated (the demo household inputs).
+  forecast, user-reported, study-based scenario and simulated (the example household inputs).
+  The screen shows plain words (one state chip and one source pill per receipt: "Estimate",
+  "No change", "CPCB/DPCC station · 12 Nov 2026", "Example", "Your entry"); the exact label,
+  source ID and file hash are one tap away in "How we calculated this" and the source drawer.
 
 ## 8. Testing and the six judging parameters
 
 `make check` runs every functional gate offline. These are the latest real local results
-(23 Nov 2026, after the fixes for the independent evaluation):
+(26 Nov 2026, after the F1–F9 safety and language round):
 
 | Parameter | What runs | Latest result |
 |---|---|---|
-| Code quality | ruff, ruff format, mypy --strict, tsc, ESLint (`react/no-danger`), Prettier, `check_repo.py` (docstrings, JSDoc, source IDs, risk map, no work markers, UI fixtures in sync) | all clean |
-| Security | pip-audit, npm audit, size/origin/MIME/rate/injection/privacy tests, header assertions; rate limits per session and per client address (a dropped cookie cannot reset them), unknown `/v1` paths return 404 | pip-audit: no known vulnerabilities; npm audit: 0 |
-| Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, bundle gate, `tools/bench.py` | initial JS 72.8 KiB gzip (budget 200); fonts 87.1 KiB woff2 only (was 168.4 KiB); Lighthouse CLS ≤ 0.001 on every route (Ask and RWA were 0.235 and 0.229); timings below |
-| Testing | pytest + Hypothesis, coverage gates (calculators, safety, llm, api), Vitest + RTL + jest-axe, Playwright E01 + layout + real-browser axe, `check_archive.py` | pytest 279 passed; Vitest 69 passed; Playwright 6 passed; coverage calculators 94 %, safety 94 %, llm 91 %, api 94 % |
-| Accessibility | jest-axe in jsdom, axe-core 4.12.1 in Chrome via Playwright (5 routes at 360 and 1280 px), contrast script, Lighthouse ≥ 95 on all 5 routes, manual notes | axe 0 serious/critical in jsdom and in Chrome; all token pairs pass; Lighthouse accessibility 100 on every route; manual checks pending |
-| Problem alignment | §2 table; E01 walks every clause; risk group, fuel, room and budget each change the plan's tailored actions | E01 passed; five household variants give five different action sets |
+| Code quality | ruff, ruff format, mypy --strict, tsc, ESLint (`react/no-danger`), Prettier, `check_repo.py` (docstrings, JSDoc, source IDs, risk map of 93 IDs, no work markers, UI fixtures in sync) | all clean |
+| Security | pip-audit, npm audit, size/origin/MIME/rate/injection/privacy tests, header assertions, no `Server` header, HSTS behind HTTPS, `/v1/status` returns names only (no key), hazards in a pasted notice screened, safety gate before the rate limiter (an emergency is never answered with 429), secret pattern scan of tree and history | pip-audit: no known vulnerabilities; npm audit: 0; gitleaks 8.30.1: no leaks in all 12 commits or in the 210 files to be committed |
+| Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, bundle gate, `tools/bench.py` | initial JS 83.2 KiB gzip (budget 200); lazy chunks 19.8 KiB, including the Hindi dictionary (13 KiB, fetched only when Hindi is chosen); fonts 87.1 KiB woff2; Lighthouse performance 92–94, CLS ≤ 0.001; timings below |
+| Testing | pytest + Hypothesis, coverage gates (calculators, safety, llm, api), Vitest + RTL + jest-axe, Playwright E01 + layout + real-browser axe, `check_archive.py` | pytest 374 passed; Vitest 136 passed; Playwright 8 passed; coverage total 91 %, calculators 94 %, safety 96 %, llm 89 %, api 93 % |
+| Accessibility | jest-axe in jsdom, axe-core 4.12.1 in Chrome via Playwright (6 routes incl. the example plan, at 360 and 1280 px), contrast script, Lighthouse ≥ 95 | axe 0 serious/critical in jsdom and in Chrome; Lighthouse accessibility 100 (5 runs; Lighthouse drops the `#` route, so it audits the first-visit page); A11 renders every screen in Hindi and finds no English outside `lang="en"`; manual screen-reader check pending |
+| Problem alignment | §2 table; E01 walks onboarding → example household → every receipt → notice → hazard in Ask → emergency → confirmed exit → offline return | E01 passed; a family's own entries are labelled "Your entry" and change the receipts |
+
+Test counts per file: `test_safety.py` 95, `test_ai.py` 74, `test_data.py` 59,
+`test_calculators.py` 36, `test_hazards.py` 34, `test_api.py` 28, `test_planner.py` 22,
+`test_parity.py` 18, `test_tooling.py` 8; `safety.test.ts` 77, `App.test.tsx` 31,
+`timeparse.test.ts` 15, `components.test.tsx` 9, `DayChart.test.tsx` 4; Playwright
+`layout.spec.ts` 4, `safety.spec.ts` 2, `main.spec.ts` 1, `axe.spec.ts` 1.
 
 Timings come from `python tools/bench.py`: in-process ASGI, n = 20 per cohort. Cohorts that
 would reach the network are mocked.
 
 | Cohort | Label | p50 ms | p95 ms |
 |---|---|---:|---:|
-| replay GET /v1/replay | real (in-process) | 1.65 | 2.20 |
-| archive plan, fresh | real (in-process) | 4.43 | 5.81 |
-| explain, template | real (in-process) | 4.18 | 4.79 |
-| explain, model fresh | mocked provider | 4.96 | 6.13 |
-| explain, model cached | mocked provider | 4.41 | 5.07 |
-| latest plan | mocked upstreams | 8.17 | 9.48 |
+| replay GET /v1/replay | real (in-process) | 1.92 | 3.24 |
+| archive plan, fresh | real (in-process) | 4.92 | 6.36 |
+| explain, template | real (in-process) | 4.55 | 6.07 |
+| explain, model fresh | mocked provider | 5.69 | 8.10 |
+| explain, model cached | mocked provider | 5.74 | 7.38 |
+| latest plan | mocked upstreams | 10.04 | 12.95 |
 
 CI (`.github/workflows/check.yml`) defines the same jobs with SHA-pinned actions. It has not run
 yet because the repository has no remote.
@@ -184,9 +210,15 @@ yet because the repository has no remote.
 
 - **Safety gate:** [`app/safety/gate.py`](app/safety/gate.py), mirrored in
   [`web/src/safety.ts`](web/src/safety.ts). It runs first on both client and server, and both
-  runtimes share `data/safety.json` with its 43 test vectors (English, Hindi and transliterated).
+  runtimes share `data/safety.json` with its 75 test vectors (English, Hindi and transliterated,
+  including spelling variants and either word order).
 - **Emergency help:**
   - Fumes and indoor combustion get fresh air, call 112 from outside, and stay out.
+  - Fire or a home filling with smoke: get everyone out and call 112 (Delhi Fire Service
+    guidance). A gas leak: no flames or switches, close the regulator, open windows, go out, and
+    call 1906 or 112 (Bharatgas FAQ; 1906 from a PIB release).
+  - An emergency raised anywhere stays on screen until "Leave safety help" → Yes; household
+    answers cannot clear it, and a rate-limited or failed request still shows 112.
   - Red-flag symptoms get "call 112 now".
   - Help works offline and with AI declined, and uses `tel:112`, never auto-dial.
   - No diagnosis, medicine or dose is ever given.

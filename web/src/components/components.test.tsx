@@ -55,7 +55,7 @@ describe('Card, StateChip, Banner, Skeleton, Toast', () => {
       </Card>,
     );
     expect(screen.getByRole('region', { name: 'Card title' })).toBeInTheDocument();
-    expect(screen.getByText('Known zero')).toBeInTheDocument();
+    expect(screen.getByText('No change')).toBeInTheDocument();
     expect(screen.getByText('Unknown')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Stale reading');
     expect(screen.getByText('Copied').closest('[aria-live="polite"]')).not.toBeNull();
@@ -72,13 +72,23 @@ describe('Toggle and ChoiceTile', () => {
       <fieldset>
         <legend>Pick</legend>
         <Toggle label="The car still went" checked={false} onChange={onToggle} />
-        <ChoiceTile name="x" checked={false} onChange={onChoose} icon={House} label="Gas heater" hint="A heater burning gas" />
+        <ChoiceTile
+          name="x"
+          value="gas_heater"
+          checked={false}
+          onChange={onChoose}
+          icon={House}
+          label="Gas heater"
+          hint="A heater burning gas"
+        />
       </fieldset>,
     );
     fireEvent.click(screen.getByRole('switch', { name: 'The car still went' }));
     expect(onToggle).toHaveBeenCalledWith(true);
     const radio = screen.getByRole('radio', { name: 'Gas heater' });
     expect(radio).toHaveAccessibleDescription('A heater burning gas');
+    expect(radio).toHaveAttribute('value', 'gas_heater');
+    expect(radio).not.toBeChecked();
     fireEvent.click(radio);
     expect(onChoose).toHaveBeenCalled();
     expect(await clean(container)).toEqual([]);
@@ -86,20 +96,33 @@ describe('Toggle and ChoiceTile', () => {
 });
 
 describe('ReceiptTile and RangeBar', () => {
-  it('shows the hero number from the slot with state and evidence chips', async () => {
+  it('shows the hero number with one plain state chip; the exact label stays in the drawer', async () => {
     const meal = receipt('meal_direct_pm25');
     const { container } = render(
-      <ReceiptTile title="Pollution you release" receipt={meal}>
+      <ReceiptTile title="Pollution you release" receipt={meal} onOpen={vi.fn()}>
         <RangeBar low={meal.low_slot!} central={meal.delta_slot!} high={meal.high_slot!} />
       </ReceiptTile>,
     );
     const tile = screen.getByRole('article', { name: 'Pollution you release' });
     expect(tile).toHaveTextContent('7.74 g PM2.5 less');
     expect(tile).toHaveTextContent('Estimate');
-    expect(tile).toHaveTextContent('study-based scenario');
+    expect(tile).not.toHaveTextContent('study-based scenario');
+    expect(tile.querySelectorAll('.chip')).toHaveLength(1);
     expect(screen.getByRole('img', { name: 'Central 7.74 g PM2.5, range 2.86 to 12.50' })).toBeInTheDocument();
     expect(screen.getByText('study sensitivity range, not a confidence interval')).toBeInTheDocument();
     expect(await clean(container)).toEqual([]);
+  });
+});
+
+describe('C06 travel mode not entered', () => {
+  it('shows an unknown errand receipt as "Not entered", never as 0 g', () => {
+    const errand = receipt('errand_direct_pm25');
+    const missing = { ...errand, state: 'unknown' as const, delta_slot: null, reason_id: 'mode_not_entered' };
+    render(<ReceiptTile title="Pollution you release" receipt={missing} onOpen={vi.fn()} />);
+    const tile = screen.getByRole('article', { name: 'Pollution you release' });
+    expect(tile).toHaveTextContent('Not entered');
+    expect(tile).toHaveTextContent('How you travel was not entered');
+    expect(tile).not.toHaveTextContent('0 g');
   });
 });
 
@@ -113,11 +136,13 @@ describe('Stepper', () => {
 });
 
 describe('EmergencyHero', () => {
-  it('is an assertive, focused alert with a white tel: call button when active', async () => {
+  it('is an assertive alert whose instruction heading takes focus, with a white tel: call button', async () => {
     const { container } = render(<EmergencyHero active lines={helpLines(['co'])} number="112" />);
     const alert = screen.getByRole('alert');
     expect(alert).toHaveAttribute('aria-live', 'assertive');
-    expect(alert).toHaveFocus();
+    expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Move everyone into fresh air now.');
+    expect(alert).toHaveTextContent('Routine suggestions are paused.');
     expect(screen.getByRole('link', { name: /Call 112/ })).toHaveAttribute('href', 'tel:112');
     expect(screen.getByText(/सभी लोग तुरंत/)).toHaveAttribute('lang', 'hi');
     expect(await clean(container)).toEqual([]);
@@ -131,7 +156,9 @@ describe('AppShell, TopBar, TabNav, BottomNav', () => {
       <AppShell
         route="today"
         lang="en"
-        context="Historical replay · 12 Nov 2026 · Anand Vihar"
+        context="Recorded on 12 Nov 2026"
+        household="Example household · Anand Vihar, Delhi"
+        aiStatus="AI off — answers use checked templates"
         online
         mainRef={createRef()}
         onLang={onLang}
@@ -143,6 +170,9 @@ describe('AppShell, TopBar, TabNav, BottomNav', () => {
     expect(screen.getAllByRole('link', { name: 'Today' })[0]).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Get help' })).toHaveAttribute('href', '#/help');
     expect(screen.getByRole('navigation', { name: 'Main (mobile)' })).toBeInTheDocument();
+    expect(screen.getAllByText('Example household · Anand Vihar, Delhi').length).toBeGreaterThan(0);
+    expect(screen.getByText(/AI off — answers use checked templates/)).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Sources & data' }).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'हिं' }));
     expect(onLang).toHaveBeenCalledWith('hi');
     expect(await clean(container)).toEqual([]);
@@ -152,7 +182,7 @@ describe('AppShell, TopBar, TabNav, BottomNav', () => {
     render(
       <>
         <TopBar context="ctx" lang="hi" onLang={vi.fn()} />
-        <TabNav route="ask" />
+        <TabNav route="ask" household="No household yet" />
         <BottomNav route="help" />
       </>,
     );

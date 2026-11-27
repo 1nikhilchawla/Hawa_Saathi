@@ -1,20 +1,25 @@
 /**
- * App root: hash routes inside the shell. An emergency or urgent safety result jumps to Help and
- * clears previous cards; Ask and RWA load lazily.
+ * App root: hash routes inside the shell. A first visit opens the blank household setup. An
+ * emergency or urgent safety result jumps to Help and clears previous cards; Ask, RWA and
+ * Sources & data load lazily.
  */
 import { Suspense, lazy, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { resetSession } from './api';
 import { AppShell } from './components/AppShell';
 import { t } from './copy';
+import { LangContext, prepareLanguage, translate } from './i18n';
+import { localityLabel } from './localities';
 import Help from './Help';
 import { useOnline } from './offline';
 import Profile from './Profile';
 import { initialState, reducer, type Route } from './state';
+import { aiStatusText, useStatus } from './status';
 import Today from './Today';
 
 const Ask = lazy(() => import('./Ask'));
 const Rwa = lazy(() => import('./Rwa'));
-const ROUTES: Route[] = ['profile', 'today', 'ask', 'rwa', 'help'];
+const Sources = lazy(() => import('./DataSources'));
+const ROUTES: Route[] = ['profile', 'today', 'ask', 'rwa', 'help', 'sources'];
 
 function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\//, '');
@@ -28,6 +33,7 @@ export default function App() {
   const online = useOnline();
   const main = useRef<HTMLElement>(null);
   const lang = state.request.profile.language;
+  const status = useStatus();
 
   useEffect(() => {
     const onHash = () => setRoute(readRoute());
@@ -58,11 +64,19 @@ export default function App() {
   const date =
     state.plan?.slots.find((s) => s.id === 'replay.date')?.display ??
     new Date(`${state.request.context.as_of}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-  const place = state.plan?.matched_station?.name.split(',')[0] ?? 'Anand Vihar';
-  const context = state.request.context.mode === 'archive' ? `${t('replayBadge', lang)} · ${date} · ${place}` : 'Latest data';
+  const context = state.request.context.mode === 'archive' ? `${t('recordedOn', lang)} ${date}` : translate('Latest data', lang);
+  const place = state.answered.locality ? localityLabel(state.request.profile.locality, lang) : null;
+  const household =
+    state.household === 'example'
+      ? `${t('exampleHousehold', lang)} · ${place ?? ''}`
+      : state.household === 'user' && place
+        ? `${t('yourHousehold', lang)} · ${place}`
+        : t('noHousehold', lang);
   const screen =
     route === 'help' ? (
-      <Help alert={state.safety} />
+      <Help {...props} />
+    ) : route === 'sources' ? (
+      <Sources />
     ) : route === 'today' ? (
       <Today {...props} />
     ) : route === 'ask' ? (
@@ -74,16 +88,20 @@ export default function App() {
     );
 
   return (
-    <AppShell
-      route={route}
-      lang={lang}
-      context={context}
-      online={online}
-      mainRef={main}
-      onLang={(next) => dispatch({ type: 'profile', changes: { language: next } })}
-      onReset={reset}
-    >
-      <Suspense fallback={<p role="status">{t('loading', lang)}</p>}>{screen}</Suspense>
-    </AppShell>
+    <LangContext.Provider value={lang}>
+      <AppShell
+        route={route}
+        lang={lang}
+        context={context}
+        household={household}
+        aiStatus={translate(aiStatusText(status), lang)}
+        online={online}
+        mainRef={main}
+        onLang={(next) => void prepareLanguage(next).then(() => dispatch({ type: 'profile', changes: { language: next } }))}
+        onReset={reset}
+      >
+        <Suspense fallback={<p role="status">{t('loading', lang)}</p>}>{screen}</Suspense>
+      </AppShell>
+    </LangContext.Provider>
   );
 }

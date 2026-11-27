@@ -89,6 +89,7 @@ class Source(Strict):
     locator: str
     retrieved_on: date | None
     jurisdiction: str
+    sha256: str | None = None
 
 
 Quality = Literal["reported", "missing", "partial", "suspect"]
@@ -247,6 +248,7 @@ class Ranking(Strict):
 # ---------------------------------------------------------------- household inputs (§10.1)
 
 EventKind = Literal["pickup", "errand", "shift", "meal"]
+TravelMode = Literal["walk", "cycle", "auto", "bus", "car", "shared", "unknown"]
 
 
 class Event(Strict):
@@ -255,6 +257,8 @@ class Event(Strict):
     id: Id
     kind: EventKind
     activity: Literal["walk", "strenuous"] = "walk"
+    # How the family travels for this event; never assumed: unknown until they say.
+    mode: TravelMode = "unknown"
 
 
 Burning = Literal["none", "charcoal", "biomass", "gas_heater", "kerosene", "unknown"]
@@ -365,10 +369,15 @@ class RoomDims(Strict):
     length_m: Dec
     width_m: Dec
     height_m: Dec
+    evidence: Literal["user-reported", "simulated"] = "simulated"
 
 
 class Inputs(Strict):
-    """Per-plan inputs. A missing group yields an `unknown` receipt, never zero."""
+    """Per-plan inputs. A missing group yields an `unknown` receipt, never zero.
+
+    `origin` says whose numbers these are: the family's own entries (`user`, labelled
+    user-reported) or the example household (`example`, labelled simulated).
+    """
 
     event_windows: tuple[EventWindow, ...] = Field(max_length=12)
     allowed_span: Span | None = None
@@ -377,6 +386,7 @@ class Inputs(Strict):
     meal: Meal | None = None
     room: RoomDims | None = None
     action_confirmed: bool = False
+    origin: Literal["example", "user"] = "example"
 
 
 class Context(Strict):

@@ -3,7 +3,7 @@
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: 'cd .. && uv run uvicorn app.main:app --host 127.0.0.1 --port 8001 --workers 1',
+      startServerCommand: 'cd .. && uv run uvicorn app.main:app --host 127.0.0.1 --port 8001 --workers 1 --no-server-header',
       startServerReadyPattern: 'Uvicorn running',
       url: ['profile', 'today', 'ask', 'rwa', 'help'].map((route) => `http://127.0.0.1:8001/#/${route}`),
       numberOfRuns: 1,

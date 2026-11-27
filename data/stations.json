@@ -1,11 +1,75 @@
 {
-  "version": "stations-2026-11-22.1",
-  "note": "Station coordinates are a build-time reference. The live adapter compares them with the OpenAQ location record (tolerance coord_tolerance) and degrades on mismatch.",
+  "version": "stations-2026-11-26.1",
+  "note": "Station coordinates are a build-time reference. The live adapter compares them with the OpenAQ location record (tolerance coord_tolerance) and degrades on mismatch. A locality uses a station only when it is nearer than distance_flag km and the build has that station's data; otherwise station_id is null and the app says there is no station data for the locality yet.",
   "stations": [
-    {"id": "av_dpcc", "name": "Anand Vihar, Delhi - DPCC", "openaq_location_id": 235, "provider": "CPCB", "lat": "28.646835", "lon": "77.316032", "jurisdiction": "delhi_ncr", "archive_source_id": "obs.av.nov"}
+    {
+      "id": "av_dpcc",
+      "name": "Anand Vihar, Delhi - DPCC",
+      "openaq_location_id": 235,
+      "provider": "CPCB",
+      "lat": "28.646835",
+      "lon": "77.316032",
+      "jurisdiction": "delhi_ncr",
+      "archive_source_id": "obs.av.nov"
+    }
   ],
   "localities": [
-    {"id": "anand_vihar", "label_en": "Anand Vihar, Delhi", "label_hi": "आनंद विहार, दिल्ली", "lat": "28.646835", "lon": "77.316032", "station_id": "av_dpcc", "jurisdiction": "delhi_ncr"},
-    {"id": "other", "label_en": "Another locality (no station mapped)", "label_hi": "अन्य इलाका (कोई स्टेशन नहीं जुड़ा)", "lat": null, "lon": null, "station_id": null, "jurisdiction": "unknown"}
-  ]
+    {
+      "id": "anand_vihar",
+      "label_en": "Anand Vihar, Delhi",
+      "label_hi": "आनंद विहार, दिल्ली",
+      "lat": "28.646835",
+      "lon": "77.316032",
+      "station_id": "av_dpcc",
+      "jurisdiction": "delhi_ncr",
+      "osm": null
+    },
+    {
+      "id": "karkarduma",
+      "label_en": "Karkarduma, Delhi",
+      "label_hi": "कड़कड़डूमा, दिल्ली",
+      "lat": "28.6493108",
+      "lon": "77.2962918",
+      "station_id": "av_dpcc",
+      "jurisdiction": "delhi_ncr",
+      "osm": "relation/3808631"
+    },
+    {
+      "id": "dwarka_sector_21",
+      "label_en": "Dwarka Sector 21, Delhi",
+      "label_hi": "द्वारका सेक्टर 21, दिल्ली",
+      "lat": "28.5592726",
+      "lon": "77.0666248",
+      "station_id": null,
+      "jurisdiction": "delhi_ncr",
+      "osm": "relation/2825717"
+    },
+    {
+      "id": "other",
+      "label_en": "Another locality (no station mapped)",
+      "label_hi": "अन्य इलाका (कोई स्टेशन नहीं जुड़ा)",
+      "lat": null,
+      "lon": null,
+      "station_id": null,
+      "jurisdiction": "unknown"
+    }
+  ],
+  "locality_coordinates": {
+    "publisher": "OpenStreetMap contributors via Nominatim (ODbL)",
+    "retrieved_on": "2026-11-26",
+    "query_url": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&q=<locality>",
+    "rule": "first result of type administrative; coordinates copied as published",
+    "raw": {
+      "karkardooma": {
+        "path": "data/raw/localities/nominatim-karkardooma-2026-11-26.json",
+        "bytes": 1591,
+        "sha256": "31d1b4a97b7b5a2cdabe551003d9bf26c6319372a6123d93960f61a072213d67"
+      },
+      "dwarka_sector_21": {
+        "path": "data/raw/localities/nominatim-dwarka_sector_21-2026-11-26.json",
+        "bytes": 935,
+        "sha256": "9bb24668d659e3f22b7018f7697a5576a54f175e9dd68920e9b0c11b47fc3fda"
+      }
+    }
+  }
 }

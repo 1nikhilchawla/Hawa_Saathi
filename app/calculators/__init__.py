@@ -15,10 +15,17 @@ from app.models import Direction, EvidenceKind, Receipt, Slot, SlotFormat, decim
 CALC_VERSION = "calc-2026-11-22.1"
 MINUS = "−"
 EN_DASH = "–"
+DEMO_INPUT = "input.demo"
+USER_INPUT = "input.user"
 
 
 class CalculatorError(ValueError):
     """Invalid calculator input (NaN, negative magnitude, reversed range, zero volume...)."""
+
+
+def input_evidence(input_id: str) -> EvidenceKind:
+    """Evidence label for household inputs: the family's own entries or the example household."""
+    return "user-reported" if input_id == USER_INPUT else "simulated"
 
 
 def check_finite_nonnegative(value: Decimal, what: str) -> None:

@@ -10,7 +10,6 @@ import hashlib
 import hmac
 import json
 from datetime import UTC, date, datetime
-from decimal import Decimal
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
@@ -20,14 +19,26 @@ from pydantic import BaseModel, ValidationError
 from app import BUILD_VERSION
 from app.adapters import TTLCache
 from app.adapters.archive import load_archive
-from app.adapters.cpcb import LiveObservation, fetch_cpcb_hours, station_for
+from app.adapters.cpcb import LiveObservation, fetch_cpcb_hours
 from app.adapters.forecast import Forecast, assess_freshness, fetch_forecast
 from app.adapters.orders import resolve_order
 from app.calculators import text_slot
-from app.config import Settings, registry, sources_by_id
-from app.llm.tasks import AIService, AskBody, ExplainBody, NoticeBody, ProfileBody
+from app.conditions import (
+    archive_hero,
+    distance_slot,
+    greeting_for,
+    live_hero,
+    localities,
+    locality,
+    regional_block,
+)
+from app.config import Settings, load_json, registry, sources_by_id
+from app.llm.port import Task
+from app.llm.render import blocked_result
+from app.llm.tasks import AIBody, AIService, AskBody, ExplainBody, NoticeBody, ProfileBody
 from app.models import AIResult, Hour, Plan, PlanRequest, decimal_text
 from app.planner import IST, build_plan, match_station, replay_plan
+from app.safety.gate import assess_safety
 
 router = APIRouter()
 
@@ -35,9 +46,16 @@ router = APIRouter()
 class ApiError(HTTPException):
     """An HTTP error with a stable message ID (rendered by the app's handler)."""
 
-    def __init__(self, status: int, message_id: str) -> None:
-        """Store the status code and message ID."""
-        super().__init__(status_code=status, detail=message_id)
+    def __init__(self, status: int, message_id: str, retry_after: int | None = None) -> None:
+        """Store the status code, message ID and, for 429, the Retry-After seconds."""
+        headers = None if retry_after is None else {"retry-after": str(retry_after)}
+        super().__init__(status_code=status, detail=message_id, headers=headers)
+
+
+def deferred_limit(request: Request) -> int | None:
+    """Retry-After seconds when the controls deferred a rate limit to the safety gate."""
+    retry: int | None = request.scope["state"].get("rate_limited")
+    return retry
 
 
 def _depth(value: Any, level: int = 0) -> int:
@@ -130,6 +148,49 @@ async def replay(request: Request) -> Response:
     return response
 
 
+@router.get("/v1/status", name="status")
+async def status(request: Request) -> dict[str, Any]:
+    """Whether model wording is on, which provider and model, and whether live readings are on.
+
+    Names only: no key, key prefix or spend figure is ever returned.
+    """
+    settings: Settings = request.app.state.settings
+    enabled = settings.paid_ai_ready()
+    return {
+        "providerEnabled": enabled,
+        "provider": settings.llm_provider,
+        "model": settings.model_id,
+        "mode": "model" if enabled else "template",
+        "liveStation": settings.openaq_api_key is not None,
+    }
+
+
+@router.get("/v1/sources", name="sources")
+async def sources() -> Response:
+    """Every source record, the archive provenance and the locality-coordinate record."""
+    provenance = load_json("provenance.json")
+    stations = load_json("stations.json")
+    missing = [
+        (datetime.fromisoformat(start), datetime.fromisoformat(end))
+        for start, end in provenance["missing"]  # type: ignore[attr-defined]
+    ]
+    body = {
+        "sources": [record.model_dump(mode="json") for record in sources_by_id().values()],
+        "archive": provenance,
+        "archive_missing": [f"{s:%H:%M}–{e:%H:%M} IST, {s:%d %b %Y}" for s, e in missing],
+        "localities": {
+            "items": [
+                {"id": loc.id, "label_en": loc.label_en, "label_hi": loc.label_hi}
+                for loc in localities()
+            ],
+            "coordinates": stations["locality_coordinates"],
+        },
+    }
+    response = Response(json.dumps(body), media_type="application/json")
+    response.headers["cache-control"] = "public, max-age=3600"
+    return response
+
+
 @router.get("/v1/sources/{source_id}", name="source")
 async def source(source_id: str) -> Response:
     """One source record; unknown IDs are 404. Client URLs are never fetched."""
@@ -159,31 +220,33 @@ def _hour_rows(hours: tuple[Hour, ...]) -> list[dict[str, Any]]:
     return rows
 
 
-async def live_inputs(request: Request, locality: str) -> tuple[LiveObservation, Forecast]:
-    """Live observation and forecast through the shared client and TTL caches."""
+async def live_inputs(request: Request, locality_id: str) -> tuple[LiveObservation, Forecast]:
+    """Live observation and the regional model through the shared client and TTL caches.
+
+    The station feed needs an OpenAQ key and a station with data near the locality; the regional
+    model needs neither and is fetched at the locality's own coordinates.
+    """
     app_state = request.app.state
     now = datetime.now(UTC)
     obs_cache: TTLCache = app_state.obs_cache
     fc_cache: TTLCache = app_state.forecast_cache
-    obs = obs_cache.get(locality)
-    fc = fc_cache.get(locality)
+    obs = obs_cache.get(locality_id)
+    fc = fc_cache.get(locality_id)
     mark(request, cache="hit" if obs is not None and fc is not None else "miss")
     if obs is None:
         obs = await fetch_cpcb_hours(
-            locality, now, client=app_state.client, api_key=app_state.settings.openaq_api_key
+            locality_id, now, client=app_state.client, api_key=app_state.settings.openaq_api_key
         )
         if obs.state == "ok":
-            obs_cache.put(locality, obs)
-    station = station_for(locality)
+            obs_cache.put(locality_id, obs)
     if fc is None:
-        if station is None:
+        place = locality(locality_id)
+        if place is None or place.lat is None or place.lon is None:
             fc = Forecast("degraded", "unknown_station", (), None)
         else:
-            fc = await fetch_forecast(
-                Decimal(station["lat"]), Decimal(station["lon"]), now, client=app_state.client
-            )
+            fc = await fetch_forecast(place.lat, place.lon, now, client=app_state.client)
             if fc.state == "ok":
-                fc_cache.put(locality, fc)
+                fc_cache.put(locality_id, fc)
     return obs, fc
 
 
@@ -194,40 +257,66 @@ async def conditions(
     mode: Literal["archive", "latest"] = "archive",
     as_of: date | None = None,
 ) -> JSONResponse:
-    """Observation, forecast, freshness, order, sources and warnings for a locality."""
+    """Greeting, station hero, regional model card, order, sources and warnings for a locality.
+
+    Station readings and the regional model stay in separate blocks. In archive mode the model
+    never ranks; in Latest mode it may rank only when every freshness rule passes.
+    """
     station, state, jurisdiction = match_station(locality)
+    now = datetime.now(UTC)
+    now_ist = now.astimezone(IST)
+    obs, fc = await live_inputs(request, locality)
+    common: dict[str, Any] = {
+        "locality": locality,
+        "greeting": greeting_for(now_ist),
+        "station_state": state,
+        "station": None if station is None else station.name,
+        # Shown only when the station is not at the locality itself.
+        "station_distance": None
+        if station is None or station.distance_km == 0
+        else distance_slot(station.distance_km).model_dump(mode="json"),
+        "live_feed": request.app.state.settings.openaq_api_key is not None,
+    }
     if mode == "archive":
-        day = as_of or date.fromisoformat("2026-11-12")
+        day = as_of or date.fromisoformat(str(load_json("demo.json")["archive_date"]))
         hours = tuple(h for h in load_archive() if h.start.astimezone(IST).date() == day)
+        matched = hours if state == "matched" else ()
         order = resolve_order(jurisdiction, day)
         body: dict[str, Any] = {
+            **common,
             "mode": "archive",
-            "locality": locality,
             "as_of": day.isoformat(),
-            "station_state": state,
-            "station": None if station is None else station.name,
             "evidence_kind": "archived observation",
-            "hours": _hour_rows(hours) if state == "matched" else [],
+            "hours": _hour_rows(matched),
+            "hero": archive_hero(matched, day, now_ist, IST) if matched else None,
+            "regional": regional_block(
+                fc, now, IST, rank_eligible=False, rank_reason="archive_mode"
+            ),
             "order": order.model_dump(mode="json"),
             "warnings": [],
-            "sources": sorted({"obs.av.nov", *order.order_ids}),
+            "sources": sorted({"obs.av.nov", "cams.model", *order.order_ids}),
         }
         mark(request, outcome="archive")
         return JSONResponse(body)
-    now = datetime.now(UTC)
-    obs, fc = await live_inputs(request, locality)
     verdict = assess_freshness(obs, fc, now, state, None)
-    order = resolve_order(jurisdiction, now.astimezone(IST).date(), now=now)
+    order = resolve_order(jurisdiction, now_ist.date(), now=now)
     body = {
+        **common,
         "mode": "latest",
-        "locality": locality,
-        "station_state": state,
         "observation": {
             "state": obs.state,
             "reason": obs.reason,
             "label": obs.label,
             "hours": _hour_rows(obs.hours[-6:]),
         },
+        "hero": live_hero(obs, now, IST) if state == "matched" else None,
+        "regional": regional_block(
+            fc,
+            now,
+            IST,
+            rank_eligible=verdict.rankable,
+            rank_reason=verdict.warnings[0] if verdict.warnings else None,
+        ),
         "forecast": {
             "state": fc.state,
             "reason": fc.reason,
@@ -251,6 +340,13 @@ async def conditions(
 async def plan(request: Request) -> Response:
     """Deterministic plan; Latest mode ranks only when every freshness rule passes."""
     body = await read_body(request, PlanRequest)
+    retry = deferred_limit(request)
+    if retry is not None:
+        # Rate-limited: the safety gate still runs first, so a household in danger gets help.
+        profile = body.profile
+        if assess_safety(profile.safety, "", profile.ventilation).state == "clear":
+            raise ApiError(429, "error.rate_limited", retry)
+        return dump(build_plan(body))
     check_revision(request, body.profile.revision)
     if body.context.mode == "archive":
         result: Plan = build_plan(body)
@@ -300,10 +396,31 @@ def _ai_response(request: Request, result: AIResult) -> Response:
     return dump(result)
 
 
+def _screened_when_limited(request: Request, task: Task, body: AIBody) -> Response | None:
+    """When rate-limited, return help for a body the safety gate blocks, else raise 429.
+
+    Returns None when the request is not limited, so the task runs normally. A limited request
+    never reaches the provider.
+
+    Raises:
+        ApiError: 429 `error.rate_limited` with Retry-After when the gate is clear.
+    """
+    retry = deferred_limit(request)
+    if retry is None:
+        return None
+    gate = _ai(request).screen(body)
+    if gate.state == "clear":
+        raise ApiError(429, "error.rate_limited", retry)
+    return _ai_response(request, blocked_result(task, gate))
+
+
 @router.post("/v1/ai/profile", name="ai_profile")
 async def ai_profile(request: Request) -> Response:
     """Profile parsing proposal (confirmation required client-side)."""
     body = await read_body(request, ProfileBody)
+    limited = _screened_when_limited(request, Task.PROFILE, body)
+    if limited is not None:
+        return limited
     check_revision(request, body.revision)
     return _ai_response(request, await _ai(request).profile(body, partition(request)))
 
@@ -312,6 +429,9 @@ async def ai_profile(request: Request) -> Response:
 async def ai_explain(request: Request) -> Response:
     """Plan explanation over the server-recomputed plan."""
     body = await read_body(request, ExplainBody)
+    limited = _screened_when_limited(request, Task.EXPLAIN, body)
+    if limited is not None:
+        return limited
     check_revision(request, body.plan_request.profile.revision)
     return _ai_response(request, await _ai(request).explain(body, partition(request)))
 
@@ -320,6 +440,9 @@ async def ai_explain(request: Request) -> Response:
 async def ai_ask(request: Request) -> Response:
     """Grounded Q&A or abstention."""
     body = await read_body(request, AskBody)
+    limited = _screened_when_limited(request, Task.ASK, body)
+    if limited is not None:
+        return limited
     return _ai_response(request, await _ai(request).ask(body, partition(request)))
 
 
@@ -327,6 +450,9 @@ async def ai_ask(request: Request) -> Response:
 async def ai_notice(request: Request) -> Response:
     """Public RWA notice preview from approved facts."""
     body = await read_body(request, NoticeBody)
+    limited = _screened_when_limited(request, Task.NOTICE, body)
+    if limited is not None:
+        return limited
     return _ai_response(request, await _ai(request).notice(body, partition(request)))
 
 

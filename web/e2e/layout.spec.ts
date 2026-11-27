@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const ROUTES = ['profile', 'today', 'ask', 'rwa', 'help'];
+const ROUTES = ['profile', 'today', 'ask', 'rwa', 'help', 'sources'];
 
 function luminance(rgb: string): number {
   const [r, g, b] = (rgb.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map((v) => Number(v) / 255);
@@ -14,12 +14,17 @@ function contrast(a: string, b: string): number {
 }
 
 test('no horizontal page scroll on any route at 360px, 768px and 1280px', async ({ page }) => {
+  test.setTimeout(120_000);
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     for (const route of ROUTES) {
       await page.goto(`/#/${route}`);
       await page.reload();
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      if (route === 'today') {
+        await page.getByRole('button', { name: 'Try an example household' }).click();
+        await expect(page.getByRole('article', { name: 'Air you breathe' })).toBeVisible();
+      }
       await page.waitForLoadState('networkidle');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(0);
@@ -64,7 +69,7 @@ test('tab order follows the visual order of the shell', async ({ page }) => {
   expect(names.slice(0, 10)).toEqual([
     'Skip to main content',
     'Hawa Saathi',
-    expect.stringContaining('Historical replay'),
+    expect.stringContaining('Recorded on'),
     'EN',
     'हिं',
     'Get help',

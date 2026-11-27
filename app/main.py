@@ -73,7 +73,11 @@ def create_app(
             if exc.status_code == 404
             else "error.http"
         )
-        return _error(request, exc.status_code, detail)
+        response = _error(request, exc.status_code, detail)
+        retry = (exc.headers or {}).get("retry-after")
+        if retry is not None:
+            response.headers["retry-after"] = retry
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, _exc: RequestValidationError) -> JSONResponse:

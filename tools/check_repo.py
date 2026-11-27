@@ -22,6 +22,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,11 +30,12 @@ KIT_FILES = {ROOT / "tools" / "check_archive.py", ROOT / "docs" / "SPEC.md"}
 REQUIRED_IDS = (
     [f"R{i:02d}" for i in range(1, 37)]
     + [f"D0{i}" for i in range(1, 4)]
-    + [f"C0{i}" for i in range(1, 6)]
-    + ["S01", "S02"]
-    + [f"A{i:02d}" for i in range(1, 11)]
+    + [f"C0{i}" for i in range(1, 7)]
+    + [f"S0{i}" for i in range(1, 10)]
+    + [f"A{i:02d}" for i in range(1, 12)]
     + ["E01", "E02"]
     + [f"L0{i}" for i in range(1, 6)]
+    + [f"F0{i}" for i in range(6, 10)]
 )
 MARKER = re.compile(r"\b(TODO|FIXME|XXX)\b")
 
@@ -247,7 +249,8 @@ def server_fixtures() -> str:
     request = demo_request()
     constrained, _ = rebuild(request, constraint=Constraint(kind="not_before", time="14:00"))
     _, pinned = rebuild(constrained, pin="errand")
-    service = AIService(DisabledProvider(), AICache(secret=b"fixture" * 5))
+    noon = datetime(2026, 11, 12, 7, 35, tzinfo=UTC)  # 13:05 IST: a fixed recorded hour
+    service = AIService(DisabledProvider(), AICache(secret=b"fixture" * 5), clock=lambda: noon)
     no = Consent()
 
     async def ai() -> list[object]:

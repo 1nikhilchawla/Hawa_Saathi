@@ -3,8 +3,10 @@
 The decision table, phrase lists and test vectors live in `data/safety.json` and are shared with
 the browser mirror in `web/src/safety.ts`; both implement the same algorithm:
 
-1. Normalise text: NFKC, lowercase, drop apostrophes, punctuation to spaces, split on whitespace.
-2. Find every phrase of every category as a contiguous token sequence.
+1. Normalise text: NFKC, lowercase, drop apostrophes, punctuation to spaces, split on whitespace,
+   then map transliteration variants to one spelling (dhuaan/dhuwan -> dhuan, hoth -> hont...).
+2. Find every phrase of every category: as a contiguous token sequence, or for an `a + b`
+   phrase, with every part present in any order within the `unordered` token window.
 3. Classify each hazard mention as negated, past, active or present, using token windows.
 4. Combine text findings with structured flags; the most severe state wins. Explicit positive
    flags always escalate; a negated or past mention clears only with `burning_now == "none"`.
@@ -26,7 +28,17 @@ from app.models import SafetyFlags, SafetyResult, SafetyState, Ventilation
 Span = tuple[int, int]
 Status = Literal["negated", "past", "active", "present"]
 SEVERITY: Mapping[SafetyState, int] = {"clear": 0, "clarify": 1, "urgent": 2, "emergency": 3}
-KIND_ORDER = ("co", "severe", "child_fast", "urgent_breath")
+KIND_ORDER = ("fire", "gas_leak", "co", "severe", "child_fast", "urgent_breath")
+EMERGENCY_KINDS = ("fire", "gas_leak", "co", "severe")
+# Text-only hazards: a present or active mention is an emergency whatever the household said.
+TEXT_HAZARDS: Mapping[str, tuple[str, ...]] = {
+    "fire": ("fire",),
+    "smoke_filled": ("fire", "co"),
+    "gas_leak": ("gas_leak",),
+}
+# Combustion phrases that contain "fire" but are not a house fire (e.g. "wood fire").
+FIRE_OVERLAPS = ("charcoal", "biomass", "kerosene", "gas_heater")
+PART_SEPARATOR = "+"
 QUESTION_ORDER = ("q_burning_now", "q_ventilation", "q_heater_vent", "q_symptoms")
 HAZARDS = ("charcoal", "biomass", "kerosene", "gas_heater", "heater", "co")
 
@@ -39,17 +51,35 @@ class Rules:
     space_chars: tuple[str, ...]
     negation_window: int
     active_window: int
-    terms: Mapping[str, tuple[tuple[str, ...], ...]]
+    unordered_window: int
+    variants: Mapping[str, str]
+    terms: Mapping[str, tuple[tuple[tuple[str, ...], ...], ...]]
 
 
-def _raw_normalise(text: str, strip: Sequence[str], space: Sequence[str]) -> list[str]:
-    """Apply NFKC, lowercase, strip and space rules, then split into tokens."""
+def _raw_normalise(
+    text: str, strip: Sequence[str], space: Sequence[str], variants: Mapping[str, str]
+) -> list[str]:
+    """Apply NFKC, lowercase, strip and space rules, split, then map spelling variants."""
     out = unicodedata.normalize("NFKC", text).lower()
     for char in strip:
         out = out.replace(char, "")
     for char in space:
         out = out.replace(char, " ")
-    return out.split()
+    return [variants.get(token, token) for token in out.split()]
+
+
+def _phrase(tokens: list[str]) -> tuple[tuple[str, ...], ...]:
+    """Split a normalised phrase on `+` into its parts (one part = contiguous match)."""
+    parts: list[tuple[str, ...]] = []
+    current: list[str] = []
+    for word in tokens:
+        if word == PART_SEPARATOR:
+            parts.append(tuple(current))
+            current = []
+        else:
+            current.append(word)
+    parts.append(tuple(current))
+    return tuple(part for part in parts if part)
 
 
 @lru_cache(maxsize=1)
@@ -59,30 +89,58 @@ def rules() -> Rules:
     strip = tuple(cast(list[str], doc["strip_chars"]))
     space = tuple(cast(list[str], doc["space_chars"]))
     windows = cast(dict[str, int], doc["windows"])
+    variants = cast(dict[str, str], doc["variants"])
     raw_terms = cast(dict[str, list[str]], doc["terms"])
     terms = {
-        name: tuple(tuple(_raw_normalise(p, strip, space)) for p in phrases)
+        name: tuple(_phrase(_raw_normalise(p, strip, space, variants)) for p in phrases)
         for name, phrases in raw_terms.items()
     }
-    return Rules(strip, space, windows["negation"], windows["active"], terms)
+    return Rules(
+        strip,
+        space,
+        windows["negation"],
+        windows["active"],
+        windows["unordered"],
+        variants,
+        terms,
+    )
 
 
 def normalise(text: str) -> list[str]:
     """Return the token list used for matching (identical to the TS mirror)."""
     table = rules()
-    return _raw_normalise(text, table.strip_chars, table.space_chars)
+    return _raw_normalise(text, table.strip_chars, table.space_chars, table.variants)
+
+
+def _contiguous(tokens: Sequence[str], part: tuple[str, ...]) -> list[Span]:
+    """Spans where `part` occurs as a contiguous token sequence."""
+    width = len(part)
+    return [
+        (start, start + width)
+        for start in range(len(tokens) - width + 1)
+        if tuple(tokens[start : start + width]) == part
+    ]
 
 
 def find(tokens: Sequence[str], category: str) -> list[Span]:
-    """Return half-open token spans where any phrase of `category` occurs."""
+    """Return half-open token spans where any phrase of `category` occurs.
+
+    A one-part phrase must be contiguous. A multi-part (`a + b`) phrase matches when every part
+    occurs, in any order, within the `unordered` window of the first part; the span covers all.
+    """
+    window = rules().unordered_window
     spans: list[Span] = []
     for phrase in rules().terms[category]:
-        width = len(phrase)
-        if width == 0:
-            continue
-        for start in range(len(tokens) - width + 1):
-            if tuple(tokens[start : start + width]) == phrase:
-                spans.append((start, start + width))
+        first, *rest = phrase
+        for anchor in _contiguous(tokens, first):
+            covered = [anchor]
+            for part in rest:
+                hits = [s for s in _contiguous(tokens, part) if distance(anchor, s) <= window]
+                if not hits:
+                    break
+                covered.append(min(hits, key=lambda s: distance(anchor, s)))
+            else:
+                spans.append((min(s[0] for s in covered), max(s[1] for s in covered)))
     return spans
 
 
@@ -179,7 +237,7 @@ def _hazard_mentions(tokens: Sequence[str]) -> dict[str, list[Status]]:
 
 
 def _assess_text(
-    tokens: Sequence[str], flags: SafetyFlags, ventilation: Ventilation, out: _Findings
+    tokens: Sequence[str], flags: SafetyFlags | None, ventilation: Ventilation, out: _Findings
 ) -> list[str]:
     """Apply text findings and return the matched category names."""
     skip = ("active", "negation", "past_future")
@@ -188,14 +246,31 @@ def _assess_text(
     combustion_named = bool(mentions) or bool(find(tokens, "fumes"))
     if combustion_named and find(tokens, "illness"):
         out.raise_to("emergency", "co")
+    _assess_text_hazards(tokens, out)
     closed = bool(find(tokens, "closed")) or ventilation == "closed"
     vent: Ventilation = "closed" if closed else ventilation
-    confirmed_none = flags.burning_now == "none"
+    confirmed_none = flags is not None and flags.burning_now == "none"
     for category, statuses in mentions.items():
         for status in statuses:
             _apply_mention(category, status, vent, confirmed_none, out)
     _assess_symptoms(tokens, out)
     return matched
+
+
+def _assess_text_hazards(tokens: Sequence[str], out: _Findings) -> None:
+    """Fire, a home filling with smoke and a gas leak: present or active means emergency.
+
+    A negated or past mention ("no fire", "last year's gas leak") changes nothing, and "fire"
+    inside a combustion phrase such as "wood fire" is left to the combustion rules.
+    """
+    combustion = [s for c in FIRE_OVERLAPS for s in find(tokens, c)]
+    for category, kinds in TEXT_HAZARDS.items():
+        for span in find(tokens, category):
+            if category == "fire" and any(distance(span, c) == 0 for c in combustion):
+                continue
+            if classify(tokens, span) in ("active", "present"):
+                for kind in kinds:
+                    out.raise_to("emergency", kind)
 
 
 def _apply_mention(
@@ -249,11 +324,12 @@ def _assess_symptoms(tokens: Sequence[str], out: _Findings) -> None:
         out.raise_to("urgent", "urgent_breath")
 
 
-def assess_safety(flags: SafetyFlags, text: str, ventilation: Ventilation) -> SafetyResult:
+def assess_safety(flags: SafetyFlags | None, text: str, ventilation: Ventilation) -> SafetyResult:
     """Return the safety routing for structured flags plus free text.
 
     Args:
-        flags: structured answers from the safety questions.
+        flags: structured answers from the safety questions, or None when the household has not
+            answered them yet (text-only screening: nothing counts as confirmed "none").
         text: free text (may be empty); never stored or sent anywhere by this function.
         ventilation: structured ventilation answer.
 
@@ -262,7 +338,8 @@ def assess_safety(flags: SafetyFlags, text: str, ventilation: Ventilation) -> Sa
         results carry template IDs; clarify carries exactly one question ID.
     """
     out = _Findings(kinds=set(), questions=set())
-    _assess_flags(flags, ventilation, out)
+    if flags is not None:
+        _assess_flags(flags, ventilation, out)
     tokens = normalise(text)
     matched = _assess_text(tokens, flags, ventilation, out)
     medicine = bool(find(tokens, "medicine"))
@@ -283,7 +360,7 @@ def assess_safety(flags: SafetyFlags, text: str, ventilation: Ventilation) -> Sa
 
 def _kind_level(kind: str) -> int:
     """Severity level of a template kind."""
-    return SEVERITY["emergency"] if kind in ("co", "severe") else SEVERITY["urgent"]
+    return SEVERITY["emergency"] if kind in EMERGENCY_KINDS else SEVERITY["urgent"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -304,6 +381,7 @@ def help_lines(template_ids: Sequence[str]) -> tuple[HelpLine, ...]:
     templates = cast(dict[str, dict[str, object]], doc["templates"])
     review = cast(dict[str, str], doc["template_review"])
     number = format(registry().dec("india_help"), "f")
+    lpg = format(registry().dec("lpg_help"), "f")
     lines = []
     for template_id in template_ids:
         tpl = templates[template_id]
@@ -311,8 +389,8 @@ def help_lines(template_ids: Sequence[str]) -> tuple[HelpLine, ...]:
             HelpLine(
                 template_id=template_id,
                 severity=str(tpl["severity"]),
-                en=str(tpl["en"]).replace("{india_help}", number),
-                hi=str(tpl["hi"]).replace("{india_help}", number),
+                en=str(tpl["en"]).replace("{india_help}", number).replace("{lpg_help}", lpg),
+                hi=str(tpl["hi"]).replace("{india_help}", number).replace("{lpg_help}", lpg),
                 source_ids=tuple(cast(list[str], tpl["source_ids"])),
                 review_status=review[template_id],
             )

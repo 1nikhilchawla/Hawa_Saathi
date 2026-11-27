@@ -11,9 +11,11 @@ from decimal import Decimal
 
 from app.calculators import (
     CALC_VERSION,
+    DEMO_INPUT,
     CalculatorError,
     check_finite_nonnegative,
     check_range,
+    input_evidence,
     render_range_slot,
     render_slot,
     unknown_receipt,
@@ -195,7 +197,13 @@ def _category_kg(uses: Sequence[FuelUse]) -> dict[str, Decimal] | None:
     return totals
 
 
-def meal_delta(before: Sequence[FuelUse], after: Sequence[FuelUse], equivalent: bool) -> Receipt:
+def meal_delta(
+    before: Sequence[FuelUse],
+    after: Sequence[FuelUse],
+    equivalent: bool,
+    *,
+    input_id: str = DEMO_INPUT,
+) -> Receipt:
     """Direct in-use PM2.5 grams avoided by an equivalent meal on different fuels.
 
     Every fuel actually burned is summed in both scenarios (stove stacking), and each category
@@ -224,7 +232,7 @@ def meal_delta(before: Sequence[FuelUse], after: Sequence[FuelUse], equivalent: 
         central += change * mean
         low += change * (lo_f if change >= 0 else hi_f)
         high += change * (hi_f if change >= 0 else lo_f)
-    inputs = ("input.demo",)
+    inputs = (input_id,)
 
     def slot(slot_id: str, value: Decimal) -> Slot:
         return render_slot(
@@ -261,13 +269,23 @@ def meal_delta(before: Sequence[FuelUse], after: Sequence[FuelUse], equivalent: 
     )
 
 
-def retime_delta(activity: str) -> Receipt:
-    """Direct emissions change from moving an activity in time.
+def retime_delta(mode: str, *, input_id: str = DEMO_INPUT) -> Receipt:
+    """Direct emissions change from moving a trip in time, by how the family travels.
 
-    Moving the same walk releases nothing either way: a known zero. Moving a vehicle trip keeps
-    the same direct exhaust, which is reported as its own unknown state, never as 0 g.
+    Moving the same walk or bicycle ride releases nothing either way: a known zero. Moving a
+    vehicle trip keeps the same direct exhaust, reported as its own unknown state, never 0 g.
+    A travel mode nobody entered stays unknown ("not entered"), never a zero.
     """
-    if activity != "walk":
+    if mode == "unknown":
+        return unknown_receipt(
+            "errand_direct_pm25",
+            GRAMS,
+            ERRAND_BOUNDARY,
+            "mode_not_entered",
+            (input_id,),
+            input_evidence(input_id),
+        )
+    if mode not in ("walk", "cycle"):
         return unknown_receipt(
             "errand_direct_pm25", GRAMS, TRIP_BOUNDARY, "same_direct_exhaust", ("ef.car",)
         )
@@ -276,9 +294,9 @@ def retime_delta(activity: str) -> Receipt:
         value=Decimal(0),
         unit=GRAMS,
         rounding="round_trip",
-        source_id="input.demo",
-        evidence_kind="simulated",
-        input_ids=("input.demo",),
+        source_id=input_id,
+        evidence_kind=input_evidence(input_id),
+        input_ids=(input_id,),
         uncertainty="unc.none",
         signed_delta=True,
     )
@@ -294,9 +312,9 @@ def retime_delta(activity: str) -> Receipt:
         low_slot=None,
         high_slot=None,
         range_kind=None,
-        reason_id="same_walk",
-        source_ids=("input.demo",),
-        input_ids=("input.demo",),
+        reason_id="same_walk" if mode == "walk" else "same_cycle",
+        source_ids=(input_id,),
+        input_ids=(input_id,),
         calc_version=CALC_VERSION,
-        evidence_kind="simulated",
+        evidence_kind=input_evidence(input_id),
     )

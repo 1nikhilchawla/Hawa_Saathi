@@ -3,9 +3,11 @@
  * Positions are geometry only; the labels are the server's slot displays.
  */
 import type { Slot } from '../api';
+import { useT } from '../i18n';
 
 /** Low–central–high bar for a study sensitivity range (not a confidence interval). */
 export function RangeBar({ low, central, high }: { low: Slot; central: Slot; high: Slot }) {
+  const tr = useT();
   const lo = Number(low.value);
   const hi = Number(high.value);
   const mid = Number(central.value);
@@ -17,7 +19,12 @@ export function RangeBar({ low, central, high }: { low: Slot; central: Slot; hig
         viewBox="0 0 300 44"
         width="100%"
         role="img"
-        aria-label={`Central ${central.display} ${central.unit}, range ${low.display} to ${high.display}`}
+        aria-label={tr('Central {central} {unit}, range {low} to {high}', {
+          central: central.display,
+          unit: central.unit,
+          low: low.display,
+          high: high.display,
+        })}
       >
         <rect x="20" y="16" width="260" height="10" rx="5" fill="var(--surface-2)" stroke="var(--line-strong)" />
         <circle cx={pos} cy="21" r="8" fill="var(--primary)" stroke="var(--surface)" strokeWidth="2" />
@@ -28,7 +35,7 @@ export function RangeBar({ low, central, high }: { low: Slot; central: Slot; hig
           {high.display}
         </text>
       </svg>
-      <figcaption className="meta">study sensitivity range, not a confidence interval</figcaption>
+      <figcaption className="meta">{tr('study sensitivity range, not a confidence interval')}</figcaption>
     </figure>
   );
 }

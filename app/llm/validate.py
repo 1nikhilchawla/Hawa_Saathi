@@ -144,6 +144,7 @@ NOTICE_FACT: Mapping[str, str] = {
     "replay_label": "replay_f",
     "order_asof": "order_f",
     "local_pm": "pm_f",
+    "station_distance": "dist_f",
     "free_action": "free_f",
     "verify_notice": "check_f",
 }
@@ -226,6 +227,10 @@ def check_notice(candidate: Mapping[str, Any], facts: Sequence[str], replay: boo
         return "fact_not_supplied"
     if not {"free_action", "verify_notice"} <= set(clauses):
         return "required_clause_missing"
+    if "station_distance" in clauses and "local_pm" not in clauses:
+        return "distance_without_reading"
+    if "dist_f" in facts and "local_pm" in clauses and "station_distance" not in clauses:
+        return "distance_missing"
     if replay and (not clauses or clauses[0] != "replay_label"):
         return "replay_label_not_first"
     if not replay and "replay_label" in clauses:

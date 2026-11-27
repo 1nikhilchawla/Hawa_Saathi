@@ -8,13 +8,25 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from app.calculators import CALC_VERSION, CalculatorError, check_finite_nonnegative, render_slot
+from app.calculators import (
+    CALC_VERSION,
+    DEMO_INPUT,
+    CalculatorError,
+    check_finite_nonnegative,
+    input_evidence,
+    render_slot,
+)
 from app.config import registry
 from app.models import Receipt
 
 
 def size_room(
-    length_m: Decimal, width_m: Decimal, height_m: Decimal, target: Decimal | None = None
+    length_m: Decimal,
+    width_m: Decimal,
+    height_m: Decimal,
+    target: Decimal | None = None,
+    *,
+    input_id: str = DEMO_INPUT,
 ) -> Receipt:
     """Return the room volume (m³) and the illustrative smoke CADR (m³/h).
 
@@ -23,6 +35,7 @@ def size_room(
         width_m: room width in metres.
         height_m: ceiling height in metres.
         target: clean-air changes per hour; defaults to the registry's `smoke_clean_rate`.
+        input_id: `input.user` for the family's own room, `input.demo` for the example.
 
     Raises:
         CalculatorError: for non-finite, negative or zero dimensions or target.
@@ -39,14 +52,14 @@ def size_room(
             raise CalculatorError(f"{what} must be greater than zero")
     volume = length_m * width_m * height_m
     cadr = rate * volume
-    inputs = ("input.demo",)
+    inputs = (input_id,)
     volume_slot = render_slot(
         slot_id="room.volume",
         value=volume,
         unit="m³",
         rounding="round_cadr",
-        source_id="input.demo",
-        evidence_kind="simulated",
+        source_id=input_id,
+        evidence_kind=input_evidence(input_id),
         input_ids=inputs,
         uncertainty="unc.none",
     )

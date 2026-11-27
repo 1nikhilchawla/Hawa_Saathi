@@ -15,7 +15,8 @@
     "order_date": "order.date",
     "local_pm": "notice.pm",
     "pm_period": "notice.pm_period",
-    "help_number": "help.number"
+    "help_number": "help.number",
+    "station_km": "station.distance"
   },
   "explain": {
     "keep_fixed": {
@@ -209,8 +210,8 @@
     "replay_label": {
       "fact": "replay_f",
       "placeholders": [],
-      "en": "Historical replay: this notice describes a past day, not today.",
-      "hi": "ऐतिहासिक रीप्ले: यह सूचना बीते दिन के बारे में है, आज के बारे में नहीं।"
+      "en": "Recorded on a past day: this notice describes that day, not today.",
+      "hi": "पिछले दिन का रिकॉर्ड: यह सूचना उस दिन के बारे में है, आज के बारे में नहीं।"
     },
     "order_asof": {
       "fact": "order_f",
@@ -234,8 +235,16 @@
         "local_pm",
         "pm_period"
       ],
-      "en": "The Anand Vihar station recorded {local_pm} of PM2.5 for {pm_period}.",
-      "hi": "आनंद विहार स्टेशन ने {pm_period} के लिए {local_pm} PM2.5 दर्ज किया।"
+      "en": "The Anand Vihar station recorded {local_pm} of PM2.5 for {pm_period}, the latest hour on record at or before this time of day.",
+      "hi": "आनंद विहार स्टेशन ने {pm_period} के लिए {local_pm} PM2.5 दर्ज किया, जो दिन के इस समय तक का सबसे ताज़ा दर्ज घंटा है।"
+    },
+    "station_distance": {
+      "fact": "dist_f",
+      "placeholders": [
+        "station_km"
+      ],
+      "en": "This is the nearest station with data, about {station_km} away.",
+      "hi": "यह डेटा वाला सबसे नज़दीकी स्टेशन है, लगभग {station_km} दूर।"
     },
     "free_action": {
       "fact": "free_f",
@@ -252,8 +261,8 @@
   },
   "headlines": {
     "historical_update": {
-      "en": "Air update for residents (historical replay)",
-      "hi": "निवासियों के लिए हवा की जानकारी (ऐतिहासिक रीप्ले)"
+      "en": "Air update for residents (recorded on a past day)",
+      "hi": "निवासियों के लिए हवा की जानकारी (पिछले दिन का रिकॉर्ड)"
     },
     "neighbourhood_actions": {
       "en": "Simple steps for our neighbourhood",

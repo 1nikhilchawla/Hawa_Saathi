@@ -1,8 +1,10 @@
 /**
- * Today: lead with the answer (plan hero with both receipts), then the evidence (24-hour chart,
- * legal order), then more ways to cut smoke. Every number is a server slot or series value.
+ * Today: with no household yet, the onboarding call-to-action. Otherwise a greeting, the station
+ * hero (latest available reading with an honest status line), the plan hero with both receipts,
+ * the regional model card (never a station reading), the 24-hour chart, the legal order and more
+ * ways to cut smoke. Every number is a server slot or series value.
  */
-import { CalendarClock, Car, CookingPot, House, Leaf, Lock, RotateCcw, Shield, UserRound } from 'lucide-react';
+import { CalendarClock, Car, CookingPot, Globe, House, Leaf, Lock, RadioTower, RotateCcw, Shield, UserRound } from 'lucide-react';
 import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import {
   ApiError,
@@ -19,13 +21,16 @@ import {
 } from './api';
 import DayChart from './components/DayChart';
 import { RangeBar } from './components/RangeBar';
-import { SourcePills } from './components/SourcePill';
-import { Banner, Button, Card, Skeleton, StateChip, Toast, Toggle, ReceiptTile, SlotValue } from './components/ui';
-import { TAILORED_ACTIONS, actionText, boundaryText, formulaText, langAttr, orderText, reasonText, t } from './copy';
+import { SourcePill, SourcePills } from './components/SourcePill';
+import { Banner, Button, Card, Skeleton, StateChip, Toast, Toggle, ReceiptTile, SlotValue, type SourceOpener } from './components/ui';
+import { TAILORED_ACTIONS, actionText, boundaryText, formulaText, langAttr, orderText, rankReasonText, reasonText, t } from './copy';
+import { EN, Tx, useT } from './i18n';
+import { localityLabel } from './localities';
+import { ExampleBanner } from './Profile';
 import type { PinnableAction, ScreenProps } from './state';
 
 const SourceDrawer = lazy(() => import('./components/SourceDrawer'));
-type Opener = (source: Source, opener: HTMLButtonElement) => void;
+type Opener = SourceOpener;
 
 function receiptOf(plan: Plan, metric: string): Receipt | undefined {
   return plan.receipts.find((r) => r.metric === metric);
@@ -35,28 +40,29 @@ function slotOf(plan: Plan, id: string): Slot | undefined {
   return plan.slots.find((s) => s.id === id);
 }
 
-/** "How we calculated this": formula, sources, evidence, period and limitation. */
-function HowCalc({ receipt, onOpen }: { receipt: Receipt; onOpen: Opener }) {
+/** "How we calculated this": formula, exact evidence label, source IDs, period and limitation. */
+function HowCalc({ receipt }: { receipt: Receipt }) {
+  const tr = useT();
   return (
     <details className="how">
-      <summary>How we calculated this</summary>
+      <summary>{tr('How we calculated this')}</summary>
       <dl>
-        <dt>Method</dt>
-        <dd>{formulaText(receipt.metric)}</dd>
-        <dt>Sources</dt>
+        <dt>{tr('Method')}</dt>
+        <dd>{tr(formulaText(receipt.metric))}</dd>
+        <dt>{tr('Exact label')}</dt>
+        <dd lang="en">{receipt.evidence_kind}</dd>
+        <dt>{tr('Source ID')}</dt>
         <dd>
-          <SourcePills ids={receipt.source_ids} onOpen={onOpen} />
+          <code>{receipt.source_ids.join(', ')}</code>
         </dd>
-        <dt>Evidence</dt>
-        <dd>{receipt.evidence_kind}</dd>
         {receipt.period ? (
           <>
-            <dt>Period</dt>
+            <dt>{tr('Period')}</dt>
             <dd>{receipt.period}</dd>
           </>
         ) : null}
-        <dt>Limits</dt>
-        <dd>{boundaryText(receipt.boundary)}</dd>
+        <dt>{tr('Limits')}</dt>
+        <dd>{tr(boundaryText(receipt.boundary))}</dd>
       </dl>
     </details>
   );
@@ -64,6 +70,7 @@ function HowCalc({ receipt, onOpen }: { receipt: Receipt; onOpen: Opener }) {
 
 /** The tertiary "I can't change this" control, or the kept-as-is chip once used. */
 function CantChange({ action, pinned, onPin }: { action: PinnableAction; pinned: boolean; onPin: (a: PinnableAction) => void }) {
+  const tr = useT();
   if (pinned) {
     return (
       <span className="kept">
@@ -73,35 +80,72 @@ function CantChange({ action, pinned, onPin }: { action: PinnableAction; pinned:
   }
   return (
     <Button variant="tertiary" icon={Lock} onClick={() => onPin(action)}>
-      I can&apos;t change this
+      {tr("I can't change this")}
     </Button>
   );
 }
 
 function FreeTip({ plan }: { plan: Plan }) {
+  const tr = useT();
   if (!plan.free_action_id) return null;
   return (
     <div className="free-tip">
       <Leaf size={22} aria-hidden="true" />
       <p>
-        <span className="badge-free">Free</span>
-        {actionText(plan.free_action_id)}
+        <span className="badge-free">{tr('Free')}</span>
+        {tr(actionText(plan.free_action_id))}
       </p>
     </div>
   );
 }
 
+/** No household yet: the onboarding call-to-action instead of any plan. */
+function Onboarding({ dispatch, navigate, lang }: Pick<ScreenProps, 'dispatch' | 'navigate'> & { lang: 'en' | 'hi' | 'pa' }) {
+  const tr = useT();
+  return (
+    <>
+      <div className="page-head">
+        <h1>{t('navToday', lang)}</h1>
+        <p>{tr('Tell us where you live and what your day looks like, and Today shows when the air is lower for your errand.')}</p>
+      </div>
+      <section className="card onboard" aria-labelledby="onboard-h">
+        <h2 id="onboard-h">{tr('Set up your household first')}</h2>
+        <p className="section">{tr('Four short steps. Safety comes before any plan, and nothing is chosen for you.')}</p>
+        <div className="actions">
+          <Button variant="primary" icon={House} onClick={() => navigate('profile')}>
+            {tr('Set up my household')}
+          </Button>
+          <Button variant="tertiary" onClick={() => dispatch({ type: 'example' })}>
+            {t('tryExample', lang)}
+          </Button>
+        </div>
+        <p className="meta section">{tr('Your details stay in this tab.')}</p>
+      </section>
+    </>
+  );
+}
+
 /** The Today screen. */
-export default function Today({ state, dispatch, navigate }: ScreenProps) {
+export default function Today(props: ScreenProps) {
+  const { state, dispatch, navigate } = props;
+  if (!state.ready) return <Onboarding dispatch={dispatch} navigate={navigate} lang={state.request.profile.language} />;
+  return <Planned {...props} />;
+}
+
+function Planned({ state, dispatch, navigate }: ScreenProps) {
+  const tr = useT();
   const lang = state.request.profile.language;
   const [failure, setFailure] = useState<{ generation: number; kind: 'offline' | 'error' } | null>(null);
   const [fallback, setFallback] = useState<Plan | null>(null);
   const [conditions, setConditions] = useState<Conditions | null>(null);
   const [retry, setRetry] = useState(0);
   const [after, setAfter] = useState('');
-  const [room, setRoom] = useState(state.request.inputs.room ?? { length_m: '', width_m: '', height_m: '' });
+  const [room, setRoom] = useState(() => {
+    const dims = state.request.inputs.room;
+    return dims ? { length_m: dims.length_m, width_m: dims.width_m, height_m: dims.height_m } : { length_m: '', width_m: '', height_m: '' };
+  });
   const [why, setWhy] = useState<'idle' | 'loading'>('idle');
-  const [drawer, setDrawer] = useState<{ source: Source; opener: HTMLButtonElement } | null>(null);
+  const [drawer, setDrawer] = useState<{ source: Source; opener: HTMLButtonElement; evidence?: string | undefined } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const blocked = state.safety !== null && state.safety.state !== 'clear';
 
@@ -121,6 +165,8 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
           return;
         }
         setFailure({ generation, kind: 'offline' });
+        // The cached example plan is only a fallback for the example household, never for a family's own.
+        if (state.household !== 'example') return;
         try {
           setFallback(await fetchReplay());
         } catch {
@@ -128,7 +174,7 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
         }
       });
     return () => controller.abort();
-  }, [state.request, state.plan, state.generation, blocked, dispatch, retry]);
+  }, [state.request, state.plan, state.generation, state.household, blocked, dispatch, retry]);
 
   useEffect(() => {
     const { locality, mode, as_of } = state.request.context;
@@ -153,7 +199,7 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
             </Button>
           }
         >
-          Planning is paused for safety.
+          {tr('Planning is paused for safety.')}
         </Banner>
       </>
     );
@@ -163,7 +209,9 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
   const failed = failure?.generation === state.generation ? failure.kind : null;
   const loading = state.plan === null && failed === null;
   const pin = (action: PinnableAction) => dispatch({ type: 'pin', action });
-  const open: Opener = (source, opener) => setDrawer({ source, opener });
+  const open: Opener = (source, opener, evidence) => setDrawer({ source, opener, evidence });
+  const recordedOn = plan ? slotOf(plan, 'replay.date')?.display : undefined;
+  const place = localityLabel(state.request.profile.locality, lang) ?? '';
 
   async function explain() {
     if (!state.plan) return;
@@ -181,9 +229,18 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
   return (
     <>
       <div className="page-head">
-        <h1>{t('navToday', lang)}</h1>
+        <h1>{conditions ? t(`greeting_${conditions.greeting}`, lang) : t('navToday', lang)}</h1>
+        <p>{tr("Your household's air and routine in {place}", { place })}</p>
         {plan ? <PlanContext plan={plan} /> : null}
       </div>
+      {state.household === 'example' ? (
+        <ExampleBanner
+          onEnter={() => {
+            dispatch({ type: 'enter_details' });
+            navigate('profile');
+          }}
+        />
+      ) : null}
       {failed === 'offline' ? (
         <Banner tone="offline">{t('offline', lang)} Your changes will be recalculated when you are back online.</Banner>
       ) : null}
@@ -192,13 +249,14 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
           tone="error"
           action={
             <Button small variant="secondary" icon={RotateCcw} onClick={() => setRetry(retry + 1)}>
-              Try again
+              {tr('Try again')}
             </Button>
           }
         >
-          The plan could not be built. Check your inputs on Household.
+          {tr('The plan could not be built. Check your inputs on Household.')}
         </Banner>
       ) : null}
+      <StationHero conditions={conditions} place={place} onOpen={open} />
       {plan?.ranking?.reason_id.startsWith('latest_') ? <StaleBanner conditions={conditions} reason={plan.ranking.reason_id} /> : null}
       {loading && plan === null ? (
         <div aria-busy="true">
@@ -211,9 +269,9 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
       ) : null}
       {plan === null ? null : (
         <div aria-busy={loading}>
-          <section className="hero" aria-labelledby="hero-eyebrow">
+          <section className="hero section" aria-labelledby="hero-eyebrow">
             <p className="eyebrow" id="hero-eyebrow">
-              Your best move today
+              {tr('Your best move today')}
             </p>
             <Headline plan={plan} />
             <MissingHours plan={plan} />
@@ -223,13 +281,15 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
                   title={t('airBreathe', lang)}
                   receipt={receiptOf(plan, 'outdoor_contact')!}
                   sub={<BaselineLine receipt={receiptOf(plan, 'outdoor_contact')!} />}
+                  onOpen={open}
+                  recordedOn={recordedOn}
                 >
-                  <HowCalc receipt={receiptOf(plan, 'outdoor_contact')!} onOpen={open} />
+                  <HowCalc receipt={receiptOf(plan, 'outdoor_contact')!} />
                 </ReceiptTile>
               ) : null}
               {receiptOf(plan, 'errand_direct_pm25') ? (
-                <ReceiptTile title={t('pollutionRelease', lang)} receipt={receiptOf(plan, 'errand_direct_pm25')!}>
-                  <HowCalc receipt={receiptOf(plan, 'errand_direct_pm25')!} onOpen={open} />
+                <ReceiptTile title={t('pollutionRelease', lang)} receipt={receiptOf(plan, 'errand_direct_pm25')!} onOpen={open}>
+                  <HowCalc receipt={receiptOf(plan, 'errand_direct_pm25')!} />
                 </ReceiptTile>
               ) : null}
             </div>
@@ -238,9 +298,9 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
                 <Button
                   variant="primary"
                   icon={CalendarClock}
-                  onClick={() => setToast(`Planned for ${slotOf(plan, 'window.best')?.display ?? ''}`)}
+                  onClick={() => setToast(tr('Planned for {time}', { time: slotOf(plan, 'window.best')?.display ?? '' }))}
                 >
-                  Use this time
+                  {tr('Use this time')}
                 </Button>
               ) : null}
               <form
@@ -251,14 +311,14 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
                 }}
               >
                 <label className="field">
-                  <span>Only after</span>
+                  <span>{tr('Only after')}</span>
                   <input type="time" step={900} value={after} onChange={(e) => setAfter(e.target.value)} />
                 </label>
                 <Button variant="secondary" type="submit" disabled={after === ''}>
-                  Apply
+                  {tr('Apply')}
                 </Button>
                 <Button variant="tertiary" onClick={() => dispatch({ type: 'constraint', after: null })}>
-                  Clear
+                  {tr('Clear')}
                 </Button>
               </form>
               <CantChange action="errand" pinned={state.pinned.includes('errand')} onPin={pin} />
@@ -267,21 +327,26 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
             {state.pinned.includes('errand') ? <FreeTip plan={plan} /> : null}
             <div className="actions">
               <Button variant="tertiary" onClick={explain} loading={why === 'loading'} disabled={state.plan === null}>
-                {why === 'loading' ? t('loading', lang) : 'Explain this plan'}
+                {why === 'loading' ? t('loading', lang) : tr('Explain this plan')}
               </Button>
             </div>
             {state.explain ? <AiLines result={state.explain} onOpen={open} /> : null}
           </section>
+
+          {conditions ? <RegionalCard conditions={conditions} onOpen={open} /> : null}
 
           {plan.series.length > 0 && plan.markers ? (
             <Card
               id="chart-h"
               className="section"
               title={
-                <>
-                  Air at {plan.matched_station?.name.split(',')[0] ?? 'the station'} on{' '}
-                  {slotOf(plan, 'replay.date')?.display ?? plan.context.as_of} (hourly station readings)
-                </>
+                <Tx
+                  text="Outdoor particles by hour at {station} on {date} (recorded station readings)"
+                  parts={{
+                    station: <EN>{plan.matched_station?.name.split(',')[0] ?? ''}</EN>,
+                    date: <EN>{slotOf(plan, 'replay.date')?.display ?? plan.context.as_of}</EN>,
+                  }}
+                />
               }
             >
               <DayChart
@@ -297,36 +362,39 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
           <TailoredCard plan={plan} />
 
           <section className="section" aria-labelledby="more-h">
-            <h2 id="more-h">More ways to cut smoke</h2>
+            <h2 id="more-h">{tr('More ways to cut smoke')}</h2>
             <div className="grid-3">
-              <Card id="commute-h" level={3} icon={Car} title="Commute: share the ride that is already going">
+              <Card id="commute-h" level={3} icon={Car} title={tr('Commute: share the ride that is already going')}>
                 {state.pinned.includes('commute') ? (
                   <FreeTip plan={plan} />
                 ) : receiptOf(plan, 'trip_direct_pm25') ? (
                   <ReceiptTile
                     title={t('pollutionRelease', lang)}
                     receipt={receiptOf(plan, 'trip_direct_pm25')!}
-                    sub="Dedicated car leg replaced by a ride that was already going"
+                    sub={tr('Dedicated car leg replaced by a ride that was already going')}
+                    onOpen={open}
                   >
-                    <Toggle
-                      label="The car still went"
-                      checked={state.request.inputs.trip?.original_runs ?? false}
-                      onChange={(runs) => dispatch({ type: 'trip_runs', runs })}
-                    />
-                    <HowCalc receipt={receiptOf(plan, 'trip_direct_pm25')!} onOpen={open} />
+                    {state.request.inputs.trip ? (
+                      <Toggle
+                        label={tr('The car still went')}
+                        checked={state.request.inputs.trip.original_runs}
+                        onChange={(runs) => dispatch({ type: 'trip_runs', runs })}
+                      />
+                    ) : null}
+                    <HowCalc receipt={receiptOf(plan, 'trip_direct_pm25')!} />
                   </ReceiptTile>
                 ) : null}
                 <CantChange action="commute" pinned={state.pinned.includes('commute')} onPin={pin} />
               </Card>
-              <Card id="cook-h" level={3} icon={CookingPot} title="Cooking: the same meal on LPG">
+              <Card id="cook-h" level={3} icon={CookingPot} title={tr('Cooking: the same meal on LPG')}>
                 {state.pinned.includes('cooking') ? <FreeTip plan={plan} /> : <MealTile plan={plan} onOpen={open} lang={lang} />}
                 <CantChange action="cooking" pinned={state.pinned.includes('cooking')} onPin={pin} />
               </Card>
-              <Card id="indoor-h" level={3} icon={House} title="Indoors">
+              <Card id="indoor-h" level={3} icon={House} title={tr('Indoors')}>
                 <FreeTip plan={plan} />
-                <p className="meta section">{actionText('window_advice_withheld')}</p>
+                <p className="meta section">{tr(actionText('window_advice_withheld'))}</p>
                 <details className="how" open>
-                  <summary>Size a particle cleaner</summary>
+                  <summary>{tr('Size a particle cleaner')}</summary>
                   <form
                     className="inline-fields section"
                     onSubmit={(e) => {
@@ -336,7 +404,7 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
                   >
                     {(['length_m', 'width_m', 'height_m'] as const).map((key) => (
                       <label key={key} className="field">
-                        <span>{key === 'length_m' ? 'Length (m)' : key === 'width_m' ? 'Width (m)' : 'Height (m)'}</span>
+                        <span>{tr(key === 'length_m' ? 'Length (m)' : key === 'width_m' ? 'Width (m)' : 'Height (m)')}</span>
                         <input
                           inputMode="decimal"
                           pattern="[0-9]+(\.[0-9]+)?"
@@ -347,17 +415,18 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
                       </label>
                     ))}
                     <Button variant="secondary" type="submit">
-                      Size it
+                      {tr('Size it')}
                     </Button>
                   </form>
                   {receiptOf(plan, 'smoke_cadr') ? (
                     <div className="section">
                       <ReceiptTile
-                        title="Room sizer"
+                        title={tr('Room sizer')}
                         receipt={receiptOf(plan, 'smoke_cadr')!}
                         sub={<BaselineLine receipt={receiptOf(plan, 'smoke_cadr')!} />}
+                        onOpen={open}
                       >
-                        <HowCalc receipt={receiptOf(plan, 'smoke_cadr')!} onOpen={open} />
+                        <HowCalc receipt={receiptOf(plan, 'smoke_cadr')!} />
                       </ReceiptTile>
                     </div>
                   ) : null}
@@ -371,6 +440,7 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
         <Suspense fallback={null}>
           <SourceDrawer
             source={drawer.source}
+            evidence={drawer.evidence}
             onClose={() => {
               const opener = drawer.opener;
               setDrawer(null);
@@ -383,48 +453,158 @@ export default function Today({ state, dispatch, navigate }: ScreenProps) {
   );
 }
 
+/** Station short name and network, e.g. "Anand Vihar · DPCC". */
+function stationShort(name: string): string {
+  const network = name.split('-').at(-1)?.trim() ?? '';
+  return `${name.split(',')[0] ?? name} · ${network}`;
+}
+
+/** The station hero: latest available reading with its hour, source and an honest status line. */
+function StationHero({ conditions, place, onOpen }: { conditions: Conditions | null; place: string; onOpen: Opener }) {
+  const tr = useT();
+  if (conditions === null) return null;
+  const hero = conditions.hero;
+  if (conditions.station_state !== 'matched' || hero === null) {
+    return (
+      <section className="card station-hero" aria-labelledby="station-h">
+        <p className="eyebrow">
+          <RadioTower size={16} aria-hidden="true" /> Station
+        </p>
+        <h2 id="station-h">{tr('No station data for this locality yet')}</h2>
+        {conditions.station && conditions.station_distance ? (
+          <p className="meta">
+            <Tx
+              text="The nearest station with data, {station}, is {distance} away: too far to stand for {place}. The regional model below is an estimate for the wider area."
+              parts={{ station: <EN>{conditions.station}</EN>, distance: <SlotValue slot={conditions.station_distance} />, place }}
+            />
+          </p>
+        ) : (
+          <p className="meta">{tr('The regional model below is an estimate for the wider area.')}</p>
+        )}
+      </section>
+    );
+  }
+  const status =
+    hero.status === 'live'
+      ? tr('CPCB via OpenAQ · updated {age} ago', { age: hero.age ?? '' })
+      : tr(
+          conditions.live_feed
+            ? 'Showing recorded readings from {date}'
+            : 'Showing recorded readings from {date} · live station feed not connected',
+          { date: hero.recorded_on ?? '' },
+        );
+  return (
+    <section className="card station-hero" aria-labelledby="station-h">
+      <p className="eyebrow">
+        <RadioTower size={16} aria-hidden="true" /> {conditions.station ? <EN>{stationShort(conditions.station)}</EN> : ''}
+      </p>
+      <h2 id="station-h" className="station-hero__label">
+        {tr('PM2.5 at the station')}
+      </h2>
+      {hero.slot ? (
+        <p className="station-hero__value">
+          <SlotValue slot={hero.slot} />
+          <small lang="en">{hero.slot.period}</small>
+        </p>
+      ) : (
+        <p className="station-hero__value">
+          <small>{tr('No reading yet for this time of day.')}</small>
+        </p>
+      )}
+      {conditions.station_distance ? (
+        <p className="meta">
+          <Tx text="{distance} from {place}" parts={{ distance: <SlotValue slot={conditions.station_distance} />, place }} />
+        </p>
+      ) : null}
+      <p className="station-hero__status">{status}</p>
+      {hero.status === 'recorded' ? <p className="meta">{tr('Latest hour on record at or before this time of day.')}</p> : null}
+      <div className="tile__foot">
+        {hero.slot ? (
+          <SourcePill
+            id={hero.slot.source_id}
+            evidence={hero.slot.evidence_kind}
+            recordedOn={hero.recorded_on ?? undefined}
+            onOpen={onOpen}
+          />
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+/** The regional model card: clearly labelled, separate from station readings, never ranking unless QA passed. */
+function RegionalCard({ conditions, onOpen }: { conditions: Conditions; onOpen: Opener }) {
+  const tr = useT();
+  const regional = conditions.regional;
+  return (
+    <Card id="regional-h" className="section regional" icon={Globe} title={tr('Regional model (CAMS) · not a station reading')}>
+      {regional.state === 'available' && regional.current ? (
+        <>
+          <p className="regional__value">
+            <SlotValue slot={regional.current} />{' '}
+            <small>
+              <Tx text="valid {period}" parts={{ period: <EN>{regional.current.period}</EN> }} />
+            </small>
+          </p>
+          <p className="meta">
+            {tr(regional.rank_eligible ? 'Fresh station readings agree, so this may rank times.' : rankReasonText(regional.rank_reason))}
+          </p>
+          <div className="tile__foot">
+            <StateChip state="unknown" label="Model estimate" />
+            <SourcePill id={regional.source_id} evidence={regional.evidence_kind} onOpen={onOpen} />
+          </div>
+        </>
+      ) : (
+        <p className="meta">{tr('The regional model is not available right now. Station readings and Help are unaffected.')}</p>
+      )}
+    </Card>
+  );
+}
+
 function TailoredCard({ plan }: { plan: Plan }) {
+  const tr = useT();
   const items = plan.action_ids.filter((id) => TAILORED_ACTIONS.includes(id));
   if (items.length === 0) return null;
   return (
-    <Card id="tailored-h" className="section" icon={UserRound} title="For your household">
+    <Card id="tailored-h" className="section" icon={UserRound} title={tr('For your household')}>
       <ul className="stack-sm">
         {items.map((id) => (
-          <li key={id}>{actionText(id)}</li>
+          <li key={id}>{tr(actionText(id))}</li>
         ))}
       </ul>
-      <p className="meta section">Chosen from your answers about who lives here, the fuel you use, your rooms and your budget.</p>
+      <p className="meta section">{tr('Chosen from your answers about who lives here, the fuel you use, your rooms and your budget.')}</p>
     </Card>
   );
 }
 
 function PlanContext({ plan }: { plan: Plan }) {
+  const tr = useT();
   const date = slotOf(plan, 'replay.date');
+  if (plan.station_state !== 'matched') return <p className="meta">{tr('No station data for this locality yet')}</p>;
   return (
     <p className="meta">
-      {plan.context.mode === 'archive' ? 'Archived observation' : 'Latest data'}
+      {tr(plan.context.mode === 'archive' ? 'CPCB/DPCC station' : 'CPCB via OpenAQ')}
       {date ? (
         <>
           {' · '}
           <SlotValue slot={date} />
         </>
       ) : null}
-      {plan.matched_station ? ` · ${plan.matched_station.name}` : ' · no station mapped'}
-      {plan.context.mode === 'archive' ? ' · on this date' : ''}
     </p>
   );
 }
 
 function Headline({ plan }: { plan: Plan }) {
+  const tr = useT();
   const best = slotOf(plan, 'window.best');
   if (plan.ranking?.state === 'ranked' && best) {
     return (
       <h2 className="hero__title">
-        Move the errand to <SlotValue slot={best} />
+        <Tx text="Move the errand to {time}" parts={{ time: <SlotValue slot={best} /> }} />
       </h2>
     );
   }
-  return <h2 className="hero__title">{reasonText(plan.ranking?.reason_id ?? 'no_flexible_event')}</h2>;
+  return <h2 className="hero__title">{tr(reasonText(plan.ranking?.reason_id ?? 'no_flexible_event'))}</h2>;
 }
 
 function BaselineLine({ receipt }: { receipt: Receipt }) {
@@ -438,7 +618,7 @@ function BaselineLine({ receipt }: { receipt: Receipt }) {
   if (receipt.baseline_slot) {
     return (
       <>
-        for <SlotValue slot={receipt.baseline_slot} />
+        <Tx text="for {value}" parts={{ value: <SlotValue slot={receipt.baseline_slot} /> }} />
       </>
     );
   }
@@ -446,12 +626,13 @@ function BaselineLine({ receipt }: { receipt: Receipt }) {
 }
 
 function MissingHours({ plan }: { plan: Plan }) {
+  const tr = useT();
   const missing = plan.series.filter((p) => p.status === 'missing');
   if (missing.length === 0) return null;
   return (
     <p className="missing-note">
       {missing.map((p) => (
-        <span key={p.start}>{p.label}: no reading, not compared</span>
+        <span key={p.start}>{tr('{time}: no reading, not compared', { time: p.label })}</span>
       ))}
     </p>
   );
@@ -465,10 +646,14 @@ function MealTile({ plan, onOpen, lang }: { plan: Plan; onOpen: Opener; lang: 'e
     <ReceiptTile
       title={t('pollutionRelease', lang)}
       receipt={meal}
+      onOpen={onOpen}
       sub={
         range && meal.low_slot && meal.high_slot ? (
           <>
-            per meal · range <SlotValue slot={meal.low_slot} /> to <SlotValue slot={meal.high_slot} />
+            <Tx
+              text="per meal · range {low} to {high}"
+              parts={{ low: <SlotValue slot={meal.low_slot} />, high: <SlotValue slot={meal.high_slot} /> }}
+            />
           </>
         ) : undefined
       }
@@ -476,26 +661,27 @@ function MealTile({ plan, onOpen, lang }: { plan: Plan; onOpen: Opener; lang: 'e
       {range && meal.low_slot && meal.high_slot && meal.delta_slot ? (
         <RangeBar low={meal.low_slot} central={meal.delta_slot} high={meal.high_slot} />
       ) : null}
-      <HowCalc receipt={meal} onOpen={onOpen} />
+      <HowCalc receipt={meal} />
     </ReceiptTile>
   );
 }
 
 function OrderStrip({ plan }: { plan: Plan }) {
+  const tr = useT();
   const order = plan.order;
   if (!order) return null;
   const date = order.slots.find((s) => s.id === 'order.date');
   const aqi = order.slots.find((s) => s.id === 'order.aqi');
   const checked = order.slots.find((s) => s.id === 'order.checked');
   return (
-    <section className="order-strip" aria-label="Legal order on this date">
+    <section className="order-strip" aria-label={tr('Legal order on this date')}>
       <Shield size={22} aria-hidden="true" />
       <p className="order-strip__text">
-        {orderText(order.status)}
+        {tr(orderText(order.status))}
         {date ? (
           <>
-            {' · order of '}
-            <SlotValue slot={date} />
+            {' · '}
+            <Tx text="order of {date}" parts={{ date: <SlotValue slot={date} /> }} />
           </>
         ) : null}
         {aqi ? (
@@ -507,12 +693,12 @@ function OrderStrip({ plan }: { plan: Plan }) {
       </p>
       {order.signed_url ? (
         <a href={order.signed_url} rel="noreferrer noopener" target="_blank">
-          View signed order
+          {tr('View signed order')}
         </a>
       ) : null}
       {checked ? (
         <span className="meta">
-          last verified <SlotValue slot={checked} />
+          <Tx text="last verified {date}" parts={{ date: <SlotValue slot={checked} /> }} />
         </span>
       ) : null}
     </section>
@@ -520,24 +706,26 @@ function OrderStrip({ plan }: { plan: Plan }) {
 }
 
 function StaleBanner({ conditions, reason }: { conditions: Conditions | null; reason: string }) {
+  const tr = useT();
   const last = conditions?.hours?.at(-1);
   return (
     <Banner tone="warn">
-      {last?.slot.period ? `Showing the last reading from ${last.slot.period}. ` : ''}
-      {reasonText(reason)}
+      {last?.slot.period ? `${tr('Showing the last reading from {period}.', { period: last.slot.period })} ` : ''}
+      {tr(reasonText(reason))}
     </Banner>
   );
 }
 
 /** Rendered AI or template lines with their mode tag and source pills. */
 export function AiLines({ result, onOpen, tag }: { result: AIResult; onOpen?: Opener; tag?: ReactNode }) {
+  const tr = useT();
   const label =
     tag ??
     (result.mode === 'model'
-      ? 'AI-written · numbers checked by the app'
+      ? 'AI-written · checked'
       : result.mode === 'abstained'
         ? "We don't have a reliable source for that"
-        : `Standard template${result.reason ? ` (${result.reason})` : ''}`);
+        : 'Checked answer');
   return (
     <div className={`card section ${result.mode === 'abstained' ? 'answer--abstain' : ''}`} aria-live="polite">
       <p>
@@ -555,7 +743,7 @@ export function AiLines({ result, onOpen, tag }: { result: AIResult; onOpen?: Op
       </div>
       {result.citations.length > 0 ? (
         <div className="section">
-          <p className="meta">Sources</p>
+          <p className="meta">{tr('Sources')}</p>
           {onOpen ? <SourcePills ids={result.citations} onOpen={onOpen} /> : <p className="meta">sources {result.citations.join(', ')}</p>}
         </div>
       ) : null}

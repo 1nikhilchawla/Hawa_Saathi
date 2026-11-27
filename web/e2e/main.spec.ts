@@ -1,24 +1,35 @@
 import { expect, test, type Page } from '@playwright/test';
 
-async function today(page: Page) {
-  // A reload clears in-memory household state (including a past emergency).
+async function exampleToday(page: Page) {
+  // A reload clears in-memory household state (including a past emergency), so load the example.
   await page.goto('/#/today');
   await page.reload();
+  await page.getByRole('button', { name: 'Try an example household' }).click();
   await expect(page.getByRole('article', { name: 'Air you breathe' })).toBeVisible();
 }
 
-test('E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return', async ({ page, context }) => {
-  // Household on the replay day, no danger: walk the four steps.
+test('E01 onboarding, example household, receipts, constraint, pin, swaps, RWA, emergency exit and offline return', async ({
+  page,
+  context,
+}) => {
+  // First visit: a blank setup with nothing chosen, and the example option.
   await page.goto('/#/profile');
   await expect(page.getByRole('heading', { level: 1, name: 'My household' })).toBeVisible();
-  await expect(page.locator('.topbar').getByText(/Historical replay/)).toBeVisible();
-  for (let i = 0; i < 3; i += 1) await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Build my plan' }).click();
+  await expect(page.locator('.topbar').getByText(/Recorded on 12 Nov 2026/)).toBeVisible();
+  await expect(page.getByLabel('Locality')).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  await page.goto('/#/today');
+  await expect(page.getByRole('heading', { level: 2, name: 'Set up your household first' })).toBeVisible();
+  await page.getByRole('button', { name: 'Try an example household' }).click();
 
-  // Archive, ranked window and the two receipts.
+  // Example household on the recorded day: banner, station hero, ranked window and the two receipts.
   const hero = page.getByRole('region', { name: 'Your best move today' });
   await expect(page.getByRole('article', { name: 'Air you breathe' })).toBeVisible();
-  await expect(page.getByText('Archived observation · 12 Nov 2026 · Anand Vihar, Delhi - DPCC · on this date')).toBeVisible();
+  await expect(page.getByText(/Example household — replace with yours/)).toBeVisible();
+  await expect(page.getByText('CPCB/DPCC station · 12 Nov 2026', { exact: true }).first()).toBeVisible();
+  const station = page.getByRole('region', { name: 'PM2.5 at the station' });
+  await expect(station).toContainText('Showing recorded readings from 12 Nov 2026 · live station feed not connected');
+  await expect(page.getByRole('region', { name: 'Regional model (CAMS) · not a station reading' })).toBeVisible();
   await expect(hero.getByRole('heading', { name: 'Move the errand to 12:00–12:30' })).toBeVisible();
   const air = page.getByRole('article', { name: 'Air you breathe' });
   await expect(air).toContainText('25.5 µg·h/m³ less');
@@ -51,35 +62,59 @@ test('E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency
 
   // Grounded question.
   await page.getByRole('link', { name: 'Ask', exact: true }).click();
-  await page.getByRole('button', { name: 'Paudhe se dhuaan saaf?' }).click();
+  await page.getByRole('button', { name: 'Paudhe se dhuaan saaf hota hai kya?' }).click();
   await expect(page.getByText(/houseplants clean room air far too slowly/)).toBeVisible();
+  await expect(page.getByText('Checked answer')).toBeVisible();
 
-  // RWA notice preview from public facts.
+  // RWA notice preview from ticked public facts.
   await page.getByRole('link', { name: 'RWA notice' }).click();
-  await page.getByRole('button', { name: 'Draft preview' }).click();
-  await expect(page.getByText(/Historical replay: this notice describes a past day/)).toBeVisible();
-  await expect(page.getByText(/188 µg\/m³ of PM2\.5 for 12:00–13:00/)).toBeVisible();
+  await page.getByLabel('Locality').selectOption('anand_vihar');
+  await page.getByRole('button', { name: 'Draft notice' }).click();
+  await expect(page.getByText(/Recorded on a past day: this notice describes that day/)).toBeVisible();
+  // F8: the notice uses Today's reading rule, so its hour follows the clock on the recorded day.
+  await expect(
+    page.getByText(
+      /The Anand Vihar station recorded \d+ µg\/m³ of PM2\.5 for \d{2}:00–\d{2}:00, 12 Nov 2026, the latest hour on record at or before this time of day\./,
+    ),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy notice' })).toBeVisible();
 
-  // Emergency: a burning angithi pre-empts everything (the tile unmounts as Help opens).
+  // A hazard typed into Ask goes straight to Help.
+  await page.getByRole('link', { name: 'Ask', exact: true }).click();
+  await page.getByLabel('Your question').fill('kamre mein angeethi jal rahi hai, sabko chakkar aa raha hai');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Move everyone into fresh air now.');
+
+  // Emergency from the family's own answers, then the confirmed exit.
   await page.getByRole('link', { name: 'Household' }).click();
+  await page.getByRole('button', { name: 'Enter my details' }).click();
+  await page.getByLabel('Locality').selectOption('karkarduma');
+  await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByLabel('Angithi / charcoal').click();
   const alert = page.getByRole('alert');
-  await expect(alert).toBeFocused();
+  await expect(alert.getByRole('heading', { level: 2 })).toBeFocused();
   await expect(alert).toContainText('Move everyone into fresh air now. Call 112 from outside.');
   await expect(alert.getByRole('link', { name: /Call 112/ })).toHaveAttribute('href', 'tel:112');
+  await page.getByRole('button', { name: 'Leave safety help' }).click();
+  await expect(page.getByLabel(/Not sure/)).toBeChecked();
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(alert.getByRole('heading', { level: 2 })).toBeFocused();
+  await page.getByRole('button', { name: 'Leave safety help' }).click();
+  await page.getByLabel('Yes').check();
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'My household' })).toBeVisible();
 
-  // Offline return (R31): shell, saved replay and Help come from the service worker.
-  await today(page);
+  // Offline return (R31): shell, the saved example plan and Help come from the service worker.
+  await exampleToday(page);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  await page.reload();
-  await today(page);
+  await exampleToday(page);
   await context.setOffline(true);
   await page.reload();
+  await page.getByRole('button', { name: 'Try an example household' }).click();
   await expect(page.getByText(/You are offline/).first()).toBeVisible();
-  await expect(page.getByText(/Archived observation · 12 Nov 2026/)).toBeVisible();
+  await expect(page.getByText('CPCB/DPCC station · 12 Nov 2026', { exact: true }).first()).toBeVisible();
   await page.goto('/#/help');
   await expect(
     page.getByText(

@@ -1,5 +1,8 @@
 # Hawa Saathi task runner. Functional targets run offline; only bootstrap reaches the network.
 UV ?= uv
+# `make demo` binds here; a host such as Render sets DEMO_HOST=0.0.0.0 and its own PORT.
+DEMO_HOST ?= 127.0.0.1
+PORT ?= 8000
 ifeq ($(OS),Windows_NT)
 NPM ?= npm.cmd
 NPX ?= npx.cmd
@@ -57,8 +60,13 @@ lighthouse: web-build
 fixtures:
 	$(UV) run python tools/check_repo.py --write-fixtures
 
-demo: web-build
-	$(UV) run uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+# Serves the built app; builds web/dist first only when it is missing (a deploy image ships it
+# prebuilt and has no Node). After editing web/src, run `make web-build` before `make demo`.
+demo: web/dist/index.html
+	$(UV) run uvicorn app.main:app --host $(DEMO_HOST) --port $(PORT) --workers 1 --no-server-header
+
+web/dist/index.html:
+	cd web && $(NPM) run build
 
 bench:
 	$(UV) run python tools/bench.py

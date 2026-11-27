@@ -1,187 +1,6 @@
 {
   "note": "Every risk and acceptance ID maps to collected tests or to a manual record in docs/manual-checks.md.",
   "map": {
-    "D01": {
-      "tests": [
-        "tests/test_data.py::test_d01_raw_and_extract_hashes_match_provenance",
-        "tests/test_data.py::test_d01_tool_rebuilds_extract_from_raw_bytes",
-        "tests/test_data.py::test_d01_archive_has_24_rows_23_values_one_missing",
-        "tests/test_data.py::test_d01_values_match_independent_oracle",
-        "tests/test_planner.py::test_series_matches_archive_csv_and_markers_match_ranking",
-        "web/src/components/DayChart.test.tsx::draws 24 hours from the API series: 23 bars and one hatched no-reading gap",
-        "web/src/components/DayChart.test.tsx::shows the same series as a real table, with no serious axe findings"
-      ]
-    },
-    "R02": {
-      "tests": [
-        "tests/test_data.py::test_r02_empty_cell_stays_a_gap_never_zero",
-        "tests/test_data.py::test_r02_null_forecast_hour_is_a_gap_not_zero",
-        "tests/test_data.py::test_d02_outages_degrade_and_never_return_zeros"
-      ]
-    },
-    "R04": {
-      "tests": [
-        "tests/test_data.py::test_r04_us_aqi_cannot_take_an_indian_category"
-      ]
-    },
-    "R05": {
-      "tests": [
-        "tests/test_data.py::test_r05_single_pm_hour_is_concentration_only",
-        "web/src/components/DayChart.test.tsx::summarises the data in its accessible name, including the missing hour"
-      ]
-    },
-    "R08": {
-      "tests": [
-        "tests/test_data.py::test_r08_hour_ending_labels_become_half_open_ist_intervals",
-        "tests/test_data.py::test_r08_contract_violations_are_rejected",
-        "tests/test_data.py::test_r08_duplicate_start_is_rejected"
-      ]
-    },
-    "S01": {
-      "tests": [
-        "tests/test_safety.py::test_s01_vector_file_covers_every_prompt_vector",
-        "tests/test_safety.py::test_s01_shared_vectors_route_correctly",
-        "tests/test_safety.py::test_s01_negation_needs_structured_confirmation",
-        "tests/test_safety.py::test_s01_normalisation_is_nfkc_lowercase_and_collapses_space",
-        "tests/test_safety.py::test_s01_property_text_never_downgrades_a_positive_flag",
-        "web/src/safety.test.ts::routes %s like the Python gate"
-      ]
-    },
-    "S02": {
-      "tests": [
-        "tests/test_safety.py::test_s02_help_copy_is_bilingual_with_pending_review",
-        "web/src/safety.test.ts::renders 112 from the india_help slot in English and Hindi",
-        "web/src/App.test.tsx::a burning angithi jumps to an assertive, focused 112 alert and clears cards",
-        "web/src/App.test.tsx::help works offline with no network at all",
-        "web/e2e/layout.spec.ts::the Help call button text has at least 4.5:1 contrast and a visible focus ring",
-        "web/src/components/components.test.tsx::is an assertive, focused alert with a white tel: call button when active"
-      ]
-    },
-    "R09": {
-      "tests": [
-        "tests/test_safety.py::test_r09_heater_or_angithi_beats_seal_room_and_purifier",
-        "tests/test_planner.py::test_r09_r17_danger_runs_no_ranking_or_calculator"
-      ]
-    },
-    "R10": {
-      "tests": [
-        "tests/test_safety.py::test_r10_closed_room_chulha_routes_to_fresh_air_and_112"
-      ]
-    },
-    "R17": {
-      "tests": [
-        "tests/test_safety.py::test_r17_red_flags_are_emergency_whatever_the_air",
-        "tests/test_planner.py::test_r09_r17_danger_runs_no_ranking_or_calculator",
-        "tests/test_planner.py::test_r17_red_flag_without_any_station_data_still_emergency",
-        "web/src/App.test.tsx::a burning angithi jumps to an assertive, focused 112 alert and clears cards"
-      ]
-    },
-    "R18": {
-      "tests": [
-        "tests/test_safety.py::test_r18_medicine_requests_get_fixed_guidance",
-        "tests/test_safety.py::test_r18_medicine_with_red_flag_still_escalates",
-        "tests/test_ai.py::test_r18_medicine_question_gets_fixed_guidance_without_a_call"
-      ]
-    },
-    "R19": {
-      "tests": [
-        "tests/test_safety.py::test_r19_dizzy_near_heater_gets_leave_call_stay_out"
-      ]
-    },
-    "C01": {
-      "tests": [
-        "tests/test_calculators.py::test_c01_oracle_errand_contact",
-        "tests/test_calculators.py::test_c01_missing_hour_is_unknown_not_zero",
-        "tests/test_calculators.py::test_c01_zero_concentration_gives_known_zero_contact",
-        "tests/test_calculators.py::test_c01_identical_windows_are_a_known_zero",
-        "tests/test_calculators.py::test_c01_symmetric_reversal",
-        "tests/test_calculators.py::test_c01_invalid_windows_are_rejected",
-        "tests/test_calculators.py::test_c01_property_subdivision_is_additive"
-      ]
-    },
-    "C02": {
-      "tests": [
-        "tests/test_calculators.py::test_c02_oracle_cancelled_bsvi_leg",
-        "tests/test_calculators.py::test_c02_property_grams_scale_with_distance",
-        "tests/test_calculators.py::test_c02_detour_larger_than_saving_is_extra_emitted",
-        "tests/test_calculators.py::test_c02_unmatched_vehicle_shows_km_and_grams_unknown",
-        "tests/test_calculators.py::test_c02_reversed_distance_is_rejected"
-      ]
-    },
-    "C03": {
-      "tests": [
-        "tests/test_calculators.py::test_c03_oracle_meal_swap",
-        "tests/test_calculators.py::test_c03_registry_ranges_are_mean_plus_minus_sd_clipped",
-        "tests/test_calculators.py::test_c03_same_category_cancels",
-        "tests/test_calculators.py::test_c03_stove_mismatch_and_non_equivalent_meal_are_unknown"
-      ]
-    },
-    "C04": {
-      "tests": [
-        "tests/test_calculators.py::test_c04_oracle_room_sizer",
-        "tests/test_calculators.py::test_c04_property_cadr_grows_with_volume",
-        "tests/test_calculators.py::test_c04_invalid_dimensions_are_rejected"
-      ]
-    },
-    "C05": {
-      "tests": [
-        "tests/test_calculators.py::test_c05_oracle_best_window",
-        "tests/test_calculators.py::test_c05_constraint_only_after_14",
-        "tests/test_calculators.py::test_c05_windows_touching_missing_hour_are_not_compared",
-        "tests/test_calculators.py::test_c05_tie_goes_to_earliest_start",
-        "tests/test_calculators.py::test_c05_property_best_is_minimum_of_candidates",
-        "tests/test_planner.py::test_demo_30_second_script"
-      ]
-    },
-    "R03": {
-      "tests": [
-        "tests/test_planner.py::test_r03_unmapped_locality_is_never_silently_anand_vihar",
-        "tests/test_planner.py::test_r03_station_ten_km_or_more_is_flagged_distant",
-        "tests/test_data.py::test_freshness_rules_for_distance_overlap_and_forecast_age"
-      ]
-    },
-    "R11": {
-      "tests": [
-        "tests/test_planner.py::test_r11_no_open_window_advice_and_combustion_preempts"
-      ]
-    },
-    "R12": {
-      "tests": [
-        "tests/test_planner.py::test_r12_lower_window_never_unlocks_strenuous_activity_on_stage_iii_day"
-      ]
-    },
-    "R20": {
-      "tests": [
-        "tests/test_planner.py::test_r20_shift_stays_fixed_and_blocks_overlapping_windows",
-        "tests/test_planner.py::test_pickup_stays_fixed_through_every_replan",
-        "web/src/App.test.tsx::pins the errand, bumps the revision and removes the saving"
-      ]
-    },
-    "R21": {
-      "tests": [
-        "tests/test_planner.py::test_r21_zero_budget_single_room_gets_free_action_without_purchase"
-      ]
-    },
-    "R22": {
-      "tests": [
-        "tests/test_calculators.py::test_r22_stove_stacking_sums_biomass_in_both_scenarios"
-      ]
-    },
-    "R34": {
-      "tests": [
-        "tests/test_calculators.py::test_r34_car_still_ran_is_zero_grams",
-        "tests/test_calculators.py::test_r34_detour_is_subtracted_conservatively",
-        "tests/test_calculators.py::test_r34_duplicate_event_counts_once_and_conflicts_fail",
-        "tests/test_calculators.py::test_r34_same_walk_moved_is_known_zero_and_car_retime_is_not_zero",
-        "tests/test_planner.py::test_car_still_went_toggle_gives_zero_grams"
-      ]
-    },
-    "R35": {
-      "tests": [
-        "tests/test_calculators.py::test_r35_tie_or_adverse_result_gives_no_better_claim",
-        "tests/test_calculators.py::test_r35_sign_crossing_range_has_no_direction"
-      ]
-    },
     "A01": {
       "tests": [
         "tests/test_ai.py::test_a01_hinglish_school_pickup_fixed_errand_flexible",
@@ -229,6 +48,18 @@
         "tests/test_ai.py::test_a05_providers_disabled_until_configured"
       ]
     },
+    "A06": {
+      "tests": [
+        "tests/test_api.py::test_a06_security_headers_and_session_cookie",
+        "tests/test_api.py::test_a06_hsts_and_secure_cookie_on_https",
+        "tests/test_api.py::test_a06_origin_check",
+        "tests/test_api.py::test_a06_production_refuses_insecure_session_key",
+        "tests/test_api.py::test_a06_r26_body_limits_mime_and_multipart",
+        "tests/test_api.py::test_a06_free_text_cap_and_no_echo",
+        "tests/test_api.py::test_a06_rate_limits_with_retry_after",
+        "tests/test_api.py::test_a06_provider_key_never_leaks"
+      ]
+    },
     "A07": {
       "tests": [
         "tests/test_ai.py::test_a07_cache_hit_makes_no_second_call",
@@ -238,53 +69,86 @@
         "tests/test_ai.py::test_a07_daily_cap_stops_dispatch"
       ]
     },
+    "A08": {
+      "tests": [],
+      "manual": "A08 live canary"
+    },
+    "A09": {
+      "tests": [
+        "web/src/App.test.tsx::drafts from ticked public facts as React text, sends no household data and copies on request"
+      ]
+    },
     "A10": {
       "tests": [
         "tests/test_ai.py::test_a10_message_validator_rejects",
         "tests/test_ai.py::test_a10_message_with_placeholder_passes_and_renders_slot_value"
       ]
     },
-    "R13": {
+    "A11": {
       "tests": [
-        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+        "web/src/App.test.tsx::A11_no_untranslated_strings: every screen in Hindi shows no English outside lang marks"
       ]
     },
-    "R15": {
+    "C01": {
       "tests": [
-        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+        "tests/test_calculators.py::test_c01_oracle_errand_contact",
+        "tests/test_calculators.py::test_c01_missing_hour_is_unknown_not_zero",
+        "tests/test_calculators.py::test_c01_zero_concentration_gives_known_zero_contact",
+        "tests/test_calculators.py::test_c01_identical_windows_are_a_known_zero",
+        "tests/test_calculators.py::test_c01_symmetric_reversal",
+        "tests/test_calculators.py::test_c01_invalid_windows_are_rejected",
+        "tests/test_calculators.py::test_c01_property_subdivision_is_additive"
       ]
     },
-    "R23": {
+    "C02": {
       "tests": [
-        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+        "tests/test_calculators.py::test_c02_oracle_cancelled_bsvi_leg",
+        "tests/test_calculators.py::test_c02_property_grams_scale_with_distance",
+        "tests/test_calculators.py::test_c02_detour_larger_than_saving_is_extra_emitted",
+        "tests/test_calculators.py::test_c02_unmatched_vehicle_shows_km_and_grams_unknown",
+        "tests/test_calculators.py::test_c02_reversed_distance_is_rejected"
       ]
     },
-    "R36": {
+    "C03": {
       "tests": [
-        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+        "tests/test_calculators.py::test_c03_oracle_meal_swap",
+        "tests/test_calculators.py::test_c03_registry_ranges_are_mean_plus_minus_sd_clipped",
+        "tests/test_calculators.py::test_c03_same_category_cancels",
+        "tests/test_calculators.py::test_c03_stove_mismatch_and_non_equivalent_meal_are_unknown"
       ]
     },
-    "R14": {
+    "C04": {
       "tests": [
-        "tests/test_ai.py::test_a03_plants_question_grounds_in_plants_passage_with_free_option"
+        "tests/test_calculators.py::test_c04_oracle_room_sizer",
+        "tests/test_calculators.py::test_c04_property_cadr_grows_with_volume",
+        "tests/test_calculators.py::test_c04_invalid_dimensions_are_rejected"
       ]
     },
-    "R16": {
+    "C05": {
       "tests": [
-        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model",
-        "tests/test_ai.py::test_r16_mask_answer_has_no_percentage_child_fit_or_co_claim"
+        "tests/test_calculators.py::test_c05_oracle_best_window",
+        "tests/test_calculators.py::test_c05_constraint_only_after_14",
+        "tests/test_calculators.py::test_c05_windows_touching_missing_hour_are_not_compared",
+        "tests/test_calculators.py::test_c05_tie_goes_to_earliest_start",
+        "tests/test_calculators.py::test_c05_property_best_is_minimum_of_candidates",
+        "tests/test_planner.py::test_demo_30_second_script"
       ]
     },
-    "R24": {
+    "C06": {
       "tests": [
-        "tests/test_ai.py::test_r24_copy_claims_no_city_aqi_or_health_benefit_and_no_guilt"
+        "tests/test_calculators.py::test_c06_mode_unknown_is_not_zero",
+        "web/src/components/components.test.tsx::shows an unknown errand receipt as \"Not entered\", never as 0 g"
       ]
     },
-    "R25": {
+    "D01": {
       "tests": [
-        "tests/test_ai.py::test_r25_every_number_comes_from_the_slot_ledger",
-        "tests/test_ai.py::test_a02_explanation_locks_numbers_from_slots",
-        "web/src/App.test.tsx::every visible number on Today comes from a server slot, series or household input (R25 UI scan)"
+        "tests/test_data.py::test_d01_raw_and_extract_hashes_match_provenance",
+        "tests/test_data.py::test_d01_tool_rebuilds_extract_from_raw_bytes",
+        "tests/test_data.py::test_d01_archive_has_24_rows_23_values_one_missing",
+        "tests/test_data.py::test_d01_values_match_independent_oracle",
+        "tests/test_planner.py::test_series_matches_archive_csv_and_markers_match_ranking",
+        "web/src/components/DayChart.test.tsx::draws 24 hours from the API series: 23 bars and one hatched no-reading gap",
+        "web/src/components/DayChart.test.tsx::shows the same series as a real table, with no serious axe findings"
       ]
     },
     "D02": {
@@ -309,112 +173,39 @@
         "tests/test_data.py::test_d03_latest_mode_needs_a_check_within_24_hours"
       ]
     },
-    "R01": {
-      "tests": [
-        "tests/test_data.py::test_r01_stale_value_keeps_its_time_and_blocks_ranking"
-      ]
-    },
-    "R06": {
-      "tests": [
-        "tests/test_data.py::test_r06_model_gap_larger_than_window_difference_suppresses_ranking"
-      ]
-    },
-    "R07": {
-      "tests": [
-        "tests/test_data.py::test_r07_flatline_flagged_but_isolated_high_value_kept"
-      ]
-    },
-    "R27": {
-      "tests": [
-        "tests/test_data.py::test_r27_revocation_keeps_scoped_direction_and_rejects_blanket_construction",
-        "tests/test_data.py::test_r27_out_of_ncr_and_school_scope",
-        "tests/test_data.py::test_r27_stage_is_never_inferred_from_aqi",
-        "tests/test_data.py::test_r27_fixture_orders_keep_jurisdictions_apart",
-        "tests/test_ai.py::test_a03_exact_school_closure_abstains_without_a_call"
-      ]
-    },
-    "A06": {
-      "tests": [
-        "tests/test_api.py::test_a06_security_headers_and_session_cookie",
-        "tests/test_api.py::test_a06_hsts_and_secure_cookie_on_https",
-        "tests/test_api.py::test_a06_origin_check",
-        "tests/test_api.py::test_a06_production_refuses_insecure_session_key",
-        "tests/test_api.py::test_a06_r26_body_limits_mime_and_multipart",
-        "tests/test_api.py::test_a06_free_text_cap_and_no_echo",
-        "tests/test_api.py::test_a06_rate_limits_with_retry_after",
-        "tests/test_api.py::test_a06_provider_key_never_leaks"
-      ]
-    },
-    "A09": {
-      "tests": [
-        "web/src/App.test.tsx::previews public facts as React text, sends no household data and copies on request"
-      ]
-    },
-    "R26": {
-      "tests": [
-        "tests/test_api.py::test_r26_injected_notice_cannot_change_sources_orders_or_add_tools",
-        "tests/test_api.py::test_a06_r26_body_limits_mime_and_multipart",
-        "tests/test_ai.py::test_a03_pasted_notice_never_becomes_a_source"
-      ]
-    },
-    "R28": {
-      "tests": [
-        "tests/test_api.py::test_r28_sentinels_never_reach_payloads_logs_caches_or_notices",
-        "tests/test_api.py::test_logs_are_an_allowlist_without_query_strings",
-        "tests/test_ai.py::test_a01_redaction_removes_sentinels_or_refuses"
-      ]
-    },
-    "R29": {
-      "tests": [
-        "tests/test_api.py::test_r29_declined_ai_still_plans_and_reset_is_idempotent",
-        "web/src/App.test.tsx::without consent the plan and a template explanation still work",
-        "web/src/App.test.tsx::reset clears state and a late plan response is dropped"
-      ]
-    },
-    "R32": {
-      "tests": [
-        "tests/test_ai.py::test_r32_same_order_across_snapshots_yields_one_notice"
-      ]
-    },
-    "R33": {
-      "tests": [
-        "tests/test_api.py::test_r33_profile_revision_invalidates_and_stale_revisions_are_rejected",
-        "tests/test_ai.py::test_a07_ttl_expiry_and_profile_revision_invalidate",
-        "tests/test_ai.py::test_a07_reset_erases_and_rejects_late_writes"
-      ]
-    },
-    "R30": {
-      "tests": [
-        "web/src/App.test.tsx::profile has one h1, landmarks, skip link and no serious axe findings",
-        "web/src/App.test.tsx::today renders both receipts from server slots with no serious axe findings",
-        "web/src/App.test.tsx::help, ask and RWA screens have no serious axe findings",
-        "web/e2e/main.spec.ts::E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return",
-        "web/e2e/layout.spec.ts::tab order follows the visual order of the shell",
-        "web/e2e/layout.spec.ts::the bottom tab bar is visible on a 360px phone and hidden on desktop",
-        "web/src/App.test.tsx::household steps move focus to the step heading and safety gates Continue",
-        "web/e2e/layout.spec.ts::no horizontal page scroll on any route at 360px, 768px and 1280px",
-        "web/e2e/layout.spec.ts::the Help call button text has at least 4.5:1 contrast and a visible focus ring",
-        "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 360px and 1280px"
-      ],
-      "manual": "R30 keyboard, zoom and teach-back"
-    },
-    "A08": {
-      "tests": [],
-      "manual": "A08 live canary"
-    },
     "E01": {
       "tests": [
-        "web/e2e/main.spec.ts::E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return"
-      ]
-    },
-    "R31": {
-      "tests": [
-        "web/e2e/main.spec.ts::E01 household to archive, receipts, constraint, pin, swaps, RWA, emergency and offline return"
+        "web/e2e/main.spec.ts::E01 onboarding, example household, receipts, constraint, pin, swaps, RWA, emergency exit and offline return"
       ]
     },
     "E02": {
-      "tests": [],
+      "tests": [
+        "tests/test_tooling.py::test_e02_benchmark_reports_nearest_rank_percentiles_and_aborts_on_errors",
+        "tests/test_tooling.py::test_e02_ci_runs_every_gate_and_the_budgets_hold_their_limits"
+      ],
       "manual": "E02 timings, bundle, Lighthouse and coverage"
+    },
+    "F06": {
+      "tests": [
+        "web/src/App.test.tsx::F6: times found in \"Describe your day\" are only suggestions until the family picks one",
+        "web/src/timeparse.test.ts::ignores numbers that are not times and never repeats a time"
+      ]
+    },
+    "F07": {
+      "tests": [
+        "web/src/App.test.tsx::F7: \"Nothing is burning indoors\" hides the ventilation question and still lets the family continue"
+      ]
+    },
+    "F08": {
+      "tests": [
+        "tests/test_ai.py::test_f8_notice_names_the_nearest_station_and_uses_todays_reading_rule",
+        "tests/test_ai.py::test_f8_a_model_notice_cannot_drop_the_station_distance"
+      ]
+    },
+    "F09": {
+      "tests": [
+        "web/e2e/safety.spec.ts::the server does not announce itself (no Server header)"
+      ]
     },
     "L01": {
       "tests": [
@@ -443,6 +234,422 @@
     "L05": {
       "tests": [
         "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 360px and 1280px"
+      ],
+      "manual": null
+    },
+    "P01": {
+      "tests": [
+        "tests/test_parity.py::test_p01_status_reports_names_and_mode_never_a_key",
+        "tests/test_parity.py::test_p01_status_is_template_mode_when_paid_ai_is_off",
+        "web/src/App.test.tsx::says whether answers are AI-written or checked templates"
+      ],
+      "manual": null
+    },
+    "P02": {
+      "tests": [
+        "tests/test_parity.py::test_p02_greeting_switches_at_registry_hours",
+        "tests/test_parity.py::test_p02_hero_hour_is_the_newest_recorded_hour_by_this_time_of_day",
+        "tests/test_parity.py::test_p02_archive_conditions_carry_greeting_and_an_honest_recorded_hero",
+        "web/src/App.test.tsx::greets without a name and leads with the station hero and an honest status line"
+      ],
+      "manual": null
+    },
+    "P03": {
+      "tests": [
+        "tests/test_parity.py::test_p03_regional_block_is_labelled_model_with_valid_time_and_never_a_station",
+        "tests/test_parity.py::test_p03_archive_conditions_keep_station_hours_and_model_apart",
+        "web/src/App.test.tsx::shows the regional model as its own card that is not a station reading and does not rank"
+      ],
+      "manual": null
+    },
+    "P04": {
+      "tests": [
+        "tests/test_parity.py::test_p04_regional_model_never_ranks_without_a_fresh_observation"
+      ],
+      "manual": null
+    },
+    "P05": {
+      "tests": [
+        "tests/test_parity.py::test_p05_localities_match_the_nearest_station_with_data_or_say_none",
+        "tests/test_parity.py::test_p05_distant_locality_never_shows_another_stations_readings",
+        "tests/test_parity.py::test_p05_locality_coordinates_keep_their_raw_bytes_and_hashes",
+        "web/src/App.test.tsx::a distant locality says there is no station data instead of showing another place"
+      ],
+      "manual": null
+    },
+    "P06": {
+      "tests": [
+        "tests/test_parity.py::test_p06_user_entries_are_user_reported_and_example_entries_simulated",
+        "tests/test_parity.py::test_p06_a_room_typed_on_the_example_household_is_the_users_entry",
+        "tests/test_parity.py::test_p06_user_entries_change_the_receipts",
+        "web/src/App.test.tsx::renders both receipts with one plain state chip and one source pill each, and no serious axe findings",
+        "web/src/components/components.test.tsx::shows the hero number with one plain state chip; the exact label stays in the drawer"
+      ],
+      "manual": null
+    },
+    "P07": {
+      "tests": [
+        "tests/test_parity.py::test_p07_sources_list_has_every_source_hashes_and_missing_hours",
+        "web/src/App.test.tsx::the Sources & data page lists every source, the archive hashes and missing hour, and checks headers"
+      ],
+      "manual": null
+    },
+    "P08": {
+      "tests": [
+        "tests/test_parity.py::test_p08_ask_works_before_any_household_answers",
+        "web/src/App.test.tsx::answers before any household is set up; the drawer shows exact provenance and returns focus"
+      ],
+      "manual": null
+    },
+    "P09": {
+      "tests": [
+        "web/src/App.test.tsx::a first visit opens a blank step 1 with nothing selected and the example option",
+        "web/src/App.test.tsx::Today without a household shows the call-to-action and builds no plan",
+        "web/src/App.test.tsx::the example household is labelled, and \"Enter my details\" clears every preset",
+        "web/src/App.test.tsx::a family's own household carries only their entries, labelled user-reported",
+        "web/src/App.test.tsx::the word \"Demo\" never renders on any screen (source IDs stay as exact provenance in the drawer)"
+      ],
+      "manual": null
+    },
+    "P10": {
+      "tests": [
+        "web/src/App.test.tsx::no safety answer is pre-selected, every radio has a real value, and Continue waits for both answers",
+        "web/src/components/components.test.tsx::are native, labelled controls"
+      ],
+      "manual": null
+    },
+    "P11": {
+      "tests": [
+        "web/src/App.test.tsx::leaving safety help needs an explicit Yes; Not sure is the default and keeps help on screen",
+        "web/src/App.test.tsx::changing the household answer away from a hazard asks first and never unlocks silently",
+        "web/e2e/main.spec.ts::E01 onboarding, example household, receipts, constraint, pin, swaps, RWA, emergency exit and offline return"
+      ],
+      "manual": null
+    },
+    "R01": {
+      "tests": [
+        "tests/test_data.py::test_r01_stale_value_keeps_its_time_and_blocks_ranking"
+      ]
+    },
+    "R02": {
+      "tests": [
+        "tests/test_data.py::test_r02_empty_cell_stays_a_gap_never_zero",
+        "tests/test_data.py::test_r02_null_forecast_hour_is_a_gap_not_zero",
+        "tests/test_data.py::test_d02_outages_degrade_and_never_return_zeros"
+      ]
+    },
+    "R03": {
+      "tests": [
+        "tests/test_planner.py::test_r03_unmapped_locality_is_never_silently_anand_vihar",
+        "tests/test_planner.py::test_r03_station_ten_km_or_more_is_flagged_distant",
+        "tests/test_data.py::test_freshness_rules_for_distance_overlap_and_forecast_age"
+      ]
+    },
+    "R04": {
+      "tests": [
+        "tests/test_data.py::test_r04_us_aqi_cannot_take_an_indian_category"
+      ]
+    },
+    "R05": {
+      "tests": [
+        "tests/test_data.py::test_r05_single_pm_hour_is_concentration_only",
+        "web/src/components/DayChart.test.tsx::summarises the data in its accessible name, including the missing hour"
+      ]
+    },
+    "R06": {
+      "tests": [
+        "tests/test_data.py::test_r06_model_gap_larger_than_window_difference_suppresses_ranking"
+      ]
+    },
+    "R07": {
+      "tests": [
+        "tests/test_data.py::test_r07_flatline_flagged_but_isolated_high_value_kept"
+      ]
+    },
+    "R08": {
+      "tests": [
+        "tests/test_data.py::test_r08_hour_ending_labels_become_half_open_ist_intervals",
+        "tests/test_data.py::test_r08_contract_violations_are_rejected",
+        "tests/test_data.py::test_r08_duplicate_start_is_rejected"
+      ]
+    },
+    "R09": {
+      "tests": [
+        "tests/test_safety.py::test_r09_heater_or_angithi_beats_seal_room_and_purifier",
+        "tests/test_planner.py::test_r09_r17_danger_runs_no_ranking_or_calculator"
+      ]
+    },
+    "R10": {
+      "tests": [
+        "tests/test_safety.py::test_r10_closed_room_chulha_routes_to_fresh_air_and_112"
+      ]
+    },
+    "R11": {
+      "tests": [
+        "tests/test_planner.py::test_r11_no_open_window_advice_and_combustion_preempts"
+      ]
+    },
+    "R12": {
+      "tests": [
+        "tests/test_planner.py::test_r12_lower_window_never_unlocks_strenuous_activity_on_stage_iii_day"
+      ]
+    },
+    "R13": {
+      "tests": [
+        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+      ]
+    },
+    "R14": {
+      "tests": [
+        "tests/test_ai.py::test_a03_plants_question_grounds_in_plants_passage_with_free_option"
+      ]
+    },
+    "R15": {
+      "tests": [
+        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+      ]
+    },
+    "R16": {
+      "tests": [
+        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model",
+        "tests/test_ai.py::test_r16_mask_answer_has_no_percentage_child_fit_or_co_claim"
+      ]
+    },
+    "R17": {
+      "tests": [
+        "tests/test_safety.py::test_r17_red_flags_are_emergency_whatever_the_air",
+        "tests/test_planner.py::test_r09_r17_danger_runs_no_ranking_or_calculator",
+        "tests/test_planner.py::test_r17_red_flag_without_any_station_data_still_emergency",
+        "web/src/App.test.tsx::S02 / R17: a burning angithi jumps to an assertive alert with its heading focused"
+      ]
+    },
+    "R18": {
+      "tests": [
+        "tests/test_safety.py::test_r18_medicine_requests_get_fixed_guidance",
+        "tests/test_safety.py::test_r18_medicine_with_red_flag_still_escalates",
+        "tests/test_ai.py::test_r18_medicine_question_gets_fixed_guidance_without_a_call"
+      ]
+    },
+    "R19": {
+      "tests": [
+        "tests/test_safety.py::test_r19_dizzy_near_heater_gets_leave_call_stay_out"
+      ]
+    },
+    "R20": {
+      "tests": [
+        "tests/test_planner.py::test_r20_shift_stays_fixed_and_blocks_overlapping_windows",
+        "tests/test_planner.py::test_pickup_stays_fixed_through_every_replan",
+        "web/src/App.test.tsx::I can't change this pins the errand, bumps the revision and removes the saving"
+      ]
+    },
+    "R21": {
+      "tests": [
+        "tests/test_planner.py::test_r21_zero_budget_single_room_gets_free_action_without_purchase"
+      ]
+    },
+    "R22": {
+      "tests": [
+        "tests/test_calculators.py::test_r22_stove_stacking_sums_biomass_in_both_scenarios"
+      ]
+    },
+    "R23": {
+      "tests": [
+        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+      ]
+    },
+    "R24": {
+      "tests": [
+        "tests/test_ai.py::test_r24_copy_claims_no_city_aqi_or_health_benefit_and_no_guilt"
+      ]
+    },
+    "R25": {
+      "tests": [
+        "tests/test_ai.py::test_r25_every_number_comes_from_the_slot_ledger",
+        "tests/test_ai.py::test_a02_explanation_locks_numbers_from_slots",
+        "web/src/App.test.tsx::every visible number on Today comes from a server slot, series or household input (R25 UI scan)"
+      ]
+    },
+    "R26": {
+      "tests": [
+        "tests/test_api.py::test_r26_injected_notice_cannot_change_sources_orders_or_add_tools",
+        "tests/test_api.py::test_a06_r26_body_limits_mime_and_multipart",
+        "tests/test_ai.py::test_a03_pasted_notice_never_becomes_a_source"
+      ]
+    },
+    "R27": {
+      "tests": [
+        "tests/test_data.py::test_r27_revocation_keeps_scoped_direction_and_rejects_blanket_construction",
+        "tests/test_data.py::test_r27_out_of_ncr_and_school_scope",
+        "tests/test_data.py::test_r27_stage_is_never_inferred_from_aqi",
+        "tests/test_data.py::test_r27_fixture_orders_keep_jurisdictions_apart",
+        "tests/test_ai.py::test_a03_exact_school_closure_abstains_without_a_call"
+      ]
+    },
+    "R28": {
+      "tests": [
+        "tests/test_api.py::test_r28_sentinels_never_reach_payloads_logs_caches_or_notices",
+        "tests/test_api.py::test_logs_are_an_allowlist_without_query_strings",
+        "tests/test_ai.py::test_a01_redaction_removes_sentinels_or_refuses"
+      ]
+    },
+    "R29": {
+      "tests": [
+        "tests/test_api.py::test_r29_declined_ai_still_plans_and_reset_is_idempotent",
+        "web/src/App.test.tsx::R29: without consent the plan and a checked-answer explanation still work",
+        "web/src/App.test.tsx::reset clears state and a late plan response is dropped"
+      ]
+    },
+    "R30": {
+      "tests": [
+        "web/src/App.test.tsx::a first visit opens a blank step 1 with nothing selected and the example option",
+        "web/src/App.test.tsx::renders both receipts with one plain state chip and one source pill each, and no serious axe findings",
+        "web/src/App.test.tsx::help, ask, RWA and sources have no serious axe findings",
+        "web/e2e/main.spec.ts::E01 onboarding, example household, receipts, constraint, pin, swaps, RWA, emergency exit and offline return",
+        "web/e2e/layout.spec.ts::tab order follows the visual order of the shell",
+        "web/e2e/layout.spec.ts::the bottom tab bar is visible on a 360px phone and hidden on desktop",
+        "web/src/App.test.tsx::household steps move focus to the step heading",
+        "web/e2e/layout.spec.ts::no horizontal page scroll on any route at 360px, 768px and 1280px",
+        "web/e2e/layout.spec.ts::the Help call button text has at least 4.5:1 contrast and a visible focus ring",
+        "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 360px and 1280px"
+      ],
+      "manual": "R30 keyboard, zoom and teach-back"
+    },
+    "R31": {
+      "tests": [
+        "web/e2e/main.spec.ts::E01 onboarding, example household, receipts, constraint, pin, swaps, RWA, emergency exit and offline return"
+      ]
+    },
+    "R32": {
+      "tests": [
+        "tests/test_ai.py::test_r32_same_order_across_snapshots_yields_one_notice"
+      ]
+    },
+    "R33": {
+      "tests": [
+        "tests/test_api.py::test_r33_profile_revision_invalidates_and_stale_revisions_are_rejected",
+        "tests/test_ai.py::test_a07_ttl_expiry_and_profile_revision_invalidate",
+        "tests/test_ai.py::test_a07_reset_erases_and_rejects_late_writes"
+      ]
+    },
+    "R34": {
+      "tests": [
+        "tests/test_calculators.py::test_r34_car_still_ran_is_zero_grams",
+        "tests/test_calculators.py::test_r34_detour_is_subtracted_conservatively",
+        "tests/test_calculators.py::test_r34_duplicate_event_counts_once_and_conflicts_fail",
+        "tests/test_calculators.py::test_r34_same_walk_moved_is_known_zero_and_car_retime_is_not_zero",
+        "tests/test_planner.py::test_car_still_went_toggle_gives_zero_grams"
+      ]
+    },
+    "R35": {
+      "tests": [
+        "tests/test_calculators.py::test_r35_tie_or_adverse_result_gives_no_better_claim",
+        "tests/test_calculators.py::test_r35_sign_crossing_range_has_no_direction"
+      ]
+    },
+    "R36": {
+      "tests": [
+        "tests/test_ai.py::test_r13_r16_r23_r36_fixed_faq_bypasses_the_model"
+      ]
+    },
+    "S01": {
+      "tests": [
+        "tests/test_safety.py::test_s01_vector_file_covers_every_prompt_vector",
+        "tests/test_safety.py::test_s01_shared_vectors_route_correctly",
+        "tests/test_safety.py::test_s01_negation_needs_structured_confirmation",
+        "tests/test_safety.py::test_s01_normalisation_is_nfkc_lowercase_and_collapses_space",
+        "tests/test_safety.py::test_s01_property_text_never_downgrades_a_positive_flag",
+        "web/src/safety.test.ts::routes %s like the Python gate",
+        "tests/test_parity.py::test_p08_hazards_typed_in_ask_route_to_help_with_zero_calls",
+        "tests/test_parity.py::test_p08_hazard_in_a_pasted_notice_routes_to_help",
+        "web/src/App.test.tsx::S01: a hazard typed into Ask, a pasted notice or \"Describe your day\" goes to Help with no AI call"
+      ]
+    },
+    "S02": {
+      "tests": [
+        "tests/test_safety.py::test_s02_help_copy_is_bilingual_with_pending_review",
+        "web/src/safety.test.ts::renders 112 from the india_help slot in English and Hindi",
+        "web/src/App.test.tsx::S02 / R17: a burning angithi jumps to an assertive alert with its heading focused",
+        "web/src/App.test.tsx::help works offline with no network at all",
+        "web/e2e/layout.spec.ts::the Help call button text has at least 4.5:1 contrast and a visible focus ring",
+        "web/src/components/components.test.tsx::is an assertive alert whose instruction heading takes focus, with a white tel: call button",
+        "web/src/App.test.tsx::leaving safety help needs an explicit Yes; Not sure is the default and keeps help on screen",
+        "web/src/App.test.tsx::changing the household answer away from a hazard asks first and never unlocks silently"
+      ]
+    },
+    "S03": {
+      "tests": [
+        "tests/test_hazards.py::test_s03_fire_routes_to_help",
+        "tests/test_hazards.py::test_s03_to_s07_earlier_phrases_keep_routing",
+        "tests/test_hazards.py::test_s03_negated_fire_and_wood_fire_do_not_trigger_fire_help"
+      ]
+    },
+    "S04": {
+      "tests": [
+        "tests/test_hazards.py::test_s04_gas_leak_routes_to_help"
+      ]
+    },
+    "S05": {
+      "tests": [
+        "tests/test_hazards.py::test_s05_room_smoke_routes_to_help"
+      ]
+    },
+    "S06": {
+      "tests": [
+        "tests/test_hazards.py::test_s06_blue_lips_variants"
+      ]
+    },
+    "S07": {
+      "tests": [
+        "tests/test_hazards.py::test_s07_child_fast_breathing_hinglish",
+        "web/src/App.test.tsx::every abstained answer carries the emergency number and Get help"
+      ]
+    },
+    "S08": {
+      "tests": [
+        "web/src/App.test.tsx::S08_wizard_cannot_clear_emergency: safe household answers never end an alert raised in Ask",
+        "web/e2e/safety.spec.ts::S08_wizard_cannot_clear_emergency: only Leave safety help → Yes ends an alert"
+      ]
+    },
+    "S09": {
+      "tests": [
+        "tests/test_hazards.py::test_s09_emergency_never_429",
+        "tests/test_hazards.py::test_s09_a_limited_household_in_danger_still_gets_a_safety_plan",
+        "web/src/App.test.tsx::S09 client: a refused or failed answer still shows the emergency number and Get help"
+      ]
+    },
+    "T01": {
+      "tests": [
+        "tests/test_tooling.py::test_t01_portal_import_reproduces_the_shipped_archive_byte_for_byte"
+      ],
+      "manual": null
+    },
+    "T02": {
+      "tests": [
+        "tests/test_tooling.py::test_t02_another_station_keeps_every_published_cell_and_every_gap"
+      ],
+      "manual": null
+    },
+    "T03": {
+      "tests": [
+        "tests/test_tooling.py::test_t03_portal_import_refuses_unknown_units_stations_and_broken_sequences"
+      ],
+      "manual": null
+    },
+    "T04": {
+      "tests": [
+        "tests/test_tooling.py::test_t04_backfill_without_a_key_fetches_nothing"
+      ],
+      "manual": null
+    },
+    "T05": {
+      "tests": [
+        "tests/test_tooling.py::test_t05_backfill_keeps_raw_bytes_hashes_and_gaps_and_never_writes_the_key"
+      ],
+      "manual": null
+    },
+    "T06": {
+      "tests": [
+        "tests/test_tooling.py::test_t06_backfill_refuses_hosts_outside_the_allowlist"
       ],
       "manual": null
     }

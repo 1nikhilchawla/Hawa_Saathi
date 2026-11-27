@@ -15,7 +15,14 @@ from functools import lru_cache
 
 from app.adapters.archive import IST_OFFSET, load_archive
 from app.adapters.orders import resolve_order
-from app.calculators import CALC_VERSION, help_number_slot, text_slot, unknown_receipt
+from app.calculators import (
+    CALC_VERSION,
+    DEMO_INPUT,
+    USER_INPUT,
+    help_number_slot,
+    text_slot,
+    unknown_receipt,
+)
 from app.calculators.emissions import meal_delta, retime_delta, trip_delta
 from app.calculators.exposure import (
     BOUNDARY,
@@ -95,10 +102,15 @@ def match_coordinates(lat: Decimal, lon: Decimal) -> tuple[Station | None, str]:
 
 
 def match_station(locality: str) -> tuple[Station | None, str, str]:
-    """Map a locality ID to (station, state, jurisdiction). Unknown localities stay unmapped."""
+    """Map a locality ID to (station, state, jurisdiction).
+
+    A locality without coordinates or unknown to the build stays unmapped. One with coordinates
+    is matched to its nearest station with data; at or beyond `distance_flag` km it is
+    `distant`, so its times are never compared on another place's readings.
+    """
     for raw in _stations()["localities"]:  # type: ignore[attr-defined]
         if raw["id"] == locality:
-            if raw["station_id"] is None or raw["lat"] is None:
+            if raw["lat"] is None:
                 return None, "unmapped", str(raw["jurisdiction"])
             station, state = match_coordinates(Decimal(raw["lat"]), Decimal(raw["lon"]))
             return station, state, str(raw["jurisdiction"])
@@ -130,10 +142,14 @@ def demo_request() -> PlanRequest:
     if not isinstance(events, list):
         raise TypeError("demo events must be a list")
     fixed = tuple(
-        Event(id=e["id"], kind=e["kind"], activity=e["activity"]) for e in events if e["fixed"]
+        Event(id=e["id"], kind=e["kind"], activity=e["activity"], mode=e["mode"])
+        for e in events
+        if e["fixed"]
     )
     flexible = tuple(
-        Event(id=e["id"], kind=e["kind"], activity=e["activity"]) for e in events if not e["fixed"]
+        Event(id=e["id"], kind=e["kind"], activity=e["activity"], mode=e["mode"])
+        for e in events
+        if not e["fixed"]
     )
     payload = {
         "profile": {
@@ -261,8 +277,13 @@ def build_plan(
             revision=profile.revision,
         )
     order = resolve_order(jurisdiction, ctx.as_of)
+    # Another place's station readings are never shown or compared for this locality.
     series: tuple[Hour, ...] = (
-        _archive_hours(ctx.as_of) if ctx.mode == "archive" else tuple(hours or ())
+        ()
+        if station_state != "matched"
+        else _archive_hours(ctx.as_of)
+        if ctx.mode == "archive"
+        else tuple(hours or ())
     )
     windows = {w.event: w for w in inputs.event_windows}
     fixed_ids = tuple(e.id for e in profile.fixed)
@@ -281,12 +302,9 @@ def build_plan(
         hours_reason,
     )
     receipts: list[Receipt] = [exposure]
+    input_id = USER_INPUT if inputs.origin == "user" else DEMO_INPUT
     if target is not None and target in events:
-        receipts.append(
-            retime_delta(
-                events[target].activity if events[target].activity == "walk" else "vehicle"
-            )
-        )
+        receipts.append(retime_delta(events[target].mode, input_id=input_id))
     receipts.append(
         trip_delta([inputs.trip])
         if inputs.trip
@@ -295,14 +313,19 @@ def build_plan(
         )
     )
     receipts.append(
-        meal_delta(inputs.meal.before, inputs.meal.after, inputs.meal.equivalent)
+        meal_delta(inputs.meal.before, inputs.meal.after, inputs.meal.equivalent, input_id=input_id)
         if inputs.meal
         else unknown_receipt(
             "meal_direct_pm25", "g PM2.5", "boundary.meal", "estimate_unavailable", ("ef.meal",)
         )
     )
     receipts.append(
-        size_room(inputs.room.length_m, inputs.room.width_m, inputs.room.height_m)
+        size_room(
+            inputs.room.length_m,
+            inputs.room.width_m,
+            inputs.room.height_m,
+            input_id=USER_INPUT if inputs.room.evidence == "user-reported" else input_id,
+        )
         if inputs.room
         else unknown_receipt(
             "smoke_cadr", "m³/h", "boundary.room", "estimate_unavailable", ("room.epa",)

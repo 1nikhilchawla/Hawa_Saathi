@@ -26,6 +26,8 @@ function serviceWorker(): Plugin {
         }
       };
       visit(entry);
+      // The Hindi dictionary loads on demand; precache it after load so Hindi works offline too.
+      for (const chunk of chunks) if (chunk.facadeModuleId && /[\\/]src[\\/]hi\.ts$/.test(chunk.facadeModuleId)) visit(chunk);
       for (const file of Object.values(bundle)) {
         if (file.type === 'asset' && /\.(woff2?|css)$/.test(file.fileName)) shell.add(`/${file.fileName}`);
       }

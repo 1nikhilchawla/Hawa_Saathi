@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
 test.use({ bypassCSP: true });
 
 const AXE = fileURLToPath(new URL('../node_modules/axe-core/axe.min.js', import.meta.url));
-const ROUTES = ['profile', 'today', 'ask', 'rwa', 'help'];
+const ROUTES = ['profile', 'today', 'ask', 'rwa', 'help', 'sources'];
 const WIDTHS = [360, 1280];
 
 interface Finding {
@@ -25,6 +25,7 @@ interface AxeWindow {
 }
 
 test('every route has no serious or critical axe finding at 360px and 1280px', async ({ page }) => {
+  test.setTimeout(120_000);
   const problems: string[] = [];
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 800 });
@@ -32,6 +33,11 @@ test('every route has no serious or critical axe finding at 360px and 1280px', a
       await page.goto(`/#/${route}`);
       await page.reload();
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      if (route === 'today') {
+        // Audit the full plan, not only the onboarding call-to-action.
+        await page.getByRole('button', { name: 'Try an example household' }).click();
+        await expect(page.getByRole('article', { name: 'Air you breathe' })).toBeVisible();
+      }
       await page.waitForLoadState('networkidle');
       await page.addScriptTag({ path: AXE });
       const findings: Finding[] = await page.evaluate(async () => {

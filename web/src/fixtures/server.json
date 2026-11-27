@@ -464,7 +464,7 @@
     "lang": "en",
     "slot_ids": [],
     "source_ids": [],
-    "text": "Air update for residents (historical replay)"
+    "text": "Air update for residents (recorded on a past day)"
    },
    {
     "lang": "en",
@@ -472,7 +472,7 @@
     "source_ids": [
      "obs.av.nov"
     ],
-    "text": "Historical replay: this notice describes a past day, not today."
+    "text": "Recorded on a past day: this notice describes that day, not today."
    },
    {
     "lang": "en",
@@ -493,7 +493,7 @@
     "source_ids": [
      "obs.av.nov"
     ],
-    "text": "The Anand Vihar station recorded 188 µg/m³ of PM2.5 for 12:00–13:00, 12 Nov 2026."
+    "text": "The Anand Vihar station recorded 188 µg/m³ of PM2.5 for 12:00–13:00, 12 Nov 2026, the latest hour on record at or before this time of day."
    },
    {
     "lang": "en",

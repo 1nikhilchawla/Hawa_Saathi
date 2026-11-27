@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any, Literal
 
 from pydantic import Field
@@ -44,6 +44,7 @@ from app.models import (
     PlanRequest,
     Rendered,
     SafetyFlags,
+    SafetyResult,
     Strict,
     Ventilation,
 )
@@ -99,19 +100,30 @@ class AskBody(Strict):
     locality: Id
     as_of: date
     consent: Consent
-    safety: SafetyFlags
-    ventilation: Ventilation
+    safety: SafetyFlags | None = None
+    ventilation: Ventilation = "unknown"
+
+
+NoticeFact = Literal["local_pm", "order_asof", "free_action"]
 
 
 class NoticeBody(Strict):
-    """`POST /v1/ai/notice`: public facts only; no household field exists here."""
+    """`POST /v1/ai/notice`: public facts only; no household field exists here.
+
+    `include` lists the optional facts the secretary ticked; None keeps all of them. The date
+    label and where-to-verify line are always included.
+    """
 
     as_of: date
     locality: Id
     language: Lang
     consent: Consent
-    safety: SafetyFlags
-    ventilation: Ventilation
+    safety: SafetyFlags | None = None
+    ventilation: Ventilation = "unknown"
+    include: tuple[NoticeFact, ...] | None = Field(default=None, max_length=3)
+
+
+AIBody = ProfileBody | ExplainBody | AskBody | NoticeBody
 
 
 # ---------------------------------------------------------------- service
@@ -139,15 +151,34 @@ class AIService:
     """Runs the four tasks. `dispatches` counts real provider calls (for efficiency tests)."""
 
     def __init__(
-        self, provider: Provider, cache: AICache, today: Callable[[], date] = date.today
+        self,
+        provider: Provider,
+        cache: AICache,
+        today: Callable[[], date] = date.today,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
-        """Bind provider, cache, daily budget and global concurrency limit."""
+        """Bind provider, cache, daily budget, clock and global concurrency limit."""
         self.provider = provider
         self.cache = cache
         self.today = today
+        self.clock = clock
         self.budget = Budget(cap=registry().int("daily_llm_calls"))
         self.semaphore = asyncio.Semaphore(registry().int("llm_concurrency"))
         self.dispatches = 0
+
+    def screen(self, body: AIBody) -> SafetyResult:
+        """The deterministic safety pre-check a task runs first (no provider, no cache)."""
+        if isinstance(body, AskBody):
+            gate = assess_safety(body.safety, body.question, body.ventilation)
+            if gate.state == "clear" and body.pasted_notice:
+                gate = assess_safety(body.safety, body.pasted_notice, body.ventilation)
+            return gate
+        if isinstance(body, ProfileBody):
+            return assess_safety(body.safety, body.text, body.ventilation)
+        if isinstance(body, ExplainBody):
+            profile = body.plan_request.profile
+            return assess_safety(profile.safety, "", profile.ventilation)
+        return assess_safety(body.safety, "", body.ventilation)
 
     # ---------------------------------------------------------- shared
 
@@ -330,10 +361,18 @@ class AIService:
     # ---------------------------------------------------------- (c) ask
 
     async def ask(self, body: AskBody, partition: str) -> AIResult:
-        """Grounded answer from at most three vetted passages, or an abstention."""
+        """Grounded answer from at most three vetted passages, or an abstention.
+
+        The question and any pasted notice are both screened by the safety gate first; a hazard
+        in either one returns help with no provider call.
+        """
         gate = assess_safety(body.safety, body.question, body.ventilation)
         if gate.state != "clear":
             return blocked_result(Task.ASK, gate)
+        if body.pasted_notice:
+            notice_gate = assess_safety(body.safety, body.pasted_notice, body.ventilation)
+            if notice_gate.state != "clear":
+                return blocked_result(Task.ASK, notice_gate)
         language = body.language
         number = help_number_slot()
         slots = {number.id: number}
@@ -447,7 +486,9 @@ class AIService:
         gate = assess_safety(body.safety, "", body.ventilation)
         if gate.state != "clear":
             return blocked_result(Task.NOTICE, gate)
-        facts = public_facts(body.as_of, body.locality)
+        facts = public_facts(body.as_of, body.locality, self.clock())
+        if body.include is not None:
+            facts = facts.only(body.include)
         language = body.language
         slots = {s.id: s for s in facts.slots}
 

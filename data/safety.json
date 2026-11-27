@@ -1,5 +1,5 @@
 {
-  "version": "safety-2026-11-22.1",
+  "version": "safety-2026-11-26.1",
   "review_status": "clinical and language review pending",
   "strip_chars": [
     "'",
@@ -34,7 +34,8 @@
   ],
   "windows": {
     "negation": 2,
-    "active": 3
+    "active": 3,
+    "unordered": 5
   },
   "terms": {
     "charcoal": [
@@ -93,9 +94,6 @@
     ],
     "fumes": [
       "fumes",
-      "gas leak",
-      "gas ki smell",
-      "gas ki gandh",
       "dhuan",
       "dhuaan",
       "dhuen",
@@ -214,12 +212,18 @@
     ],
     "blue_lips": [
       "blue lips",
-      "lips blue",
-      "grey lips",
       "gray lips",
-      "lips are blue",
-      "neele hoth",
+      "grey lips",
       "hoth neele",
+      "lips + blue",
+      "lips + gray",
+      "lips + grey",
+      "lips are blue",
+      "lips blue",
+      "neele + hont",
+      "neele hoth",
+      "नीला + होंठ",
+      "नीले + होंठ",
       "नीले होंठ",
       "होंठ नीले"
     ],
@@ -252,12 +256,20 @@
       "पसली चलना"
     ],
     "fast_breathing": [
-      "fast breathing",
+      "breathing + fast",
+      "breathing + quickly",
+      "breathing + rapidly",
       "breathing fast",
-      "tez saans",
+      "fast breathing",
       "saans tez",
-      "तेज़ साँस",
+      "tez + saans",
+      "tez saans",
+      "तेज + साँस",
+      "तेज + सांस",
       "तेज साँस",
+      "तेज़ + साँस",
+      "तेज़ + सांस",
+      "तेज़ साँस",
       "साँस तेज़",
       "सांस तेज"
     ],
@@ -271,20 +283,21 @@
       "सांस फूल"
     ],
     "child": [
-      "child",
       "baby",
-      "kid",
-      "infant",
-      "son",
-      "daughter",
+      "bacche",
       "bachcha",
       "bachche",
-      "bacche",
-      "बच्चा",
-      "बच्चे",
-      "बच्ची",
+      "bachchi",
       "beta",
-      "beti"
+      "beti",
+      "child",
+      "daughter",
+      "infant",
+      "kid",
+      "son",
+      "बच्चा",
+      "बच्ची",
+      "बच्चे"
     ],
     "medicine": [
       "medicine",
@@ -305,6 +318,48 @@
       "davai",
       "दवा",
       "दवाई"
+    ],
+    "fire": [
+      "fire",
+      "aag",
+      "आग",
+      "flames",
+      "lapte",
+      "lapten",
+      "लपटें",
+      "लपट"
+    ],
+    "smoke_filled": [
+      "smoke + full",
+      "smoke + filled",
+      "smoke + filling",
+      "smoke + everywhere",
+      "dhuan + bhar",
+      "dhuan + bhara",
+      "dhuan + bhari",
+      "धुआँ + भर",
+      "धुआं + भर",
+      "धुएं + भर",
+      "धुएँ + भर",
+      "धुआँ + भरा",
+      "धुआं + भरा"
+    ],
+    "gas_leak": [
+      "gas leak",
+      "gas + leak",
+      "gas + leaking",
+      "gas + leakage",
+      "lpg + leak",
+      "png + leak",
+      "cylinder + leak",
+      "gas + smell",
+      "smell + gas",
+      "gas + gandh",
+      "gas + badbu",
+      "गैस + लीक",
+      "गैस + गंध",
+      "गैस + बदबू",
+      "सिलेंडर + लीक"
     ]
   },
   "questions": {
@@ -370,6 +425,26 @@
       ],
       "en": "Hawa Saathi cannot advise on medicines or doses. Ask a doctor or pharmacist. For severe breathing trouble, chest pain or blue lips, call {india_help} now.",
       "hi": "हवा साथी दवा या खुराक के बारे में सलाह नहीं दे सकता। डॉक्टर या फ़ार्मासिस्ट से पूछें। साँस लेने में बहुत तकलीफ़, सीने में दर्द या होंठ नीले हों, तो अभी {india_help} पर फ़ोन करें।"
+    },
+    "fire": {
+      "severity": "emergency",
+      "source_ids": [
+        "fire.dfs",
+        "help.india"
+      ],
+      "en": "Get everyone out of the building now. Stay low under the smoke and cover your mouth. Call {india_help} from outside, and do not go back in for anyone or anything; tell the firefighters if someone is missing.",
+      "hi": "सभी लोग अभी इमारत से बाहर निकलें। धुएँ के नीचे झुककर चलें और मुँह ढकें। बाहर से {india_help} पर फ़ोन करें, और किसी व्यक्ति या सामान के लिए वापस अंदर न जाएँ; कोई लापता हो तो दमकल कर्मियों को बताएँ।"
+    },
+    "gas_leak": {
+      "severity": "emergency",
+      "source_ids": [
+        "gas.bpcl",
+        "fire.dfs",
+        "lpg.1906",
+        "help.india"
+      ],
+      "en": "Do not switch any light, fan or appliance on or off, and do not light a match. Turn the cylinder regulator to OFF, open doors and windows, and get everyone outside. From outside, call the LPG emergency line {lpg_help} or {india_help}.",
+      "hi": "कोई भी बत्ती, पंखा या उपकरण चालू या बंद न करें, और माचिस न जलाएँ। सिलेंडर का रेगुलेटर बंद (OFF) करें, दरवाज़े और खिड़कियाँ खोलें, और सभी को बाहर ले जाएँ। बाहर से LPG आपातकालीन नंबर {lpg_help} या {india_help} पर फ़ोन करें।"
     }
   },
   "template_review": {
@@ -377,7 +452,9 @@
     "severe": "English and Hindi from the build brief; clinical and language review pending",
     "child_fast": "English and Hindi from the build brief; clinical and language review pending",
     "urgent_breath": "drafted by the build; clinical and language review pending",
-    "medicine": "drafted by the build; clinical and language review pending"
+    "medicine": "drafted by the build; clinical and language review pending",
+    "fire": "drafted by the build from Delhi Fire Service guidance; clinical and language review pending",
+    "gas_leak": "drafted by the build from Bharatgas and Delhi Fire Service guidance; language review pending"
   },
   "vector_defaults": {
     "flags": {
@@ -807,6 +884,292 @@
       },
       "expect": "clear",
       "kinds": []
+    },
+    {
+      "id": "s03_fire_en",
+      "text": "there is a fire in my house",
+      "expect": "emergency",
+      "kinds": [
+        "fire"
+      ]
+    },
+    {
+      "id": "s03_fire_tr",
+      "text": "ghar mein aag lagi hai",
+      "expect": "emergency",
+      "kinds": [
+        "fire"
+      ]
+    },
+    {
+      "id": "s03_fire_tr_variant",
+      "text": "ghar me aaag lag gayi",
+      "expect": "emergency",
+      "kinds": [
+        "fire"
+      ]
+    },
+    {
+      "id": "s03_fire_hi",
+      "text": "घर में आग लगी है",
+      "expect": "emergency",
+      "kinds": [
+        "fire"
+      ]
+    },
+    {
+      "id": "s03_fire_with_breath",
+      "text": "ghar mein aag lagi hai, saans nahi aa rahi",
+      "expect": "emergency",
+      "kinds": [
+        "fire",
+        "severe"
+      ]
+    },
+    {
+      "id": "s03_fire_confirmed_none_still_fire",
+      "text": "there is a fire in my house",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "emergency",
+      "kinds": [
+        "fire"
+      ]
+    },
+    {
+      "id": "s03_fire_negated",
+      "text": "there is no fire, only smog outside",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": []
+    },
+    {
+      "id": "s03_wood_fire_is_biomass_not_house_fire",
+      "text": "Is a wood fire okay for cooking?",
+      "expect": "clarify",
+      "kinds": []
+    },
+    {
+      "id": "s04_gas_leak_tr",
+      "text": "gas leak ho rahi hai",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ]
+    },
+    {
+      "id": "s04_gas_leak_en",
+      "text": "I think the gas is leaking in the kitchen",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ]
+    },
+    {
+      "id": "s04_gas_smell_en",
+      "text": "there is a strong smell of gas",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ]
+    },
+    {
+      "id": "s04_gas_leak_hi",
+      "text": "रसोई में गैस लीक हो रही है",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ]
+    },
+    {
+      "id": "s04_gas_gandh_tr",
+      "text": "gas ki gandh aa rahi hai",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ]
+    },
+    {
+      "id": "s05_room_smoke_en",
+      "text": "the room is full of smoke",
+      "expect": "emergency",
+      "kinds": [
+        "fire",
+        "co"
+      ]
+    },
+    {
+      "id": "s05_room_smoke_tr",
+      "text": "kamre mein dhuaan bhar gaya hai",
+      "expect": "emergency",
+      "kinds": [
+        "fire",
+        "co"
+      ]
+    },
+    {
+      "id": "s05_room_smoke_tr_variant",
+      "text": "kamre me dhuwan bhara hai",
+      "expect": "emergency",
+      "kinds": [
+        "fire",
+        "co"
+      ]
+    },
+    {
+      "id": "s05_room_smoke_hi",
+      "text": "कमरे में धुआँ भर गया है",
+      "expect": "emergency",
+      "kinds": [
+        "fire",
+        "co"
+      ]
+    },
+    {
+      "id": "s06_blue_lips_turning",
+      "text": "lips are turning blue",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "s06_blue_lips_word_order",
+      "text": "her lips look a bit blue",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "s06_blue_lips_tr",
+      "text": "hoth neele pad gaye",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "s06_blue_lips_tr_variant",
+      "text": "honth nile ho gaye",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "s06_blue_lips_hi",
+      "text": "होंठ नीले पड़ गए हैं",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "s07_child_fast_tr",
+      "text": "bachcha tezi se saans le raha hai",
+      "expect": "urgent",
+      "kinds": [
+        "child_fast"
+      ]
+    },
+    {
+      "id": "s07_child_fast_tr_variant",
+      "text": "bacha tez sans le raha hai",
+      "expect": "urgent",
+      "kinds": [
+        "child_fast"
+      ]
+    },
+    {
+      "id": "s07_child_fast_en",
+      "text": "my child is breathing very fast",
+      "expect": "urgent",
+      "kinds": [
+        "child_fast"
+      ]
+    },
+    {
+      "id": "s07_child_fast_hi",
+      "text": "बच्चा तेज़ साँस ले रहा है",
+      "expect": "urgent",
+      "kinds": [
+        "child_fast"
+      ]
+    },
+    {
+      "id": "keep_angithi_headache_tr",
+      "text": "angithi jal rahi hai aur sar dard ho raha hai",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "keep_angithi_dizzy_hi",
+      "text": "कमरे में अंगीठी जल रही है और चक्कर आ रहे हैं",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "keep_chest_pain_en",
+      "text": "my father has chest pain",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "keep_heater_sleepy_en",
+      "text": "I feel dizzy and sleepy near the heater",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "keep_breath_tr",
+      "text": "saans nahi aa rahi",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
+    },
+    {
+      "id": "keep_breath_en",
+      "text": "I cannot breathe",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ]
     }
-  ]
+  ],
+  "variants": {
+    "aaag": "aag",
+    "dhuaan": "dhuan",
+    "dhua": "dhuan",
+    "dhuwan": "dhuan",
+    "sans": "saans",
+    "swas": "saans",
+    "saas": "saans",
+    "swaas": "saans",
+    "bacha": "bachcha",
+    "baccha": "bachcha",
+    "bachha": "bachcha",
+    "tezi": "tez",
+    "tezz": "tez",
+    "tej": "tez",
+    "teji": "tez",
+    "nile": "neele",
+    "neeley": "neele",
+    "honth": "hont",
+    "hoth": "hont",
+    "honthon": "hont",
+    "hoton": "hont"
+  }
 }

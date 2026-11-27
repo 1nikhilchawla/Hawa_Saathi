@@ -46,22 +46,46 @@ type Span = [number, number];
 type Status = 'negated' | 'past' | 'active' | 'present';
 
 const SEVERITY: Record<SafetyState, number> = { clear: 0, clarify: 1, urgent: 2, emergency: 3 };
-const KIND_ORDER = ['co', 'severe', 'child_fast', 'urgent_breath'];
+const KIND_ORDER = ['fire', 'gas_leak', 'co', 'severe', 'child_fast', 'urgent_breath'];
+const EMERGENCY_KINDS = ['fire', 'gas_leak', 'co', 'severe'];
+/** Text-only hazards: a present or active mention is an emergency whatever the household said. */
+const TEXT_HAZARDS: [string, string[]][] = [
+  ['fire', ['fire']],
+  ['smoke_filled', ['fire', 'co']],
+  ['gas_leak', ['gas_leak']],
+];
+/** Combustion phrases that contain "fire" but are not a house fire (e.g. "wood fire"). */
+const FIRE_OVERLAPS = ['charcoal', 'biomass', 'kerosene', 'gas_heater'];
+const PART_SEPARATOR = '+';
+const VARIANTS = doc.variants as Record<string, string>;
 const QUESTION_ORDER = ['q_burning_now', 'q_ventilation', 'q_heater_vent', 'q_symptoms'];
 const HAZARDS = ['charcoal', 'biomass', 'kerosene', 'gas_heater', 'heater', 'co'];
 
-/** Apply NFKC, lowercase, strip and space rules, then split into tokens. */
+/** Apply NFKC, lowercase, strip and space rules, split, then map spelling variants. */
 function rawNormalise(text: string, strip: readonly string[], space: readonly string[]): string[] {
   let out = text.normalize('NFKC').toLowerCase();
   for (const ch of strip) out = out.split(ch).join('');
   for (const ch of space) out = out.split(ch).join(' ');
-  return out.split(/\s+/u).filter((t) => t.length > 0);
+  return out
+    .split(/\s+/u)
+    .filter((t) => t.length > 0)
+    .map((t) => VARIANTS[t] ?? t);
 }
 
-const TERMS: Record<string, string[][]> = Object.fromEntries(
+/** Split a normalised phrase on `+` into its parts (one part = contiguous match). */
+function phraseParts(tokens: string[]): string[][] {
+  const parts: string[][] = [[]];
+  for (const word of tokens) {
+    if (word === PART_SEPARATOR) parts.push([]);
+    else parts[parts.length - 1]!.push(word);
+  }
+  return parts.filter((part) => part.length > 0);
+}
+
+const TERMS: Record<string, string[][][]> = Object.fromEntries(
   Object.entries(doc.terms as Record<string, string[]>).map(([name, phrases]) => [
     name,
-    phrases.map((p) => rawNormalise(p, doc.strip_chars, doc.space_chars)),
+    phrases.map((p) => phraseParts(rawNormalise(p, doc.strip_chars, doc.space_chars))),
   ]),
 );
 
@@ -70,21 +94,39 @@ export function normalise(text: string): string[] {
   return rawNormalise(text, doc.strip_chars, doc.space_chars);
 }
 
-/** Return half-open token spans where any phrase of `category` occurs. */
+/** Spans where `part` occurs as a contiguous token sequence. */
+function contiguous(tokens: readonly string[], part: readonly string[]): Span[] {
+  const spans: Span[] = [];
+  const width = part.length;
+  for (let start = 0; start + width <= tokens.length; start += 1) {
+    if (part.every((word, k) => tokens[start + k] === word)) spans.push([start, start + width]);
+  }
+  return spans;
+}
+
+/**
+ * Return half-open token spans where any phrase of `category` occurs. A one-part phrase must be
+ * contiguous; a multi-part (`a + b`) phrase matches when every part occurs, in any order, within
+ * the `unordered` window of the first part, and the span covers all of them.
+ */
 function find(tokens: readonly string[], category: string): Span[] {
+  const window = doc.windows.unordered;
   const spans: Span[] = [];
   for (const phrase of TERMS[category] ?? []) {
-    const width = phrase.length;
-    if (width === 0) continue;
-    for (let start = 0; start + width <= tokens.length; start += 1) {
-      let same = true;
-      for (let k = 0; k < width; k += 1) {
-        if (tokens[start + k] !== phrase[k]) {
-          same = false;
+    const [first, ...rest] = phrase;
+    if (first === undefined) continue;
+    for (const anchor of contiguous(tokens, first)) {
+      const covered: Span[] = [anchor];
+      let complete = true;
+      for (const part of rest) {
+        const hits = contiguous(tokens, part).filter((s) => distance(anchor, s) <= window);
+        if (hits.length === 0) {
+          complete = false;
           break;
         }
+        covered.push(hits.reduce((best, s) => (distance(anchor, s) < distance(anchor, best) ? s : best)));
       }
-      if (same) spans.push([start, start + width]);
+      if (complete) spans.push([Math.min(...covered.map((s) => s[0])), Math.max(...covered.map((s) => s[1]))]);
     }
   }
   return spans;
@@ -168,6 +210,18 @@ function hazardMentions(tokens: readonly string[]): Map<string, Status[]> {
   return found;
 }
 
+/** Fire, a home filling with smoke and a gas leak: present or active means emergency. */
+function assessTextHazards(tokens: readonly string[], out: Findings): void {
+  const combustion = FIRE_OVERLAPS.flatMap((c) => find(tokens, c));
+  for (const [category, kinds] of TEXT_HAZARDS) {
+    for (const span of find(tokens, category)) {
+      if (category === 'fire' && combustion.some((c) => distance(span, c) === 0)) continue;
+      const status = classify(tokens, span);
+      if (status === 'active' || status === 'present') for (const kind of kinds) out.raiseTo('emergency', kind);
+    }
+  }
+}
+
 /** Apply the decision table to one classified hazard mention. */
 function applyMention(category: string, status: Status, vent: Ventilation, confirmedNone: boolean, out: Findings): void {
   if (status === 'negated' || status === 'past') {
@@ -204,15 +258,16 @@ function assessSymptoms(tokens: readonly string[], out: Findings): void {
 }
 
 /** Severity level of a template kind. */
-const kindLevel = (kind: string): number => (kind === 'co' || kind === 'severe' ? SEVERITY.emergency : SEVERITY.urgent);
+const kindLevel = (kind: string): number => (EMERGENCY_KINDS.includes(kind) ? SEVERITY.emergency : SEVERITY.urgent);
 
 /**
  * Route structured flags plus free text to clear, clarify, urgent or emergency.
- * The text is never stored or sent; emergency results carry help template IDs.
+ * The text is never stored or sent; emergency results carry help template IDs. With `flags`
+ * null (no household answers yet) only the text is screened and nothing counts as confirmed none.
  */
-export function assessSafety(flags: SafetyFlags, text: string, ventilation: Ventilation): SafetyResult {
+export function assessSafety(flags: SafetyFlags | null, text: string, ventilation: Ventilation): SafetyResult {
   const out = new Findings();
-  assessFlags(flags, ventilation, out);
+  if (flags !== null) assessFlags(flags, ventilation, out);
   const tokens = normalise(text);
   const skip = new Set(['active', 'negation', 'past_future']);
   const matched = Object.keys(TERMS)
@@ -221,8 +276,9 @@ export function assessSafety(flags: SafetyFlags, text: string, ventilation: Vent
   const mentions = hazardMentions(tokens);
   const combustionNamed = mentions.size > 0 || find(tokens, 'fumes').length > 0;
   if (combustionNamed && find(tokens, 'illness').length > 0) out.raiseTo('emergency', 'co');
+  assessTextHazards(tokens, out);
   const vent: Ventilation = find(tokens, 'closed').length > 0 || ventilation === 'closed' ? 'closed' : ventilation;
-  const confirmedNone = flags.burning_now === 'none';
+  const confirmedNone = flags !== null && flags.burning_now === 'none';
   for (const [category, statuses] of mentions) {
     for (const status of statuses) applyMention(category, status, vent, confirmedNone, out);
   }
@@ -242,8 +298,13 @@ export function assessSafety(flags: SafetyFlags, text: string, ventilation: Vent
 
 /** The emergency number, read from the `india_help` slot of the constants registry. */
 export function helpNumber(): string {
-  const entry = constants.entries.find((e) => e.name === 'india_help');
-  if (entry === undefined || typeof entry.value !== 'string') throw new Error('india_help missing');
+  return dialString('india_help');
+}
+
+/** A dial string from the constants registry (`india_help`, `lpg_help`), never hand-copied. */
+function dialString(name: string): string {
+  const entry = constants.entries.find((e) => e.name === name);
+  if (entry === undefined || typeof entry.value !== 'string') throw new Error(`${name} missing`);
   return entry.value;
 }
 
@@ -252,14 +313,16 @@ export function helpLines(templateIds: readonly string[]): HelpLine[] {
   const templates = doc.templates as Record<string, { severity: string; en: string; hi: string; source_ids: string[] }>;
   const review = doc.template_review as Record<string, string>;
   const number = helpNumber();
+  const lpg = dialString('lpg_help');
+  const fill = (text: string) => text.split('{india_help}').join(number).split('{lpg_help}').join(lpg);
   return templateIds.map((id) => {
     const tpl = templates[id];
     if (tpl === undefined) throw new Error(`unknown help template ${id}`);
     return {
       templateId: id,
       severity: tpl.severity,
-      en: tpl.en.split('{india_help}').join(number),
-      hi: tpl.hi.split('{india_help}').join(number),
+      en: fill(tpl.en),
+      hi: fill(tpl.hi),
       sourceIds: tpl.source_ids,
       reviewStatus: review[id] ?? doc.review_status,
     };

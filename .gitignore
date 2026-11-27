@@ -19,3 +19,7 @@ web/.lighthouseci/
 *.trace
 *.zip
 bench-results.json
+
+# Local-only folders (audit artefacts, editor settings); never committed.
+reports/
+.claude/

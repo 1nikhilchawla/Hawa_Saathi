@@ -8,7 +8,8 @@
       "url": "https://airquality.aqmsat.com/downloads",
       "locator": "Hourly station readings, PM2.5, Delhi, 2026-11-12, column 'Anand Vihar, Delhi - DPCC'",
       "retrieved_on": "2026-11-22",
-      "jurisdiction": "delhi_ncr"
+      "jurisdiction": "delhi_ncr",
+      "sha256": "748c823ea5b3469a300379694d292eeee87819fc91aa300550aa10d1756d1c4f"
     },
     {
       "id": "obs.live",
@@ -165,10 +166,10 @@
     },
     {
       "id": "input.demo",
-      "publisher": "Hawa Saathi demo household preset",
+      "publisher": "Example household (Hawa Saathi)",
       "year": 2026,
       "url": "local:data/demo.json",
-      "locator": "simulated inputs in data/demo.json",
+      "locator": "example household inputs shipped with the build, labelled simulated",
       "retrieved_on": null,
       "jurisdiction": "build"
     },
@@ -180,6 +181,42 @@
       "locator": "value typed by the adult managing the profile (user-reported)",
       "retrieved_on": null,
       "jurisdiction": "build"
+    },
+    {
+      "id": "fire.dfs",
+      "publisher": "Delhi Fire Service, Government of NCT of Delhi",
+      "year": 2026,
+      "url": "https://dfs.delhi.gov.in/dfs/fire",
+      "locator": "'What not to do': crawl low under the smoke; never return to a burning building; if someone is missing, tell the firefighters; for a gas leak, leave the house and never strike a match or operate an electrical switch",
+      "retrieved_on": "2026-11-26",
+      "jurisdiction": "delhi_ncr"
+    },
+    {
+      "id": "gas.bpcl",
+      "publisher": "Bharat Petroleum Corporation Ltd (Bharatgas)",
+      "year": 2026,
+      "url": "https://www.ebharatgas.com/ebharat/forHome/faq.html",
+      "locator": "FAQ 'What to do if you smell gas?': regulator knob to OFF; put out all flames; open doors and windows; do not strike a match or operate any electric switch; call the emergency number",
+      "retrieved_on": "2026-11-26",
+      "jurisdiction": "india"
+    },
+    {
+      "id": "lpg.1906",
+      "publisher": "Press Information Bureau, Ministry of Petroleum and Natural Gas",
+      "year": 2026,
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2254376",
+      "locator": "'24x7 LPG Emergency Helpline (1906), a dedicated all-India number for reporting gas leakages or safety-related emergencies'",
+      "retrieved_on": "2026-11-26",
+      "jurisdiction": "india"
+    },
+    {
+      "id": "geo.osm",
+      "publisher": "OpenStreetMap contributors (Nominatim search, ODbL)",
+      "year": 2026,
+      "url": "https://www.openstreetmap.org/relation/3808631",
+      "locator": "locality coordinates for Karkarduma (relation 3808631) and Dwarka Sector 21 (relation 2825717); raw responses in data/raw/localities/",
+      "retrieved_on": "2026-11-26",
+      "jurisdiction": "delhi_ncr"
     }
   ]
 }

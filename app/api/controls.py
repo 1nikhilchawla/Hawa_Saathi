@@ -25,6 +25,9 @@ ASGIApp = Callable[[Scope, Receive, Send], Awaitable[None]]
 
 LOG = logging.getLogger("hawa")
 SESSION_COOKIE = "hs_sid"
+# POST bodies that carry safety answers or free text: when rate-limited they still reach the
+# route, which runs the deterministic safety gate first and answers 429 only if it is clear.
+SCREENED_POSTS = ("/v1/ai/", "/v1/plan")
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; "
     "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; "
@@ -231,11 +234,18 @@ class Controls:
             if wait is None:
                 wait = self.limiter.allow(sid, kind)
             if wait is not None:
-                retry = str(max(1, int(wait) + 1)).encode()
-                await send_error(
-                    send, 429, "error.rate_limited", request_id, [(b"retry-after", retry)]
-                )
-                return
+                retry = max(1, int(wait) + 1)
+                if method == "POST" and path.startswith(SCREENED_POSTS):
+                    scope["state"]["rate_limited"] = retry
+                else:
+                    await send_error(
+                        send,
+                        429,
+                        "error.rate_limited",
+                        request_id,
+                        [(b"retry-after", str(retry).encode())],
+                    )
+                    return
         cap = registry().int("body_cap")
         declared = header(scope, b"content-length")
         if declared is not None and declared.isdigit() and int(declared) > cap:

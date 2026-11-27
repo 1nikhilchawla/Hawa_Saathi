@@ -1,0 +1,21 @@
+# Keep the image small and free of secrets and local artefacts.
+.git
+.env
+.env.*
+!.env.example
+.claude
+reports
+.venv
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+web/node_modules
+web/dist
+web/test-results
+web/playwright-report
+web/.lighthouseci
+docs/screenshots
+bench-results.json

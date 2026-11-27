@@ -7,6 +7,8 @@
  */
 import { Suspense, lazy, useId, useState } from 'react';
 import type { Markers, SeriesPoint } from '../api';
+import type { Lang } from '../copy';
+import { translate, useLang } from '../i18n';
 import { Button } from './ui';
 
 const DayTable = lazy(() => import('./DayTable'));
@@ -24,17 +26,27 @@ function minutesOfDay(iso: string): number {
 }
 
 /** Lowest reported hour and number of missing hours, as words for the accessible summary. */
-export function chartSummary(series: SeriesPoint[], dateLabel: string): string {
+export function chartSummary(series: SeriesPoint[], dateLabel: string, lang: Lang = 'en'): string {
+  const tr = (text: string, vars?: Record<string, string>) => translate(text, lang, vars);
   const reported = series.filter((p) => p.status === 'reported' && p.value !== null);
   const lowest = reported.reduce<SeriesPoint | null>((best, p) => (best === null || Number(p.value) < Number(best.value) ? p : best), null);
   const missing = series.filter((p) => p.status === 'missing');
-  const count = missing.length === 1 ? 'one hour' : 'several hours';
-  const missingText = missing.length === 0 ? 'no hours missing' : `${count} missing (${missing.map((p) => p.label).join(', ')})`;
-  return `Hourly PM2.5 on ${dateLabel}; lowest reported hour ${lowest ? lowest.label : 'none'}; ${missingText}.`;
+  const hours = missing.map((p) => p.label).join(', ');
+  const missingText =
+    missing.length === 0
+      ? tr('no hours missing')
+      : tr(missing.length === 1 ? 'one hour missing ({hours})' : 'several hours missing ({hours})', { hours });
+  return tr('Hourly PM2.5 on {date}; lowest reported hour {lowest}; {missing}.', {
+    date: dateLabel,
+    lowest: lowest ? lowest.label : tr('none'),
+    missing: missingText,
+  });
 }
 
 /** The 24-hour chart card body. */
 export default function DayChart({ series, markers, dateLabel }: { series: SeriesPoint[]; markers: Markers; dateLabel: string }) {
+  const lang = useLang();
+  const tr = (text: string, vars?: Record<string, string>) => translate(text, lang, vars);
   const [table, setTable] = useState(false);
   const patternId = useId().replace(/:/g, '');
   const ticks = markers.axis_ticks;
@@ -55,8 +67,13 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
             </text>
           ))}
         </svg>
-        <div className="chart__scroll" tabIndex={0} role="region" aria-label="Hourly PM2.5 chart. Scroll sideways for the rest of the day.">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={chartSummary(series, dateLabel)}>
+        <div
+          className="chart__scroll"
+          tabIndex={0}
+          role="region"
+          aria-label={tr('Hourly PM2.5 chart. Scroll sideways for the rest of the day.')}
+        >
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={chartSummary(series, dateLabel, lang)}>
             <defs>
               <pattern id={patternId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <line x1="0" y1="0" x2="0" y2="8" stroke="var(--bar-stroke)" strokeWidth="2" />
@@ -91,7 +108,7 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
                       strokeDasharray="4 3"
                     />
                     <text x={bx + bw / 2} y={TOP + 30} textAnchor="middle" fontSize="11" fill="var(--ink)">
-                      no reading
+                      {tr('no reading')}
                     </text>
                   </g>
                 );
@@ -126,7 +143,7 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
                   strokeWidth="2"
                 />
                 <text x={x(usual.start)} y={TOP - 38} fontSize="12" fill="var(--ink)">
-                  Usual time {usual.label}
+                  {tr('Usual time {time}', { time: usual.label })}
                 </text>
               </g>
             ) : null}
@@ -134,7 +151,7 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
               <g data-testid="best-bracket" data-start={best.start} data-end={best.end}>
                 <rect x={x(best.start)} y={TOP - 18} width={Math.max(x(best.end) - x(best.start), 4)} height="8" fill="var(--primary)" />
                 <text x={x(best.start)} y={TOP - 22} fontSize="12" fontWeight="700" fill="var(--primary)">
-                  Best {best.label}
+                  {tr('Best {time}', { time: best.label })}
                 </text>
               </g>
             ) : null}
@@ -150,7 +167,7 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
                   strokeDasharray="5 4"
                 />
                 <text x={x(event.at) + 4} y={TOP + 2} fontSize="12" fill="var(--ink)">
-                  {event.label_id === 'pickup' ? 'School pickup (fixed)' : `${event.label_id} (fixed)`} {event.label}
+                  {tr(event.label_id === 'pickup' ? 'School pickup (fixed) {time}' : 'Fixed event {time}', { time: event.label })}
                 </text>
               </g>
             ))}
@@ -173,25 +190,25 @@ export default function DayChart({ series, markers, dateLabel }: { series: Serie
         </div>
       </div>
       <div className="chart-legend">
-        <span>PM2.5, µg/m³ (hourly station reading)</span>
+        <span>{tr('PM2.5, µg/m³ (hourly station reading)')}</span>
         <span>
           <span className="swatch swatch--1" />
           <span className="swatch swatch--3" />
           <span className="swatch swatch--5" />
-          lower → higher
+          {tr('lower → higher')}
         </span>
         <span>
           <span className="swatch swatch--band" />
-          allowed time for the errand
+          {tr('allowed time for the errand')}
         </span>
       </div>
       <div className="actions">
         <Button small variant="secondary" aria-expanded={table} onClick={() => setTable(!table)}>
-          {table ? 'Hide table' : 'Show as table'}
+          {tr(table ? 'Hide table' : 'Show as table')}
         </Button>
       </div>
       {table ? (
-        <Suspense fallback={<p role="status">Loading table…</p>}>
+        <Suspense fallback={<p role="status">{tr('Loading table…')}</p>}>
           <DayTable series={series} dateLabel={dateLabel} />
         </Suspense>
       ) : null}

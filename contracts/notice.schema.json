@@ -23,6 +23,7 @@
           "replay_label",
           "order_asof",
           "local_pm",
+          "station_distance",
           "free_action",
           "verify_notice"
         ]
@@ -36,6 +37,7 @@
           "replay_f",
           "order_f",
           "pm_f",
+          "dist_f",
           "free_f",
           "check_f"
         ]

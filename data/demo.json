@@ -23,8 +23,8 @@
     "new_breathlessness": false
   },
   "events": [
-    {"id": "pickup", "kind": "pickup", "activity": "walk", "fixed": true, "start": "15:30", "duration_min": 30},
-    {"id": "errand", "kind": "errand", "activity": "walk", "fixed": false, "start": "08:00", "duration_min": 30}
+    {"id": "pickup", "kind": "pickup", "activity": "walk", "mode": "walk", "fixed": true, "start": "15:30", "duration_min": 30},
+    {"id": "errand", "kind": "errand", "activity": "walk", "mode": "walk", "fixed": false, "start": "08:00", "duration_min": 30}
   ],
   "allowed_span": {"event": "errand", "start": "08:00", "end": "15:00"},
   "trip": {"event_id": "trip.pickup_car", "vehicle": "car", "bs": "BS-VI", "fuel": "diesel", "original_runs": false, "km": ["4", "6"], "detour_km": ["0", "0"], "km_evidence": "simulated"},

@@ -1,7 +1,8 @@
-"""Calculator tests C01–C05 with oracle values, Hypothesis properties, and R22, R34, R35."""
+"""Calculator tests C01–C06 with oracle values, Hypothesis properties, and R22, R34, R35."""
 
 from __future__ import annotations
 
+import json
 from datetime import timedelta
 from decimal import Decimal
 
@@ -14,7 +15,8 @@ from app.calculators.emissions import meal_delta, retime_delta, trip_delta
 from app.calculators.exposure import compare_contact, contact, rank_windows
 from app.calculators.indoor import size_room
 from app.config import registry
-from app.models import Constraint, FuelUse, TripLeg
+from app.models import Constraint, FuelUse, PlanRequest, TripLeg
+from app.planner import build_plan, demo_request
 from tests.conftest import ist, make_hours
 
 D = Decimal
@@ -361,3 +363,28 @@ def test_render_slot_rounds_half_up_only_at_display() -> None:
         uncertainty="unc.none",
     )
     assert ranged.display == "0.021–0.022"
+
+
+def test_c06_mode_unknown_is_not_zero() -> None:
+    """A travel mode nobody entered is never 0 g: it stays unknown, labelled not entered."""
+    missing = retime_delta("unknown", input_id="input.user")
+    assert missing.state == "unknown"
+    assert missing.delta_slot is None
+    assert missing.reason_id == "mode_not_entered"
+    assert missing.evidence_kind == "user-reported"
+    cycle = retime_delta("cycle", input_id="input.user")
+    assert cycle.state == "known_zero"
+    assert cycle.reason_id == "same_cycle"
+    for vehicle in ("auto", "bus", "car", "shared"):
+        receipt = retime_delta(vehicle)
+        assert receipt.state == "unknown"
+        assert receipt.reason_id == "same_direct_exhaust"
+    body = json.loads(demo_request().model_dump_json())
+    body["inputs"]["origin"] = "user"
+    for event in body["profile"]["flexible"]:
+        event["mode"] = "unknown"
+    plan = build_plan(PlanRequest.model_validate_json(json.dumps(body)))
+    errand = next(r for r in plan.receipts if r.metric == "errand_direct_pm25")
+    assert errand.state == "unknown"
+    assert errand.delta_slot is None
+    assert errand.reason_id == "mode_not_entered"

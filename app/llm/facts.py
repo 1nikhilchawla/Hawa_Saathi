@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
-from datetime import date
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, replace
+from datetime import UTC, date, datetime
 from typing import Any, cast
 
 from app.adapters.archive import load_archive
 from app.adapters.orders import load_orders, resolve_order
 from app.calculators import text_slot
-from app.config import load_json
+from app.conditions import distance_slot, replay_hour
 from app.llm import validate as v
 from app.llm.render import copy_bank
 from app.models import (
@@ -18,7 +18,7 @@ from app.models import (
     Slot,
     decimal_text,
 )
-from app.planner import match_station, replay_plan
+from app.planner import IST, match_station
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,10 +143,28 @@ class PublicFacts:
     template_headline: str
     fingerprint: Mapping[str, Any]
 
+    def only(self, include: Collection[str]) -> PublicFacts:
+        """Drop optional facts that were not ticked; the date label and verify line stay."""
+        keep = {c: a for c, a in self.available.items() if c not in OPTIONAL_FACTS or c in include}
+        if "local_pm" not in keep:
+            keep.pop("station_distance", None)
+        return replace(
+            self,
+            available=keep,
+            template_clauses=tuple(c for c in self.template_clauses if c in keep),
+            fingerprint={**self.fingerprint, "facts": sorted(keep.values())},
+        )
 
-def public_facts(as_of: date, locality: str) -> PublicFacts:
-    """Collect replay label, dated order, local PM hour, free action and verification facts."""
-    _station, state, jurisdiction = match_station(locality)
+
+OPTIONAL_FACTS = ("local_pm", "order_asof", "free_action")
+
+
+def public_facts(as_of: date, locality: str, now: datetime | None = None) -> PublicFacts:
+    """Collect replay label, dated order, local PM hour, station distance, free action, checks.
+
+    `now` sets the time of day for the recorded reading (default: the current time).
+    """
+    station, state, jurisdiction = match_station(locality)
     replay = any(h.start.date() == as_of for h in load_archive())
     available: dict[str, str] = {}
     sources: dict[str, tuple[str, ...]] = {}
@@ -162,41 +180,43 @@ def public_facts(as_of: date, locality: str) -> PublicFacts:
         bank_ids["order_asof"] = "order_asof" if order.status == "stage_active" else "order_revoked"
         slots += [s for s in order.slots if s.id == "order.date"]
     if replay and state == "matched":
-        plan = (
-            replay_plan()
-            if as_of.isoformat() == str(load_json("demo.json")["archive_date"])
-            else None
-        )
-        if plan is not None and plan.ranking is not None and plan.ranking.best is not None:
-            start = plan.ranking.best.start
-            hour = next(h for h in load_archive() if h.start <= start < h.end)
-            if hour.value is not None:
-                available["local_pm"] = "pm_f"
-                sources["local_pm"] = ("obs.av.nov",)
-                period = f"{hour.start:%H:%M}–{hour.end:%H:%M}, {hour.start:%d %b %Y}"
-                slots.append(
-                    text_slot(
-                        slot_id="notice.pm",
-                        value=decimal_text(hour.value),
-                        display=decimal_text(hour.value),
-                        unit=hour.unit,
-                        fmt="count",
-                        source_id="obs.av.nov",
-                        evidence_kind="archived observation",
-                        period=period,
-                    )
+        # One rule for Today's hero and the notice: the latest recorded hour that had ended by
+        # this time of day on the recorded date.
+        moment = (now or datetime.now(UTC)).astimezone(IST)
+        day_hours = tuple(h for h in load_archive() if h.start.astimezone(IST).date() == as_of)
+        hour = replay_hour(day_hours, as_of, moment.time(), IST)
+        if hour is not None and hour.value is not None:
+            start_ist, end_ist = hour.start.astimezone(IST), hour.end.astimezone(IST)
+            available["local_pm"] = "pm_f"
+            sources["local_pm"] = ("obs.av.nov",)
+            period = f"{start_ist:%H:%M}–{end_ist:%H:%M}, {start_ist:%d %b %Y}"
+            slots.append(
+                text_slot(
+                    slot_id="notice.pm",
+                    value=decimal_text(hour.value),
+                    display=decimal_text(hour.value),
+                    unit=hour.unit,
+                    fmt="count",
+                    source_id="obs.av.nov",
+                    evidence_kind="archived observation",
+                    period=period,
                 )
-                slots.append(
-                    text_slot(
-                        slot_id="notice.pm_period",
-                        value=f"{hour.start.isoformat()}/{hour.end.isoformat()}",
-                        display=period,
-                        unit="IST",
-                        fmt="time",
-                        source_id="obs.av.nov",
-                        evidence_kind="archived observation",
-                    )
+            )
+            slots.append(
+                text_slot(
+                    slot_id="notice.pm_period",
+                    value=f"{hour.start.isoformat()}/{hour.end.isoformat()}",
+                    display=period,
+                    unit="IST",
+                    fmt="time",
+                    source_id="obs.av.nov",
+                    evidence_kind="archived observation",
                 )
+            )
+            if station is not None and station.distance_km > 0:
+                available["station_distance"] = "dist_f"
+                sources["station_distance"] = ("geo.osm",)
+                slots.append(distance_slot(station.distance_km))
     available["free_action"] = "free_f"
     sources["free_action"] = ("health.india",)
     available["verify_notice"] = "check_f"
@@ -206,7 +226,14 @@ def public_facts(as_of: date, locality: str) -> PublicFacts:
     slot_ids = {s.id for s in slots}
     placeholders = frozenset(n for n, sid in names.items() if sid in slot_ids)
     clause_placeholders = {c: tuple(bank[bank_ids.get(c, c)]["placeholders"]) for c in available}
-    order_clauses = ["replay_label", "order_asof", "local_pm", "free_action", "verify_notice"]
+    order_clauses = [
+        "replay_label",
+        "order_asof",
+        "local_pm",
+        "station_distance",
+        "free_action",
+        "verify_notice",
+    ]
     template = tuple(c for c in order_clauses if c in available)
     signed = sorted(o.signed_url for o in load_orders())
     fingerprint = {

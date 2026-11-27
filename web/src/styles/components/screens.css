@@ -103,3 +103,98 @@
 .notice-sheet p + p {
   margin-top: var(--s3);
 }
+
+/* ---------- parity additions: station hero, regional card, onboarding, exit, sources ---------- */
+.emergency-hero h2:focus {
+  outline: 3px solid var(--danger-ink);
+  outline-offset: 4px;
+}
+.emergency-hero__paused {
+  margin-top: var(--s2);
+  font-weight: 650;
+}
+.leave-safety fieldset {
+  display: grid;
+  gap: var(--s2);
+}
+.leave-safety legend {
+  font-weight: 700;
+  margin-bottom: var(--s2);
+}
+.station-hero {
+  margin-top: var(--s4);
+}
+.station-hero__label {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-top: var(--s2);
+}
+.station-hero__value {
+  font-size: var(--fs-hero);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s3);
+}
+.station-hero__value small,
+.regional__value small {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+  letter-spacing: 0;
+}
+.station-hero__status {
+  margin: var(--s2) 0 var(--s3);
+  color: var(--ink-2);
+}
+.regional__value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: var(--s3) 0 var(--s2);
+}
+.onboard .actions,
+.onboard-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+.summary {
+  display: grid;
+  gap: var(--s3);
+}
+.summary dt {
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.summary dd {
+  overflow-wrap: anywhere;
+}
+.hash {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-meta);
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.sources-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+.sources-table th,
+.sources-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--s2);
+  border-bottom: 1px solid var(--line);
+}
+.sources-table th[scope='row'] {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}

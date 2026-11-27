@@ -136,7 +136,8 @@
   background: var(--archive-soft);
   color: var(--archive);
 }
-.chip--fixed {
+.chip--fixed,
+.chip--user {
   background: var(--surface-2);
   color: var(--ink);
 }
