@@ -7,7 +7,7 @@
 <!-- After the first push, replace <OWNER>/<REPO> in the badge below with the GitHub owner and repository name. -->
 | **CI** | [![check](https://github.com/<OWNER>/<REPO>/actions/workflows/check.yml/badge.svg)](https://github.com/<OWNER>/<REPO>/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. **It has not run yet**: the repository has no remote. The badge shows the real result once the owner pushes (PUSH.md step 6). |
 | **Data** | Recorded CPCB/DPCC station readings for Anand Vihar on **12 Nov 2026** (23 of 24 hours; 11:00–12:00 missing, kept as a gap). **Live station feed not connected** (no OpenAQ key). The CAMS regional model is fetched live without a key and shown only as a labelled estimate; it never ranks times without a fresh station reading. |
-| **AI** | **AI off — answers use checked templates.** No paid model call has been made. `GET /v1/status` reports the mode; paid calls need a key, a spend cap and `ENABLE_PAID_AI=true`. |
+| **AI** | **Off by default — answers use checked templates.** Paid calls need a key, `ENABLE_PAID_AI=true` and a daily cap (`DAILY_LLM_CALLS`). On 27 Nov 2026 the four AI tasks were run live once each (8 calls in total): Interpret and Ask returned validated model output; Explain and the Hindi notice were rejected by the server's validators and showed the checked template ([`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)). `GET /v1/status` reports the mode and the last provider outcome. |
 | **Reviews pending** | Emergency copy (clinical) and Hindi text (native speaker). |
 
 ```powershell
