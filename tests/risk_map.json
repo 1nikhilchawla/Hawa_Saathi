@@ -768,6 +768,15 @@
       "tests": [
         "web/src/App.test.tsx::U-1: the answer is the hero — \"Your best move today\" comes before the station reading and the chart"
       ]
+    },
+    "U-5": {
+      "tests": [
+        "web/src/App.test.tsx::U-5: Ask lists what it can help with and shows the AI status as a chip",
+        "web/src/App.test.tsx::U-5: before any choice the RWA screen shows a preview labelled \"Example notice\"",
+        "web/src/App.test.tsx::U-5: in Hindi the suggestion pills are Hindi questions and are sent in Hindi",
+        "tests/test_ai.py::test_u5_hindi_suggestion_questions_retrieve_their_topic",
+        "web/src/App.test.tsx::drafts from ticked public facts as React text, sends no household data and copies on request"
+      ]
     }
   }
 }

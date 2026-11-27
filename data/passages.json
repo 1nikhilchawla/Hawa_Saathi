@@ -106,7 +106,10 @@
     "demolish": "construction",
     "todphod": "construction",
     "tod-phod": "construction",
-    "तोड़फोड़": "construction"
+    "तोड़फोड़": "construction",
+    "क्लीनर": "filter",
+    "प्यूरीफायर": "filter",
+    "प्यूरीफ़ायर": "filter"
   },
   "faq": [
     {

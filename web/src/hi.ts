@@ -442,4 +442,10 @@ export const HI: Record<string, string> = {
   '{reported} of {slots} reported': '{slots} में से {reported} दर्ज',
   '{start}, can move {from}–{to}': '{start}, {from}–{to} के बीच खिसक सकता है',
   '{time}: no reading, not compared': '{time}: रीडिंग नहीं, तुलना नहीं की गई',
+  'Example notice': 'उदाहरण सूचना',
+  'What I can help with': 'मैं किसमें मदद कर सकता हूँ',
+  'When to do an errand so you breathe less smoke': 'बाहर का काम कब करें ताकि साँस में कम धुआँ जाए',
+  'Indoor air: free steps and the purifier size for your room': 'घर के अंदर की हवा: मुफ़्त कदम और आपके कमरे के लिए प्यूरीफ़ायर का आकार',
+  'Cleaner alternatives: shared rides and LPG cooking': 'साफ़ विकल्प: साझा सवारी और LPG पर खाना',
+  'Pollution orders: which GRAP order applied on a date': 'प्रदूषण के आदेश: किसी तारीख़ को कौन-सा GRAP आदेश लागू था',
 };

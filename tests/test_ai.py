@@ -972,3 +972,21 @@ async def test_sec02_profile_payload_is_an_allowlist_so_unknown_symptoms_never_l
     assert "child" not in sent
     assert sent.startswith("School ki chhutti fixed hai")
     assert "[WORD]" in sent
+
+
+@pytest.mark.parametrize(
+    ("question", "topic"),
+    [
+        ("क्या पौधे धुआँ साफ़ करते हैं?", "plants"),
+        ("क्या पौधों से धुआँ साफ़ होता है?", "plants"),
+        ("मेरे कमरे के लिए कितना बड़ा एयर क्लीनर चाहिए?", "filter"),
+        ("क्या खाना पकाने के लिए LPG, चूल्हे से साफ़ है?", "lpg"),
+        ("GRAP चरण III का मेरे परिवार के लिए क्या मतलब है?", "grap"),
+    ],
+)
+def test_u5_hindi_suggestion_questions_retrieve_their_topic(question: str, topic: str) -> None:
+    """U-5: the Hindi suggestion pills ask questions the vetted corpus can answer."""
+    from app.retrieval.index import topics
+
+    assert topic in topics(question)
+

@@ -748,6 +748,25 @@ describe('screens and AI status (2.7)', () => {
     expect(await screen.findAllByText(/AI off — answers use checked templates/)).not.toHaveLength(0);
   });
 
+  it('U-5: Ask lists what it can help with and shows the AI status as a chip', async () => {
+    render(<App />);
+    act(() => go('ask'));
+    const help = await screen.findByRole('region', { name: 'What I can help with' });
+    expect(within(help).getAllByRole('listitem')).toHaveLength(4);
+    expect(await screen.findByText('AI off — answers use checked templates', { selector: '.chip, .chip *' })).toBeInTheDocument();
+  });
+
+  it('U-5: before any choice the RWA screen shows a preview labelled "Example notice"', async () => {
+    serve(async (url) => (url === '/v1/ai/notice' ? json(notice) : json(CONDITIONS)));
+    render(<App />);
+    act(() => go('rwa'));
+    expect(await screen.findByText('Example notice')).toBeInTheDocument();
+    expect(await screen.findByText(/Recorded on a past day: this notice describes that day/)).toBeInTheDocument();
+    const sent = calls.find((c) => c.url === '/v1/ai/notice')?.body as Record<string, unknown>;
+    expect(sent.consent).toEqual({ adult_managed: false, allow_remote: false });
+    expect(sent.safety).toBeNull();
+  });
+
   it('ALIGN-04 G-4: an AI-written answer says how many checked sources it is written from', async () => {
     serve(async (url) =>
       url === '/v1/ai/ask' ? json({ ...ask, mode: 'model', reason: null, citations: ['plants.review', 'health.india'] }) : json(CONDITIONS),
@@ -791,21 +810,25 @@ describe('A09 RWA notice', () => {
     fireEvent.click(screen.getByLabelText('A free, no-spend step'));
     fireEvent.click(screen.getByRole('button', { name: 'हिन्दी' }));
     fireEvent.click(screen.getByRole('button', { name: 'Draft notice' }));
+    // The example notice (U-5) is requested first with include null; the draft is the ticked request.
+    const drafted = () => calls.filter((c) => c.url === '/v1/ai/notice' && (c.body as { include: unknown }).include !== null);
+    await waitFor(() => expect(drafted()).toHaveLength(1));
     expect(await screen.findByText(/Recorded on a past day: this notice describes that day/)).toBeInTheDocument();
     expect(screen.getByText(/188 µg\/m³/)).toBeInTheDocument();
     expect(screen.getByText('<b>bold</b>')).toBeInTheDocument();
     expect(screen.getByText('Checked answer')).toBeInTheDocument();
     expect(container.querySelector('b')).toBeNull();
-    const body = calls.find((c) => c.url === '/v1/ai/notice')?.body as Record<string, unknown>;
+    const body = drafted()[0]?.body as Record<string, unknown>;
     expect(Object.keys(body).sort()).toEqual(['as_of', 'consent', 'include', 'language', 'locality', 'safety', 'ventilation']);
     expect(body.include).toEqual(['local_pm', 'order_asof']);
     expect(body.language).toBe('hi');
     expect(body.safety).toBeNull();
     expect(writeText).not.toHaveBeenCalled();
+    const aiCalls = calls.filter((c) => c.url.startsWith('/v1/ai/')).length;
     fireEvent.click(screen.getByRole('button', { name: 'Copy notice' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(await screen.findByText('Copied. Nothing was sent.')).toBeInTheDocument();
-    expect(calls.filter((c) => c.url.startsWith('/v1/ai/')).length).toBe(1);
+    expect(calls.filter((c) => c.url.startsWith('/v1/ai/')).length).toBe(aiCalls);
   });
 });
 
@@ -878,6 +901,17 @@ describe('Hindi screens (F4)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'हिं' }));
     await waitFor(() => expect(document.documentElement.lang).toBe('hi'));
   }
+
+  it('U-5: in Hindi the suggestion pills are Hindi questions and are sent in Hindi', async () => {
+    render(<App />);
+    await toHindi();
+    act(() => go('ask'));
+    fireEvent.click(await screen.findByRole('button', { name: 'क्या पौधे धुआँ साफ़ करते हैं?' }));
+    await waitFor(() => expect(calls.some((c) => c.url === '/v1/ai/ask')).toBe(true));
+    const sent = calls.find((c) => c.url === '/v1/ai/ask')?.body as Record<string, unknown>;
+    expect(sent.question).toBe('क्या पौधे धुआँ साफ़ करते हैं?');
+    expect(sent.language).toBe('hi');
+  });
 
   it('A11_no_untranslated_strings: every screen in Hindi shows no English outside lang marks', async () => {
     render(<App />);

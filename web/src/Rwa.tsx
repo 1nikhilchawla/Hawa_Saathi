@@ -4,8 +4,8 @@
  * copies the text after reading it. Works before any household is set up.
  */
 import { Copy, Lock } from 'lucide-react';
-import { useState } from 'react';
-import { fetchAI } from './api';
+import { useEffect, useState } from 'react';
+import { fetchAI, type AIResult } from './api';
 import { AiBadge } from './components/AiBadge';
 import { Banner, Button, StateChip, Toast } from './components/ui';
 import { langAttr, t } from './copy';
@@ -31,6 +31,9 @@ const FACT_NAMES: Record<string, string> = {
   verify_notice: 'Where to verify',
 };
 
+/** Locality of the example notice shown before any choice (the recorded station). */
+const EXAMPLE_LOCALITY = 'anand_vihar';
+
 /** The RWA notice screen. */
 export default function Rwa({ state, dispatch }: ScreenProps) {
   const lang = state.request.profile.language;
@@ -41,7 +44,31 @@ export default function Rwa({ state, dispatch }: ScreenProps) {
   const [noticeLang, setNoticeLang] = useState<'en' | 'hi'>(lang === 'hi' ? 'hi' : 'en');
   const [include, setInclude] = useState<Fact[]>(CHOICES.map((c) => c.id));
   const tr = useT();
-  const notice = state.notice;
+  const [example, setExample] = useState<AIResult | null>(null);
+  // U-5: before any choice, a template notice for the example locality, labelled as an example.
+  // No household data and no consent are sent, so the server never calls a model for it.
+  useEffect(() => {
+    if (state.notice !== null) return undefined;
+    let live = true;
+    fetchAI('notice', {
+      as_of: DATES[0]!.value,
+      locality: EXAMPLE_LOCALITY,
+      language: noticeLang,
+      consent: { adult_managed: false, allow_remote: false },
+      safety: null,
+      ventilation: 'unknown',
+      include: null,
+    })
+      .then((result) => {
+        if (live) setExample(result);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [state.notice, noticeLang]);
+  const isExample = state.notice === null && example !== null;
+  const notice = state.notice ?? example;
 
   async function draft() {
     setStatus('loading');
@@ -151,7 +178,7 @@ export default function Rwa({ state, dispatch }: ScreenProps) {
             ))}
           </div>
           <p className="section">
-            <AiBadge result={notice} />
+            {isExample ? <StateChip state="simulated" label="Example notice" /> : null} <AiBadge result={notice} />
           </p>
           <article className="notice-sheet section" aria-label={tr('Notice')}>
             <h2 lang={langAttr(headline.lang)}>{headline.text}</h2>
