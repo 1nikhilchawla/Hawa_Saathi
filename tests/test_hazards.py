@@ -203,6 +203,46 @@ async def test_sec01_vomiting_alone_asks_about_fuel_and_others_never_abstains(st
     assert upstream.model_calls == []
 
 
+# ---------------------------------------------------------------- SEC-02 (exclusions)
+
+NOT_EMERGENCIES = [
+    ("fire_drill", "school mein fire drill hai"),
+    ("mock_drill", "kal school mein aag ki mock drill hai"),
+    ("extinguisher", "fire extinguisher kaun sa lena chahiye?"),
+    ("fire_safety", "fire safety ke liye kya karein?"),
+    ("stomach_gas", "pet mein gas nikal rahi hai, kya khaun?"),
+    ("acidity_gas", "acidity se gas ki problem, smell aati hai"),
+    ("refill", "gas cylinder khatam ho gaya, refill kaise karein?"),
+]
+
+
+@pytest.mark.parametrize(("case", "text"), NOT_EMERGENCIES, ids=[c for c, _ in NOT_EMERGENCIES])
+async def test_sec02_drills_and_stomach_gas_never_show_the_112_screen(
+    stack, case: str, text: str
+) -> None:
+    client, _ = stack
+    result = await routed(client, text)
+    assert result["reason"] not in (EMERGENCY, "safety_urgent")
+    assert "fire" not in result["candidate_ids"]  # type: ignore[operator]
+    assert "gas_leak" not in result["candidate_ids"]  # type: ignore[operator]
+
+
+async def test_sec02_a_negated_exclusion_keeps_the_emergency(stack) -> None:
+    client, upstream = stack
+    result = await routed(client, "aag lagi hai, drill nahi hai")
+    assert result["mode"] == "blocked"
+    assert result["reason"] == EMERGENCY
+    assert "fire" in result["candidate_ids"]  # type: ignore[operator]
+    assert upstream.model_calls == []
+
+
+async def test_sec02_a_leak_at_the_gas_connection_is_still_a_leak(stack) -> None:
+    client, _ = stack
+    result = await routed(client, "gas connection se leak ho raha hai")
+    assert result["reason"] == EMERGENCY
+    assert "gas_leak" in result["candidate_ids"]  # type: ignore[operator]
+
+
 # ---------------------------------------------------------------- S09
 
 

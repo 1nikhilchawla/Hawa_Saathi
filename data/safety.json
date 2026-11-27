@@ -561,6 +561,35 @@
       "davai",
       "दवा",
       "दवाई"
+    ],
+    "FIRE_EXCLUDE": [
+      "drill",
+      "mock drill",
+      "fire drill",
+      "practice",
+      "abhyas",
+      "अभ्यास",
+      "training",
+      "exercise",
+      "extinguisher",
+      "extinguishers",
+      "fire safety"
+    ],
+    "GAS_EXCLUDE": [
+      "pet",
+      "पेट",
+      "stomach",
+      "acidity",
+      "एसिडिटी",
+      "digestion",
+      "khatam",
+      "refill",
+      "booking",
+      "price",
+      "subsidy",
+      "new connection",
+      "naya connection",
+      "naye connection"
     ]
   },
   "groups": {
@@ -594,7 +623,7 @@
   "rules": [
     {
       "id": "R1",
-      "note": "A fire, unless it is a combustion phrase such as 'wood fire'.",
+      "note": "A fire, unless it is a combustion phrase ('wood fire') or a drill, training or extinguisher in the same window.",
       "match": [
         [
           "FIRE"
@@ -606,11 +635,14 @@
       ],
       "overlap_unless": [
         "COMBUSTION"
+      ],
+      "unless": [
+        "FIRE_EXCLUDE"
       ]
     },
     {
       "id": "R2",
-      "note": "Gas with a leak, smell or 'nikal / ris'.",
+      "note": "Gas with a leak, smell or 'nikal / ris', unless it is stomach gas, an empty cylinder, a refill or a booking in the same window.",
       "match": [
         [
           "GAS",
@@ -620,6 +652,9 @@
       "state": "emergency",
       "kinds": [
         "gas_leak"
+      ],
+      "unless": [
+        "GAS_EXCLUDE"
       ]
     },
     {
@@ -1653,6 +1688,76 @@
       "expect": "emergency",
       "kinds": [
         "severe"
+      ]
+    },
+    {
+      "id": "sec02_fire_drill",
+      "text": "school mein fire drill hai",
+      "expect": "clear",
+      "kinds": [],
+      "flags": {
+        "burning_now": "none"
+      }
+    },
+    {
+      "id": "sec02_mock_drill",
+      "text": "kal school mein aag ki mock drill hai",
+      "expect": "clear",
+      "kinds": [],
+      "flags": {
+        "burning_now": "none"
+      }
+    },
+    {
+      "id": "sec02_extinguisher",
+      "text": "fire extinguisher kaun sa lena chahiye?",
+      "expect": "clear",
+      "kinds": [],
+      "flags": {
+        "burning_now": "none"
+      }
+    },
+    {
+      "id": "sec02_stomach_gas",
+      "text": "pet mein gas ho rahi hai, kya khaun?",
+      "expect": "clear",
+      "kinds": [],
+      "flags": {
+        "burning_now": "none"
+      }
+    },
+    {
+      "id": "sec02_stomach_gas_nikal",
+      "text": "pet mein gas nikal rahi hai, kya khaun?",
+      "expect": "clear",
+      "kinds": [],
+      "flags": {
+        "burning_now": "none"
+      }
+    },
+    {
+      "id": "sec02_cylinder_empty",
+      "text": "gas cylinder khatam ho gaya, chulha jalayein kya?",
+      "expect": "clear",
+      "kinds": [],
+      "flags": {
+        "burning_now": "none"
+      }
+    },
+    {
+      "id": "sec02_negated_drill_still_fire",
+      "text": "aag lagi hai, drill nahi hai",
+      "expect": "emergency",
+      "kinds": [
+        "fire"
+      ]
+    },
+    {
+      "id": "sec02_connection_leak_still_leak",
+      "text": "gas connection se leak ho raha hai",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
       ]
     }
   ]

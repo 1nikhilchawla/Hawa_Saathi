@@ -626,6 +626,15 @@
         "web/src/safety.test.ts::asks about fuel and anyone else unwell for vomiting alone, never abstaining"
       ]
     },
+    "SEC-02": {
+      "tests": [
+        "tests/test_hazards.py::test_sec02_drills_and_stomach_gas_never_show_the_112_screen",
+        "tests/test_hazards.py::test_sec02_a_negated_exclusion_keeps_the_emergency",
+        "tests/test_hazards.py::test_sec02_a_leak_at_the_gas_connection_is_still_a_leak",
+        "web/src/safety.test.ts::a fire drill, an extinguisher or stomach gas never shows the 112 screen",
+        "web/src/safety.test.ts::a negated exclusion keeps the emergency: \"aag lagi hai, drill nahi hai\""
+      ]
+    },
     "T01": {
       "tests": [
         "tests/test_tooling.py::test_t01_portal_import_reproduces_the_shipped_archive_byte_for_byte"

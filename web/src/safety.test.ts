@@ -49,6 +49,20 @@ describe('SEC-01 concept rules (TypeScript runtime)', () => {
   });
 });
 
+describe('SEC-02 exclusions (TypeScript runtime)', () => {
+  it('a fire drill, an extinguisher or stomach gas never shows the 112 screen', () => {
+    for (const text of ['school mein fire drill hai', 'fire extinguisher kaun sa lena chahiye?', 'pet mein gas nikal rahi hai']) {
+      expect(assessSafety(null, text, 'unknown').state).not.toMatch(/emergency|urgent/);
+    }
+  });
+
+  it('a negated exclusion keeps the emergency: "aag lagi hai, drill nahi hai"', () => {
+    const result = assessSafety(null, 'aag lagi hai, drill nahi hai', 'unknown');
+    expect(result.state).toBe('emergency');
+    expect(result.kinds).toEqual(['fire']);
+  });
+});
+
 describe('S02 help copy', () => {
   it('renders 112 from the india_help slot in English and Hindi', () => {
     for (const line of helpLines(['co', 'severe', 'child_fast', 'urgent_breath', 'medicine'])) {
