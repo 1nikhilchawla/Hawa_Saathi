@@ -317,3 +317,43 @@ async def test_p08_ask_works_before_any_household_answers(stack) -> None:
     assert result["mode"] != "blocked"
     hazard = _ask("kamre mein angeethi jal rahi hai, sabko chakkar aa raha hai", safety=None)
     assert (await client.post("/v1/ai/ask", json=hazard)).json()["mode"] == "blocked"
+
+
+# ---------------------------------------------------------------- U-6 (replay clock)
+
+
+def test_u6_replay_clock_setting_is_off_by_default_and_validated() -> None:
+    from datetime import time
+
+    assert settings().replay_clock is None
+    assert settings(REPLAY_CLOCK="13:05").replay_clock == time(13, 5)
+    for bad in ("25:00", "1305", "noon", "13:5"):
+        with pytest.raises(RuntimeError):
+            settings(REPLAY_CLOCK=bad)
+
+
+async def test_u6_a_pinned_replay_clock_fixes_the_hero_hour_and_the_notice_hour() -> None:
+    """Reproducible screenshots: the hero and the notice quote the same pinned hour."""
+    controls = asgi(settings(REPLAY_CLOCK="13:05"), transport=httpx.MockTransport(Upstream()))
+    inner = controls.app
+    async with inner.router.lifespan_context(inner):
+        transport = httpx.ASGITransport(app=controls)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            where = {"locality": "anand_vihar"}
+            conditions = (await client.get("/v1/conditions", params=where)).json()
+            notice = (
+                await client.post(
+                    "/v1/ai/notice",
+                    json={
+                        "as_of": "2026-11-12",
+                        "locality": "anand_vihar",
+                        "language": "en",
+                        "consent": {"adult_managed": False, "allow_remote": False},
+                        "safety": None,
+                        "ventilation": "unknown",
+                    },
+                )
+            ).json()
+    assert conditions["hero"]["hour"] == "12:00–13:00"
+    assert "12:00–13:00" in conditions["hero"]["slot"]["period"]
+    assert any("for 12:00–13:00, 12 Nov 2026" in line["text"] for line in notice["rendered"])

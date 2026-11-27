@@ -448,4 +448,8 @@ export const HI: Record<string, string> = {
   'Indoor air: free steps and the purifier size for your room': 'घर के अंदर की हवा: मुफ़्त कदम और आपके कमरे के लिए प्यूरीफ़ायर का आकार',
   'Cleaner alternatives: shared rides and LPG cooking': 'साफ़ विकल्प: साझा सवारी और LPG पर खाना',
   'Pollution orders: which GRAP order applied on a date': 'प्रदूषण के आदेश: किसी तारीख़ को कौन-सा GRAP आदेश लागू था',
+  'Latest hour at this time of day on {date} ({hour})': '{date} को दिन के इसी समय तक का सबसे ताज़ा घंटा ({hour})',
+  'How this replay works': 'यह रीप्ले कैसे काम करता है',
+  'These readings were recorded on a past day. The hour shown is the latest one that had ended by the current time of day on that date, so it moves on through the day; nothing here is a reading from today.':
+    'ये रीडिंग एक पिछले दिन दर्ज की गई थीं। दिखाया गया घंटा उस तारीख़ पर दिन के मौजूदा समय तक पूरा हुआ सबसे ताज़ा घंटा है, इसलिए यह दिन के साथ आगे बढ़ता है; यहाँ कुछ भी आज की रीडिंग नहीं है।',
 };

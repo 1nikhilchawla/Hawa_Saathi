@@ -48,7 +48,7 @@ const CONDITIONS: Conditions = {
   station_distance: null,
   live_feed: false,
   hours: [],
-  hero: { status: 'recorded', recorded_on: '12 Nov 2026', age: null, slot: heroSlot },
+  hero: { status: 'recorded', recorded_on: '12 Nov 2026', hour: '08:00–09:00', age: null, slot: heroSlot },
   regional: {
     state: 'available',
     reason: null,
@@ -639,6 +639,16 @@ describe('Today with the example household (2.2–2.4)', () => {
     expect(hero.compareDocumentPosition(order) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(hero).getByRole('article', { name: 'Air you breathe' })).toBeInTheDocument();
     expect(within(hero).getByRole('article', { name: 'Pollution you release' })).toBeInTheDocument();
+  });
+
+  it('U-6: the station hero says which recorded hour it shows, with a tip explaining the replay', async () => {
+    render(<App />);
+    await exampleToday();
+    const station = screen.getByRole('region', { name: 'PM2.5 at the station' });
+    expect(station).toHaveTextContent('Latest hour at this time of day on 12 Nov 2026 (08:00–09:00)');
+    const tip = within(station).getByText('How this replay works');
+    fireEvent.click(tip);
+    expect(within(station).getByText(/recorded on a past day/)).toBeVisible();
   });
 
   it('greets without a name and leads with the station hero and an honest status line', async () => {

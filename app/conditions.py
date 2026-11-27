@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta, tzinfo
+from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from decimal import Decimal
 from typing import Any, Literal
 
@@ -117,12 +117,25 @@ def archive_hero(
     """Station hero for archive mode: the recorded hour matching the current time of day."""
     hour = replay_hour(hours, day, now_local.time(), zone)
     slot = None if hour is None else reading_slot("hero.pm", hour, zone)
+    label = None
+    if hour is not None:
+        label = f"{hour.start.astimezone(zone):%H:%M}–{hour.end.astimezone(zone):%H:%M}"
     return {
         "status": "recorded",
         "recorded_on": f"{day:%d %b %Y}",
+        "hour": label,
         "age": None,
         "slot": None if slot is None else slot.model_dump(mode="json"),
     }
+
+
+def now_for(replay_clock: time | None, zone: tzinfo) -> datetime:
+    """The current instant, or today at REPLAY_CLOCK in `zone` when one is pinned (U-6)."""
+    now = datetime.now(UTC)
+    if replay_clock is None:
+        return now
+    today = now.astimezone(zone).date()
+    return datetime.combine(today, replay_clock, tzinfo=zone).astimezone(UTC)
 
 
 def live_hero(obs: LiveObservation, now: datetime, zone: tzinfo) -> dict[str, Any]:

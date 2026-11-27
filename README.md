@@ -123,6 +123,7 @@ Then open `http://127.0.0.1:8000/#/profile`. Targets: `bootstrap`, `check`, `dem
 | `ALLOWED_ORIGIN` | exact dev origin for CORS and the Origin check; empty in production |
 | `APP_ENV`, `PUBLIC_HTTPS` | `production` enables fail-fast checks; `PUBLIC_HTTPS=true` adds HSTS and Secure cookies |
 | `ANTHROPIC_VERSION` | Messages API version, default `2026-10-21` (it rejects `temperature`/`top_p`/`top_k`, which are never sent) |
+| `REPLAY_CLOCK` | optional `HH:MM` (India time), off by default. Pins the time of day the recorded-day replay uses, so the station hero and the notice quote a fixed hour. The release screenshots are taken with `REPLAY_CLOCK=13:05` (the 12:00–13:00 hour); without it, the hour follows the real clock |
 | `DAILY_LLM_CALLS` | provider calls per day for the whole server (1–100,000); empty keeps `daily_llm_calls` (40) from `config/constants.json`; `render.yaml` sets 300 for a hosted demo. The per-session limit stays 6 per minute |
 
 **What AI wording costs.** Claude Haiku 5.5 is listed at $0.10 per million input tokens and

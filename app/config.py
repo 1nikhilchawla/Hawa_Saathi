@@ -11,6 +11,7 @@ import json
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import time
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from pathlib import Path
@@ -253,6 +254,7 @@ class Settings:
     trust_proxy: bool = False
     anthropic_version: str = DEFAULT_ANTHROPIC_VERSION
     daily_llm_calls: int | None = None
+    replay_clock: time | None = None
 
     def provider_key(self) -> str | None:
         """Return the API key for the selected provider, if configured."""
@@ -302,6 +304,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         trust_proxy=source.get("TRUST_PROXY_HEADERS", "false").lower() == "true",
         anthropic_version=source.get("ANTHROPIC_VERSION") or DEFAULT_ANTHROPIC_VERSION,
         daily_llm_calls=_daily_cap(source.get("DAILY_LLM_CALLS")),
+        replay_clock=_replay_clock(source.get("REPLAY_CLOCK")),
     )
 
 
@@ -318,3 +321,20 @@ def _daily_cap(raw: str | None) -> int | None:
             f"DAILY_LLM_CALLS must be a whole number from 1 to {MAX_DAILY_LLM_CALLS}"
         )
     return int(raw)
+
+
+def _replay_clock(raw: str | None) -> time | None:
+    """Parse REPLAY_CLOCK (HH:MM, India time): pins the recorded-day clock for screenshots.
+
+    Raises:
+        RuntimeError: unless it is a valid 24-hour HH:MM time.
+    """
+    if raw is None or raw.strip() == "":
+        return None
+    text = raw.strip()
+    try:
+        if len(text) != len("HH:MM") or text[2] != ":":
+            raise ValueError(text)
+        return time.fromisoformat(text)
+    except ValueError as exc:
+        raise RuntimeError("REPLAY_CLOCK must be HH:MM (India time), e.g. 13:05") from exc

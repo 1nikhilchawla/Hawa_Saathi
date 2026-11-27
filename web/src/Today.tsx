@@ -520,7 +520,26 @@ function StationHero({ conditions, place, onOpen }: { conditions: Conditions | n
         </p>
       ) : null}
       <p className="station-hero__status">{status}</p>
-      {hero.status === 'recorded' ? <p className="meta">{tr('Latest hour on record at or before this time of day.')}</p> : null}
+      {hero.status === 'recorded' && hero.hour && hero.recorded_on ? (
+        <>
+          <p className="meta">
+            <Tx
+              text="Latest hour at this time of day on {date} ({hour})"
+              parts={{ date: <EN>{hero.recorded_on}</EN>, hour: <EN>{hero.hour}</EN> }}
+            />
+          </p>
+          <details className="tip">
+            <summary>{tr('How this replay works')}</summary>
+            <p className="meta">
+              {tr(
+                'These readings were recorded on a past day. The hour shown is the latest one that had ended by the current time of day on that date, so it moves on through the day; nothing here is a reading from today.',
+              )}
+            </p>
+          </details>
+        </>
+      ) : hero.status === 'recorded' ? (
+        <p className="meta">{tr('Latest hour on record at or before this time of day.')}</p>
+      ) : null}
       <div className="tile__foot">
         {hero.slot ? (
           <SourcePill

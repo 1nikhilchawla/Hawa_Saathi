@@ -21,10 +21,12 @@ from app import BUILD_VERSION
 from app.adapters import TTLCache
 from app.api.controls import Controls, RateLimiter
 from app.api.routes import router
+from app.conditions import now_for
 from app.config import WEB_DIST, Settings, load_settings, registry
 from app.llm.cache import AICache
 from app.llm.port import make_provider
 from app.llm.tasks import AIService
+from app.planner import IST
 
 
 def _error(request: Request, status: int, message_id: str) -> JSONResponse:
@@ -48,6 +50,7 @@ def create_app(
             app.state.ai = AIService(
                 make_provider(config, client),
                 AICache(secret=config.session_hmac_key),
+                clock=lambda: now_for(config.replay_clock, IST),
                 daily_cap=config.daily_llm_calls,
             )
             yield

@@ -343,6 +343,8 @@ export interface HourRow {
 export interface Hero {
   status: 'recorded' | 'live' | 'unavailable';
   recorded_on: string | null;
+  /** Archive mode: the recorded hour shown ("09:00–10:00"), chosen by the time of day (U-6). */
+  hour?: string | null;
   age: string | null;
   slot: Slot | null;
 }

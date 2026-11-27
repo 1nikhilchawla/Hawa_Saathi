@@ -30,6 +30,7 @@ from app.conditions import (
     live_hero,
     localities,
     locality,
+    now_for,
     regional_block,
 )
 from app.config import Settings, load_json, registry, sources_by_id
@@ -265,7 +266,7 @@ async def conditions(
     never ranks; in Latest mode it may rank only when every freshness rule passes.
     """
     station, state, jurisdiction = match_station(locality)
-    now = datetime.now(UTC)
+    now = now_for(request.app.state.settings.replay_clock, IST)
     now_ist = now.astimezone(IST)
     obs, fc = await live_inputs(request, locality)
     common: dict[str, Any] = {
