@@ -10,6 +10,7 @@ from collections.abc import AsyncIterator
 import httpx
 import pytest
 
+from app.config import ROOT
 from app.main import asgi
 from app.planner import demo_request
 from tests.test_api import SAFE, YES, Upstream, settings
@@ -200,6 +201,31 @@ async def test_sec01_vomiting_alone_asks_about_fuel_and_others_never_abstains(st
     assert result["mode"] == "blocked"
     assert result["reason"] == "safety_clarify"
     assert "anyone else in the home unwell" in english(result)
+    assert upstream.model_calls == []
+
+
+SAFETY_DOC = json.loads((ROOT / "data" / "safety.json").read_text(encoding="utf-8"))
+TEXT_VECTORS = [v for v in SAFETY_DOC["vectors"] if v["text"]]
+
+
+@pytest.mark.parametrize("vector", TEXT_VECTORS, ids=[v["id"] for v in TEXT_VECTORS])
+async def test_sec01_every_shared_vector_routes_through_the_api(
+    stack, vector: dict[str, object]
+) -> None:
+    """Every shared vector through POST /v1/ai/ask: help or question, with zero provider calls."""
+    client, upstream = stack
+    flags = {**SAFETY_DOC["vector_defaults"]["flags"], **vector.get("flags", {})}  # type: ignore[dict-item]
+    body = {**ask(str(vector["text"]), flags), "ventilation": vector.get("ventilation", "unknown")}
+    result = (await client.post("/v1/ai/ask", json=body)).json()
+    expect = vector["expect"]
+    if expect == "clear":
+        assert result["mode"] != "blocked"
+        return
+    assert result["mode"] == "blocked"
+    assert result["reason"] == f"safety_{expect}"
+    wanted = [vector["question"]] if expect == "clarify" else vector["kinds"]
+    assert result["candidate_ids"] == wanted
+    assert "112" in json.dumps(result["rendered"], ensure_ascii=False)
     assert upstream.model_calls == []
 
 

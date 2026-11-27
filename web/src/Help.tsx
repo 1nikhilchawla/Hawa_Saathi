@@ -3,7 +3,7 @@
  * comes from the `india_help` registry slot and the call link never dials by itself. Leaving
  * safety help needs an explicit "Yes"; "Not sure" (the default) keeps help on screen.
  */
-import { Baby, FireExtinguisher, Flame, Fuel, HeartPulse, Info, LogOut, type LucideIcon } from 'lucide-react';
+import { Baby, BedSingle, FireExtinguisher, Flame, Fuel, HeartPulse, Info, LogOut, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { EmergencyHero } from './components/EmergencyHero';
 import { exitQuestion, LeaveSafety } from './components/LeaveSafety';
@@ -17,6 +17,7 @@ const SITUATIONS: { id: string; title: string; icon: LucideIcon }[] = [
   { id: 'fire', title: 'Fire or a home filling with smoke', icon: FireExtinguisher },
   { id: 'gas_leak', title: 'Gas leak or smell of gas', icon: Fuel },
   { id: 'co', title: 'Fumes or suspected carbon monoxide', icon: Flame },
+  { id: 'unconscious', title: 'Someone has fainted or will not wake', icon: BedSingle },
   { id: 'severe', title: 'Severe symptoms', icon: HeartPulse },
   { id: 'child_fast', title: 'A child breathing fast', icon: Baby },
 ];
@@ -26,6 +27,7 @@ const SOURCE_NAMES: Record<string, string> = {
   'co.help': 'NHS carbon monoxide guidance',
   'help.india': 'MHA Emergency Response Support System',
   'child.triage': 'NHM F-IMNCI chart booklet',
+  'health.faint': 'NHS fainting guidance',
   'health.india': 'MoHFW / NCDC advisory',
   'fire.dfs': 'Delhi Fire Service',
   'gas.bpcl': 'Bharatgas safety FAQ',

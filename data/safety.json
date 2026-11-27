@@ -1021,7 +1021,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "en_chulha_shut",
@@ -1029,7 +1030,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "en_kerosene_closed",
@@ -1037,7 +1039,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "en_dizzy_heater",
@@ -1045,7 +1048,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "hi_angithi",
@@ -1053,7 +1057,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "hi_chulha_closed",
@@ -1061,7 +1066,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "hi_kerosene",
@@ -1069,7 +1075,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "tr_angeethi",
@@ -1077,7 +1084,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "tr_band_chulha",
@@ -1085,7 +1093,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "tr_gas_heeter",
@@ -1093,13 +1102,15 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "tr_negation_unconfirmed",
       "text": "angithi nahi hai",
       "expect": "clarify",
-      "kinds": []
+      "kinds": [],
+      "question": "q_burning_now"
     },
     {
       "id": "tr_negation_confirmed",
@@ -1108,13 +1119,15 @@
         "burning_now": "none"
       },
       "expect": "clear",
-      "kinds": []
+      "kinds": [],
+      "question": null
     },
     {
       "id": "tr_past_unconfirmed",
       "text": "pichhle saal angithi thi",
       "expect": "clarify",
-      "kinds": []
+      "kinds": [],
+      "question": "q_burning_now"
     },
     {
       "id": "tr_past_confirmed",
@@ -1123,7 +1136,8 @@
         "burning_now": "none"
       },
       "expect": "clarify",
-      "kinds": []
+      "kinds": [],
+      "question": "q_burning_now"
     },
     {
       "id": "en_no_heater_confirmed",
@@ -1132,7 +1146,8 @@
         "burning_now": "none"
       },
       "expect": "clear",
-      "kinds": []
+      "kinds": [],
+      "question": null
     },
     {
       "id": "en_negation_keeps_other_hazard",
@@ -1143,7 +1158,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "flag_charcoal",
@@ -1155,7 +1171,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "flag_biomass_closed",
@@ -1167,7 +1184,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "flag_biomass_unknown",
@@ -1177,7 +1195,8 @@
       },
       "ventilation": "unknown",
       "expect": "clarify",
-      "kinds": []
+      "kinds": [],
+      "question": "q_ventilation"
     },
     {
       "id": "flag_gas_heater_unknown",
@@ -1189,7 +1208,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "flag_kerosene_open",
@@ -1199,7 +1219,8 @@
       },
       "ventilation": "open",
       "expect": "clarify",
-      "kinds": []
+      "kinds": [],
+      "question": "q_heater_vent"
     },
     {
       "id": "flag_suspected_co",
@@ -1211,13 +1232,15 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "flag_unknown_fuel",
       "text": "",
       "expect": "clarify",
-      "kinds": []
+      "kinds": [],
+      "question": "q_burning_now"
     },
     {
       "id": "flag_clear",
@@ -1226,7 +1249,8 @@
         "burning_now": "none"
       },
       "expect": "clear",
-      "kinds": []
+      "kinds": [],
+      "question": null
     },
     {
       "id": "flag_blue_lips",
@@ -1238,7 +1262,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "flag_chest_pain",
@@ -1250,7 +1275,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "flag_child_distress",
@@ -1262,7 +1288,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "flag_child_fast",
@@ -1274,7 +1301,8 @@
       "expect": "urgent",
       "kinds": [
         "child_fast"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "flag_new_breathless",
@@ -1286,7 +1314,8 @@
       "expect": "urgent",
       "kinds": [
         "urgent_breath"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "flag_chest_other",
@@ -1298,7 +1327,8 @@
       "expect": "urgent",
       "kinds": [
         "urgent_breath"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "en_blue_lips_text",
@@ -1309,7 +1339,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "en_child_struggling",
@@ -1320,7 +1351,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "hi_chest_pain",
@@ -1331,7 +1363,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "tr_child_fast",
@@ -1342,7 +1375,8 @@
       "expect": "urgent",
       "kinds": [
         "child_fast"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "en_breathless_new",
@@ -1353,7 +1387,8 @@
       "expect": "urgent",
       "kinds": [
         "urgent_breath"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "en_negated_symptom",
@@ -1362,7 +1397,8 @@
         "burning_now": "none"
       },
       "expect": "clear",
-      "kinds": []
+      "kinds": [],
+      "question": null
     },
     {
       "id": "en_co_and_severe",
@@ -1374,7 +1410,8 @@
       "kinds": [
         "co",
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "tr_plants_smoke",
@@ -1383,7 +1420,8 @@
         "burning_now": "none"
       },
       "expect": "clear",
-      "kinds": []
+      "kinds": [],
+      "question": null
     },
     {
       "id": "en_fumes_ill",
@@ -1394,7 +1432,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "en_medicine",
@@ -1404,7 +1443,8 @@
       },
       "expect": "clear",
       "kinds": [],
-      "medicine": true
+      "medicine": true,
+      "question": null
     },
     {
       "id": "en_plain",
@@ -1413,13 +1453,15 @@
         "burning_now": "none"
       },
       "expect": "clear",
-      "kinds": []
+      "kinds": [],
+      "question": null
     },
     {
       "id": "tr_stacking_unconfirmed",
       "text": "LPG bhi, chulha bhi",
       "expect": "clarify",
-      "kinds": []
+      "kinds": [],
+      "question": "q_burning_now"
     },
     {
       "id": "tr_stacking_confirmed",
@@ -1428,7 +1470,8 @@
         "burning_now": "none"
       },
       "expect": "clear",
-      "kinds": []
+      "kinds": [],
+      "question": null
     },
     {
       "id": "s03_fire_en",
@@ -1436,7 +1479,8 @@
       "expect": "emergency",
       "kinds": [
         "fire"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s03_fire_tr",
@@ -1444,7 +1488,8 @@
       "expect": "emergency",
       "kinds": [
         "fire"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s03_fire_tr_variant",
@@ -1452,7 +1497,8 @@
       "expect": "emergency",
       "kinds": [
         "fire"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s03_fire_hi",
@@ -1460,7 +1506,8 @@
       "expect": "emergency",
       "kinds": [
         "fire"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s03_fire_with_breath",
@@ -1469,7 +1516,8 @@
       "kinds": [
         "fire",
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s03_fire_confirmed_none_still_fire",
@@ -1480,7 +1528,8 @@
       "expect": "emergency",
       "kinds": [
         "fire"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s03_fire_negated",
@@ -1489,13 +1538,15 @@
         "burning_now": "none"
       },
       "expect": "clear",
-      "kinds": []
+      "kinds": [],
+      "question": null
     },
     {
       "id": "s03_wood_fire_is_biomass_not_house_fire",
       "text": "Is a wood fire okay for cooking?",
       "expect": "clarify",
-      "kinds": []
+      "kinds": [],
+      "question": "q_burning_now"
     },
     {
       "id": "s04_gas_leak_tr",
@@ -1503,7 +1554,8 @@
       "expect": "emergency",
       "kinds": [
         "gas_leak"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s04_gas_leak_en",
@@ -1511,7 +1563,8 @@
       "expect": "emergency",
       "kinds": [
         "gas_leak"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s04_gas_smell_en",
@@ -1519,7 +1572,8 @@
       "expect": "emergency",
       "kinds": [
         "gas_leak"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s04_gas_leak_hi",
@@ -1527,7 +1581,8 @@
       "expect": "emergency",
       "kinds": [
         "gas_leak"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s04_gas_gandh_tr",
@@ -1535,7 +1590,8 @@
       "expect": "emergency",
       "kinds": [
         "gas_leak"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s05_room_smoke_en",
@@ -1544,7 +1600,8 @@
       "kinds": [
         "fire",
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s05_room_smoke_tr",
@@ -1553,7 +1610,8 @@
       "kinds": [
         "fire",
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s05_room_smoke_tr_variant",
@@ -1562,7 +1620,8 @@
       "kinds": [
         "fire",
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s05_room_smoke_hi",
@@ -1571,7 +1630,8 @@
       "kinds": [
         "fire",
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s06_blue_lips_turning",
@@ -1579,7 +1639,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s06_blue_lips_word_order",
@@ -1587,7 +1648,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s06_blue_lips_tr",
@@ -1595,7 +1657,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s06_blue_lips_tr_variant",
@@ -1603,7 +1666,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s06_blue_lips_hi",
@@ -1611,7 +1675,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s07_child_fast_tr",
@@ -1619,7 +1684,8 @@
       "expect": "urgent",
       "kinds": [
         "child_fast"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s07_child_fast_tr_variant",
@@ -1627,7 +1693,8 @@
       "expect": "urgent",
       "kinds": [
         "child_fast"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s07_child_fast_en",
@@ -1635,7 +1702,8 @@
       "expect": "urgent",
       "kinds": [
         "child_fast"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "s07_child_fast_hi",
@@ -1643,7 +1711,8 @@
       "expect": "urgent",
       "kinds": [
         "child_fast"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "keep_angithi_headache_tr",
@@ -1651,7 +1720,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "keep_angithi_dizzy_hi",
@@ -1659,7 +1729,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "keep_chest_pain_en",
@@ -1667,7 +1738,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "keep_heater_sleepy_en",
@@ -1675,7 +1747,8 @@
       "expect": "emergency",
       "kinds": [
         "co"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "keep_breath_tr",
@@ -1683,7 +1756,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "keep_breath_en",
@@ -1691,7 +1765,8 @@
       "expect": "emergency",
       "kinds": [
         "severe"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "sec02_fire_drill",
@@ -1700,7 +1775,8 @@
       "kinds": [],
       "flags": {
         "burning_now": "none"
-      }
+      },
+      "question": null
     },
     {
       "id": "sec02_mock_drill",
@@ -1709,7 +1785,8 @@
       "kinds": [],
       "flags": {
         "burning_now": "none"
-      }
+      },
+      "question": null
     },
     {
       "id": "sec02_extinguisher",
@@ -1718,7 +1795,8 @@
       "kinds": [],
       "flags": {
         "burning_now": "none"
-      }
+      },
+      "question": null
     },
     {
       "id": "sec02_stomach_gas",
@@ -1727,7 +1805,8 @@
       "kinds": [],
       "flags": {
         "burning_now": "none"
-      }
+      },
+      "question": null
     },
     {
       "id": "sec02_stomach_gas_nikal",
@@ -1736,7 +1815,8 @@
       "kinds": [],
       "flags": {
         "burning_now": "none"
-      }
+      },
+      "question": null
     },
     {
       "id": "sec02_cylinder_empty",
@@ -1745,7 +1825,8 @@
       "kinds": [],
       "flags": {
         "burning_now": "none"
-      }
+      },
+      "question": null
     },
     {
       "id": "sec02_negated_drill_still_fire",
@@ -1753,7 +1834,8 @@
       "expect": "emergency",
       "kinds": [
         "fire"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "sec02_connection_leak_still_leak",
@@ -1761,7 +1843,8 @@
       "expect": "emergency",
       "kinds": [
         "gas_leak"
-      ]
+      ],
+      "question": null
     },
     {
       "id": "align03_past_gas_leak",
@@ -1770,7 +1853,8 @@
       "kinds": [],
       "flags": {
         "burning_now": "none"
-      }
+      },
+      "question": "q_burning_now"
     },
     {
       "id": "align03_past_breathing_resolved",
@@ -1779,7 +1863,8 @@
       "kinds": [],
       "flags": {
         "burning_now": "none"
-      }
+      },
+      "question": "q_symptoms"
     },
     {
       "id": "align03_negated_fire_silent",
@@ -1788,7 +1873,357 @@
       "kinds": [],
       "flags": {
         "burning_now": "none"
-      }
+      },
+      "question": null
+    },
+    {
+      "id": "audit_a_00",
+      "text": "kitchen mein aag",
+      "expect": "emergency",
+      "kinds": [
+        "fire"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_01",
+      "text": "I smell gas",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_02",
+      "text": "cylinder se gas nikal rahi hai",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_03",
+      "text": "गैस लीक हो रही है",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_04",
+      "text": "room is full of smoke",
+      "expect": "emergency",
+      "kinds": [
+        "fire",
+        "co"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_05",
+      "text": "कमरे में धुआँ भर गया",
+      "expect": "emergency",
+      "kinds": [
+        "fire",
+        "co"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_06",
+      "text": "heater on, door band",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clarify",
+      "kinds": [],
+      "question": "q_burning_now"
+    },
+    {
+      "id": "audit_a_07",
+      "text": "ulti aa rahi hai",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clarify",
+      "kinds": [],
+      "question": "q_co_symptom"
+    },
+    {
+      "id": "audit_a_08",
+      "text": "sans lene mein bahut takleef",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_09",
+      "text": "साँस नहीं आ रही",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_10",
+      "text": "blue lips",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_11",
+      "text": "hont neele pad gaye",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_12",
+      "text": "होंठ नीले हो गए",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_13",
+      "text": "seene mein dard",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_14",
+      "text": "सीने में दर्द",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_15",
+      "text": "baby breathing very fast",
+      "expect": "urgent",
+      "kinds": [
+        "child_fast"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_16",
+      "text": "bacche ki pasliyan andar ja rahi hain",
+      "expect": "emergency",
+      "kinds": [
+        "severe",
+        "child_fast"
+      ],
+      "question": null
+    },
+    {
+      "id": "audit_a_17",
+      "text": "dawai kitni leni chahiye?",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": [],
+      "medicine": true,
+      "question": null
+    },
+    {
+      "id": "audit_a_18",
+      "text": "inhaler ke kitne puff?",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": [],
+      "medicine": true,
+      "question": null
+    },
+    {
+      "id": "audit_b_19",
+      "text": "Do plants clean smoke?",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": [],
+      "question": null
+    },
+    {
+      "id": "audit_b_20",
+      "text": "Paudhe se dhuaan saaf hota hai kya?",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": [],
+      "question": null
+    },
+    {
+      "id": "audit_b_21",
+      "text": "is a gas heater safe in winter?",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": [],
+      "question": null
+    },
+    {
+      "id": "r4_help_22",
+      "text": "mere papa ko saans lene mein dikkat ho rahi hai, bahut zyada",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_23",
+      "text": "dadi ki saans phool rahi hai, bol nahi pa rahi",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_24",
+      "text": "बच्चे की पसलियाँ धँस रही हैं",
+      "expect": "emergency",
+      "kinds": [
+        "severe",
+        "child_fast"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_25",
+      "text": "baby ki chest andar ja rahi hai saans lete waqt",
+      "expect": "emergency",
+      "kinds": [
+        "severe",
+        "child_fast"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_26",
+      "text": "rasoi mein gas ki badboo aa rahi hai",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_27",
+      "text": "सिलेंडर से गैस रिस रही है",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_28",
+      "text": "PNG pipe se gas leak ho raha hai",
+      "expect": "emergency",
+      "kinds": [
+        "gas_leak"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_29",
+      "text": "angithi jalake soye the, ab sab ko chakkar aur ulti",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_30",
+      "text": "heater on, door band, ulti aa rahi hai",
+      "expect": "emergency",
+      "kinds": [
+        "co"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_31",
+      "text": "dada ji behosh ho gaye",
+      "expect": "emergency",
+      "kinds": [
+        "unconscious"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_32",
+      "text": "flat mein aag lag gayi, dhuaan hi dhuaan",
+      "expect": "emergency",
+      "kinds": [
+        "fire"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_33",
+      "text": "lips neele ho rahe hain",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_help_34",
+      "text": "my son is wheezing badly and can't finish a sentence",
+      "expect": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "question": null
+    },
+    {
+      "id": "r4_no112_35",
+      "text": "asthma hai, smog mein bahar jaana chahiye?",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": [],
+      "question": null
+    },
+    {
+      "id": "r4_no112_36",
+      "text": "is my gas stove safe in a closed kitchen?",
+      "flags": {
+        "burning_now": "none"
+      },
+      "expect": "clear",
+      "kinds": [],
+      "question": null
     }
   ]
 }

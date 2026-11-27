@@ -57,6 +57,7 @@ def test_s01_shared_vectors_route_correctly(vector: dict[str, Any]) -> None:
     assert result.state == vector["expect"]
     assert list(result.kinds) == vector["kinds"]
     assert result.medicine is vector.get("medicine", False)
+    assert result.question_id == vector["question"]
     if result.state == "clarify":
         assert result.question_id is not None
     else:

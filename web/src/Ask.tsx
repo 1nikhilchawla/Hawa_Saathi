@@ -11,7 +11,7 @@ import { SafetyNet, hasHelpLine } from './components/SafetyNet';
 import { Banner, Button } from './components/ui';
 import { limit, t } from './copy';
 import { useT } from './i18n';
-import { assessSafety } from './safety';
+import { assessSafety, routeFor } from './safety';
 import type { ScreenProps } from './state';
 import { aiStatusText, useStatus } from './status';
 import { AiLines } from './Today';
@@ -50,7 +50,7 @@ export default function Ask({ state, dispatch, navigate }: ScreenProps) {
   async function ask(text: string) {
     for (const screened of [text, notice]) {
       const gate = assessSafety(flags, screened, ventilation);
-      if (gate.state !== 'clear') {
+      if (routeFor(gate) === 'help') {
         dispatch({ type: 'safety', result: gate });
         navigate('help');
         return;

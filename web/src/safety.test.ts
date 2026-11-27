@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assessSafety, helpLines, normalise, sharedVectors, type SafetyFlags, type Ventilation } from './safety';
+import { assessSafety, helpLines, normalise, routeFor, sharedVectors, type SafetyFlags, type Ventilation } from './safety';
 
 interface Vector {
   id: string;
@@ -9,6 +9,7 @@ interface Vector {
   expect: string;
   kinds: string[];
   medicine?: boolean;
+  question: string | null;
 }
 
 const vectors = sharedVectors.vectors as Vector[];
@@ -22,6 +23,13 @@ describe('S01 shared safety vectors (TypeScript runtime)', () => {
     expect(result.kinds).toEqual(vector.kinds);
     expect(result.medicine).toBe(vector.medicine ?? false);
     expect(result.questionId === null).toBe(result.state !== 'clarify');
+    expect(result.questionId).toBe(vector.question);
+  });
+
+  it.each(vectors.map((v) => [v.id, v] as const))('sends %s to the Help route exactly when it is not clear', (_id, vector) => {
+    const flags = { ...defaults, ...vector.flags };
+    const route = routeFor(assessSafety(flags, vector.text, vector.ventilation ?? 'unknown'));
+    expect(route).toBe(vector.expect === 'clear' ? null : 'help');
   });
 
   it('normalises with NFKC, lowercase and collapsed whitespace', () => {

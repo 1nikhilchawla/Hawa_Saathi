@@ -14,7 +14,7 @@ import { Banner, Button, ChoiceTile, StateChip } from './components/ui';
 import { limit, t } from './copy';
 import { EN, prepareLanguage, useT } from './i18n';
 import { localityLabel, localityOptions } from './localities';
-import { assessSafety, type SafetyResult } from './safety';
+import { assessSafety, routeFor, type SafetyResult } from './safety';
 import { allAnswered, blankDay, isActive, type Answered, type DayDraft, type ScreenProps } from './state';
 import { parseTimes, type TimeSuggestion } from './timeparse';
 
@@ -229,7 +229,7 @@ function Setup({ state, dispatch, navigate }: ScreenProps) {
   async function interpret() {
     const textGate = assessSafety(profile.safety, text, profile.ventilation);
     dispatch({ type: 'safety', result: textGate });
-    if (textGate.state !== 'clear') {
+    if (routeFor(textGate) === 'help') {
       navigate('help');
       return;
     }

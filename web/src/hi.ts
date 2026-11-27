@@ -332,6 +332,7 @@ export const HI: Record<string, string> = {
   'Showing the last reading from {period}.': '{period} की आख़िरी रीडिंग दिखाई जा रही है।',
   'Size a particle cleaner': 'एयर क्लीनर का आकार तय करें',
   'Size it': 'आकार निकालें',
+  'Someone has fainted or will not wake': 'कोई बेहोश हो गया है या जगाने पर नहीं उठ रहा',
   'Some flexibility': 'थोड़ी गुंजाइश',
   'Someone here is more vulnerable to smoke: keep time outdoors short and skip strenuous activity today.':
     'घर में कोई धुएँ से ज़्यादा प्रभावित हो सकता है: आज बाहर कम समय बिताएँ और भारी गतिविधि न करें।',

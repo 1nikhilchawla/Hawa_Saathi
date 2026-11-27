@@ -499,6 +499,23 @@ describe('safety answers (1, 2.5)', () => {
     expect(within(line).getByRole('link', { name: '112' })).toHaveAttribute('href', 'tel:112');
   });
 
+  it.each([
+    ['fire', 'flat mein aag lag gayi, dhuaan hi dhuaan', 'Get everyone out of the building now.'],
+    ['gas_leak', 'cylinder se gas nikal rahi hai', 'Do not switch any light, fan or appliance on or off'],
+    ['co', 'angithi jalake soye the, ab sab ko chakkar aur ulti', 'Move everyone into fresh air now.'],
+    ['unconscious', 'dada ji behosh ho gaye', 'if someone cannot be woken up'],
+    ['severe', 'sans lene mein bahut takleef', 'Tell the responder about the chest pain'],
+    ['child_fast', 'bachcha tezi se saans le raha hai', 'Get urgent medical assessment now.'],
+  ])('SEC-01 UI: a %s phrase typed into Ask opens Help with that help copy', async (_kind, text, copy) => {
+    render(<App />);
+    act(() => go('ask'));
+    fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: text } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(copy);
+    expect(window.location.hash).toBe('#/help');
+    expect(calls.some((c) => c.url.startsWith('/v1/ai'))).toBe(false);
+  });
+
   it('help works offline with no network at all', async () => {
     serve(() => Promise.reject(new TypeError('offline')));
     render(<App />);

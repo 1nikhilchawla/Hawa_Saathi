@@ -391,6 +391,11 @@ export function assessSafety(flags: SafetyFlags | null, text: string, ventilatio
   };
 }
 
+/** Where a screen goes after the gate: any emergency, urgent or clarify result opens Help. */
+export function routeFor(result: SafetyResult): 'help' | null {
+  return result.state === 'clear' ? null : 'help';
+}
+
 /** The emergency number, read from the `india_help` slot of the constants registry. */
 export function helpNumber(): string {
   return dialString('india_help');
