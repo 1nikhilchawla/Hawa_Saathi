@@ -241,7 +241,9 @@ async def test_replay_and_sources(stack) -> None:
     client, upstream, _ = stack
     replay = await client.get("/v1/replay")
     assert replay.headers["cache-control"] == "public, max-age=3600"
-    assert replay.json() == json.loads(replay_plan().model_dump_json())
+    body = replay.json()
+    assert body.pop("request") == json.loads(demo_request().model_dump_json())  # EFF-02
+    assert body == json.loads(replay_plan().model_dump_json())
     assert (await client.get("/v1/sources/ef.car")).json()["locator"].startswith("table 4.1")
     missing = await client.get("/v1/sources/https%3A%2F%2Fevil.example")
     assert missing.status_code == 404
@@ -514,4 +516,15 @@ async def test_eff01_cache_state_is_reported_per_source_in_a_header_and_the_log(
     assert second.headers["x-cache"] == "forecast=hit,observation=miss"
     logged = [json.loads(r.getMessage()) for r in caplog.records if r.getMessage().startswith("{")]
     assert {"cache": "forecast=hit,observation=miss"}.items() <= logged[-1].items()
+
+
+async def test_eff02_replay_returns_the_request_it_was_built_from(stack) -> None:
+    """EFF-02: a client can reproduce, re-plan or resubmit the replayed day."""
+    client, _, _ = stack
+    replay = (await client.get("/v1/replay")).json()
+    assert replay["request"] == json.loads(demo_request().model_dump_json())
+    again = await client.post("/v1/plan", json=replay["request"])
+    assert again.status_code == 200
+    best = {s["id"]: s["display"] for s in again.json()["slots"]}.get("window.best")
+    assert best == {s["id"]: s["display"] for s in replay["slots"]}.get("window.best")
 

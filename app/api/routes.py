@@ -38,7 +38,7 @@ from app.llm.port import Task
 from app.llm.render import blocked_result
 from app.llm.tasks import AIBody, AIService, AskBody, ExplainBody, NoticeBody, ProfileBody
 from app.models import AIResult, Hour, Plan, PlanRequest, decimal_text
-from app.planner import IST, build_plan, match_station, replay_plan
+from app.planner import IST, build_plan, demo_request, match_station, replay_plan
 from app.safety.gate import assess_safety
 
 router = APIRouter()
@@ -142,9 +142,17 @@ async def healthz() -> dict[str, str]:
 
 @router.get("/v1/replay", name="replay")
 async def replay(request: Request) -> Response:
-    """The public reference plan computed from the archive and the demo preset."""
+    """The public reference plan, plus the request it was built from (EFF-02).
+
+    `request` is the example household's `PlanRequest`, so a client can reproduce, re-plan or
+    resubmit the replayed day through `POST /v1/plan`.
+    """
     mark(request, outcome="replay")
-    response = dump(replay_plan())
+    body = {
+        **replay_plan().model_dump(mode="json"),
+        "request": demo_request().model_dump(mode="json"),
+    }
+    response = Response(json.dumps(body, ensure_ascii=False), media_type="application/json")
     response.headers["cache-control"] = "public, max-age=3600"
     return response
 

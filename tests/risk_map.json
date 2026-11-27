@@ -262,6 +262,12 @@
         "tests/test_api.py::test_eff01_cache_state_is_reported_per_source_in_a_header_and_the_log"
       ]
     },
+    "EFF-02": {
+      "tests": [
+        "tests/test_api.py::test_eff02_replay_returns_the_request_it_was_built_from",
+        "tests/test_api.py::test_replay_and_sources"
+      ]
+    },
     "F06": {
       "tests": [
         "web/src/App.test.tsx::F6: times found in \"Describe your day\" are only suggestions until the family picks one",

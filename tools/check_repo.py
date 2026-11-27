@@ -47,6 +47,7 @@ ROUND4_IDS = [
     "LOW-01",
     "EFF-01",
     "LOW-05",
+    "EFF-02",
 ]
 REQUIRED_IDS = (
     [f"R{i:02d}" for i in range(1, 37)]
