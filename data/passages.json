@@ -96,7 +96,17 @@
     "number": "callnum",
     "call": "callnum",
     "helpline": "callnum",
-    "emergency": "callnum"
+    "emergency": "callnum",
+    "construction": "construction",
+    "constructions": "construction",
+    "nirman": "construction",
+    "nirmaan": "construction",
+    "निर्माण": "construction",
+    "demolition": "construction",
+    "demolish": "construction",
+    "todphod": "construction",
+    "tod-phod": "construction",
+    "तोड़फोड़": "construction"
   },
   "faq": [
     {

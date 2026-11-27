@@ -280,10 +280,10 @@ SAFETY_NET_EN = (
     "question",
     [
         "kya schools band hain aaj?",
-        "kya saare construction kaam wapas shuru ho sakta hai?",
+        "will it rain tomorrow?",
         "should I use recirculation mode in the car?",
     ],
-    ids=["school_closure", "blanket_construction", "faq_abstain"],
+    ids=["school_closure", "no_passage", "faq_abstain"],
 )
 @pytest.mark.parametrize("language", ["en", "hi"])
 async def test_sec03_every_abstained_answer_ends_with_the_sourced_112_line(

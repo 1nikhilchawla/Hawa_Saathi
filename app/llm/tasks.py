@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
+from app.adapters.orders import claims_blanket_construction, resolve_order
 from app.calculators import help_number_slot
 from app.config import load_json, registry
 from app.llm import validate as v
@@ -463,6 +464,8 @@ class AIService:
         question_topics = topics(body.question)
         if "school" in question_topics:
             return self._abstain(language, "school_needs_circular")
+        if "construction" in question_topics:
+            return self._construction_answer(body.as_of, jurisdiction, language)
         passages = retrieve(body.question, jurisdiction, body.as_of)
         if not passages:
             return self._abstain(language, "no_relevant_passage")
@@ -506,7 +509,10 @@ class AIService:
                 return fallback(problem)
             if data["disposition"] == "abstain":
                 return self._abstain(language, "model_abstained", mode="abstained")
-            return render(data["clauses"], "model", None)
+            answer = render(data["clauses"], "model", None)
+            if claims_blanket_construction(" ".join(line.text for line in answer.rendered)):
+                return fallback("blanket_construction")
+            return answer
 
         key = self.cache.key(
             {
@@ -519,6 +525,38 @@ class AIService:
             }
         )
         return await self._call(Task.ASK, payload, key, partition, accept, fallback)
+
+    def _construction_answer(self, as_of: date, jurisdiction: str, language: Lang) -> AIResult:
+        """Answer a construction question from the order in force that day.
+
+        It gives any retained direction and where to read what they allow. Every line is a fixed
+        clause with server slots, so no answer can claim that all construction may resume, and
+        nothing the build has not read is summarised.
+        """
+        order = resolve_order(jurisdiction, as_of)
+        if order.status not in ("stage_active", "stage_revoked"):
+            return self._abstain(language, "no_relevant_passage")
+        slots = {s.id: s for s in order.slots}
+        governing = order.order_ids[-1]
+        clause = "order_asof" if order.status == "stage_active" else "order_revoked"
+        lines = [render_clause("notice", clause, language, slots, [governing])]
+        cited = {governing}
+        scoped = [s for s in order.slots if s.id == "order.scoped_date"]
+        if scoped:
+            lines.append(
+                render_clause("notice", "scoped_direction", language, slots, [scoped[0].source_id])
+            )
+            cited.add(scoped[0].source_id)
+        lines.append(render_clause("ask", "construction_check", language, {}, [governing]))
+        return ai_result(
+            Task.ASK,
+            "template",
+            "construction_order",
+            lines,
+            candidates=(clause, "construction_check"),
+            citations=sorted(cited),
+            slots=order.slots,
+        )
 
     def _abstain(self, language: Lang, reason: str, mode: Mode = "abstained") -> AIResult:
         """The reviewed sources do not answer: say so, then the red-flag line with the number."""
@@ -588,6 +626,8 @@ class AIService:
         }
 
         def accept(data: dict[str, Any]) -> AIResult:
+            if claims_blanket_construction(data.get("message", "")):
+                return fallback("blanket_construction")
             problem = v.check_notice(data, list(facts.available.values()), facts.replay)
             if problem is None:
                 required = {p for c in data["clauses"] for p in facts.clause_placeholders[c]}

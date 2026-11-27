@@ -236,8 +236,11 @@ def resolve_order(
 
 BLANKET_CONSTRUCTION = (
     "all construction may resume",
-    "construction can resume everywhere",
+    "all construction can resume",
+    "all construction is allowed",
     "all construction allowed",
+    "construction can resume everywhere",
+    "construction may resume everywhere",
 )
 
 

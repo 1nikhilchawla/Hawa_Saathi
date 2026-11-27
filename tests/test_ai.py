@@ -557,7 +557,6 @@ async def test_align01_the_notice_names_the_retained_direction_inside_its_window
     assert ("order.oct30" in cited) is shown
 
 
-
 @pytest.mark.parametrize("day", [date(2026, 11, 12), date(2026, 11, 27)])
 def test_align02_every_order_state_names_the_latest_order_held(day: date) -> None:
     """A-2: Latest mode says which order is the newest one the build holds."""
@@ -566,6 +565,51 @@ def test_align02_every_order_state_names_the_latest_order_held(day: date) -> Non
     slots = {s.id: s for s in resolve_order("delhi_ncr", day).slots}
     assert slots["order.latest_held"].display == "17 Nov 2026"
     assert slots["order.latest_held"].source_id == "order.revoke"
+
+
+def construction_question(day: date) -> AskBody:
+    return ask_body("kya construction shuru ho sakta hai?").model_copy(update={"as_of": day})
+
+
+async def test_align02_construction_on_the_stage_iii_day_cites_the_order_in_force() -> None:
+    svc, rec = service([])
+    result = await svc.ask(construction_question(date(2026, 11, 12)), "s1")
+    joined = texts(result)
+    assert result.mode == "template"
+    assert result.reason == "construction_order"
+    assert "GRAP Stage III was in force" in joined
+    assert "06 Nov 2026" in joined
+    assert "read it before any work starts" in joined
+    assert "order.invoke" in result.citations
+    assert rec.requests == []
+
+
+async def test_align02_construction_after_revocation_adds_the_retained_direction() -> None:
+    svc, _ = service([])
+    result = await svc.ask(construction_question(date(2026, 11, 18)), "s1")
+    joined = texts(result)
+    assert "GRAP Stage III was revoked" in joined
+    assert SCOPED_LINE in joined
+    assert {"order.revoke", "order.oct30"} <= set(result.citations)
+    assert "all construction may resume" not in joined.lower()
+
+
+async def test_align02_the_guard_rejects_a_model_notice_claiming_all_construction_may_resume() -> (
+    None
+):
+    injected = {
+        "audience": "rwa",
+        "headline": "source_update",
+        "clauses": ["order_asof", "free_action", "verify_notice"],
+        "facts": ["order_f", "free_f", "check_f"],
+        "tone": "direct",
+        "message": "All construction may resume after the order of {order_date}.",
+    }
+    svc, _ = service([(200, envelope("anthropic", "ok", injected))])
+    result = await svc.notice(notice_body(date(2026, 11, 22), YES), "s1")
+    assert result.mode == "template"
+    assert result.reason == "blanket_construction"
+    assert "all construction may resume" not in texts(result).lower()
 
 
 def test_align01_a_model_notice_cannot_drop_the_retained_direction() -> None:

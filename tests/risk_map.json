@@ -105,6 +105,13 @@
         "web/src/App.test.tsx::renders both receipts with one plain state chip and one source pill each, and no serious axe findings"
       ]
     },
+    "ALIGN-02": {
+      "tests": [
+        "tests/test_ai.py::test_align02_construction_on_the_stage_iii_day_cites_the_order_in_force",
+        "tests/test_ai.py::test_align02_construction_after_revocation_adds_the_retained_direction",
+        "tests/test_ai.py::test_align02_the_guard_rejects_a_model_notice_claiming_all_construction_may_resume"
+      ]
+    },
     "ALIGN-03": {
       "tests": [
         "tests/test_hazards.py::test_align03_past_mentions_ask_one_question_never_silence_or_112",
@@ -178,6 +185,11 @@
       "tests": [
         "tests/test_calculators.py::test_c06_mode_unknown_is_not_zero",
         "web/src/components/components.test.tsx::shows an unknown errand receipt as \"Not entered\", never as 0 g"
+      ]
+    },
+    "CODE-01": {
+      "tests": [
+        "tests/test_ai.py::test_align02_the_guard_rejects_a_model_notice_claiming_all_construction_may_resume"
       ]
     },
     "D01": {

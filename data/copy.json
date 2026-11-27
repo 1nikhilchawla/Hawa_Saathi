@@ -167,6 +167,11 @@
       "en": "The reviewed sources here do not answer that, so Hawa Saathi will not guess.",
       "hi": "यहाँ की समीक्षित स्रोत-सामग्री इसका उत्तर नहीं देती, इसलिए हवा साथी अनुमान नहीं लगाएगा।"
     },
+    "construction_check": {
+      "passage": null,
+      "en": "What the order allows for construction and demolition is set out in the signed order; read it before any work starts.",
+      "hi": "निर्माण और तोड़फोड़ के लिए आदेश क्या अनुमति देता है, यह हस्ताक्षरित आदेश में लिखा है; कोई भी काम शुरू करने से पहले उसे पढ़ें।"
+    },
     "safety_net": {
       "passage": null,
       "en": "If anyone has chest pain, severe breathlessness, blue lips or has fainted, call {help_number} now.",
