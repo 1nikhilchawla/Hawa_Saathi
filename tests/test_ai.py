@@ -989,4 +989,3 @@ def test_u5_hindi_suggestion_questions_retrieve_their_topic(question: str, topic
     from app.retrieval.index import topics
 
     assert topic in topics(question)
-
