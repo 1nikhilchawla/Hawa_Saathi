@@ -176,6 +176,9 @@ class Controls:
                         (b"strict-transport-security", b"max-age=31536000; includeSubDomains")
                     )
                 headers.append((b"x-request-id", request_id.encode()))
+                cache_state = scope["state"].get("cache")
+                if cache_state:
+                    headers.append((b"x-cache", str(cache_state).encode()))
                 if new_sid is not None:
                     secure = "; Secure" if self.settings.https else ""
                     headers.append(

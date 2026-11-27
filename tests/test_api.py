@@ -499,3 +499,19 @@ async def test_align04_the_app_wires_the_daily_cap_from_settings() -> None:
     inner = controls.app
     async with inner.router.lifespan_context(inner):
         assert inner.state.ai.budget.cap == 300
+
+
+async def test_eff01_cache_state_is_reported_per_source_in_a_header_and_the_log(
+    stack, caplog
+) -> None:
+    """EFF-01: a warm forecast reads as a hit even when the observation can never be cached."""
+    client, _, _ = stack
+    where = {"locality": "anand_vihar", "mode": "latest"}
+    with caplog.at_level(logging.INFO, logger="hawa"):
+        first = await client.get("/v1/conditions", params=where)
+        second = await client.get("/v1/conditions", params=where)
+    assert first.headers["x-cache"] == "forecast=miss,observation=miss"
+    assert second.headers["x-cache"] == "forecast=hit,observation=miss"
+    logged = [json.loads(r.getMessage()) for r in caplog.records if r.getMessage().startswith("{")]
+    assert {"cache": "forecast=hit,observation=miss"}.items() <= logged[-1].items()
+

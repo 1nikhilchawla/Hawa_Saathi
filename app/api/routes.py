@@ -235,7 +235,10 @@ async def live_inputs(request: Request, locality_id: str) -> tuple[LiveObservati
     fc_cache: TTLCache = app_state.forecast_cache
     obs = obs_cache.get(locality_id)
     fc = fc_cache.get(locality_id)
-    mark(request, cache="hit" if obs is not None and fc is not None else "miss")
+    # EFF-01: per source, so a warm forecast reads as a hit even when the observation cannot be
+    # cached (no OpenAQ key); also sent to the client as the x-cache header.
+    state = {"forecast": fc is not None, "observation": obs is not None}
+    mark(request, cache=",".join(f"{k}={'hit' if v else 'miss'}" for k, v in state.items()))
     if obs is None:
         obs = await fetch_cpcb_hours(
             locality_id, now, client=app_state.client, api_key=app_state.settings.openaq_api_key

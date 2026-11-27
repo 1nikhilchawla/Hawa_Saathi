@@ -257,6 +257,11 @@
       ],
       "manual": "E02 timings, bundle, Lighthouse and coverage"
     },
+    "EFF-01": {
+      "tests": [
+        "tests/test_api.py::test_eff01_cache_state_is_reported_per_source_in_a_header_and_the_log"
+      ]
+    },
     "F06": {
       "tests": [
         "web/src/App.test.tsx::F6: times found in \"Describe your day\" are only suggestions until the family picks one",
@@ -314,6 +319,11 @@
         "tests/test_parity.py::test_u6_replay_clock_setting_is_off_by_default_and_validated",
         "tests/test_parity.py::test_u6_a_pinned_replay_clock_fixes_the_hero_hour_and_the_notice_hour",
         "web/src/App.test.tsx::U-6: the station hero says which recorded hour it shows, with a tip explaining the replay"
+      ]
+    },
+    "LOW-05": {
+      "tests": [
+        "tests/test_api.py::test_eff01_cache_state_is_reported_per_source_in_a_header_and_the_log"
       ]
     },
     "P01": {
