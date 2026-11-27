@@ -26,6 +26,11 @@ services:
         value: anthropic
       - key: MODEL_ID
         value: claude-haiku-5-5
+      - key: ANTHROPIC_VERSION
+        value: "2026-10-21"
+      # Provider calls per day for the whole server (several judges); about $0.10/day at most.
+      - key: DAILY_LLM_CALLS
+        value: "300"
       - key: SESSION_HMAC_KEY
         generateValue: true
       - key: ANTHROPIC_API_KEY

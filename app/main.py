@@ -46,7 +46,9 @@ def create_app(
         async with httpx.AsyncClient(transport=transport, follow_redirects=False) as client:
             app.state.client = client
             app.state.ai = AIService(
-                make_provider(config, client), AICache(secret=config.session_hmac_key)
+                make_provider(config, client),
+                AICache(secret=config.session_hmac_key),
+                daily_cap=config.daily_llm_calls,
             )
             yield
 

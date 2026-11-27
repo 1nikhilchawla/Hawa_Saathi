@@ -232,6 +232,8 @@ AppEnv = Literal["development", "production", "test"]
 # Messages API version (ANTHROPIC_VERSION). 2026-10-21 is the latest; it rejects temperature,
 # top_p and top_k with a 400, which the providers never send. 2023-06-01 is still accepted.
 DEFAULT_ANTHROPIC_VERSION = "2026-10-21"
+# Ceiling for DAILY_LLM_CALLS, so a typo cannot authorise unbounded spend.
+MAX_DAILY_LLM_CALLS = 100_000
 
 
 @dataclass(frozen=True, slots=True)
@@ -250,6 +252,7 @@ class Settings:
     https: bool
     trust_proxy: bool = False
     anthropic_version: str = DEFAULT_ANTHROPIC_VERSION
+    daily_llm_calls: int | None = None
 
     def provider_key(self) -> str | None:
         """Return the API key for the selected provider, if configured."""
@@ -298,4 +301,20 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         https=source.get("PUBLIC_HTTPS", "false").lower() == "true",
         trust_proxy=source.get("TRUST_PROXY_HEADERS", "false").lower() == "true",
         anthropic_version=source.get("ANTHROPIC_VERSION") or DEFAULT_ANTHROPIC_VERSION,
+        daily_llm_calls=_daily_cap(source.get("DAILY_LLM_CALLS")),
     )
+
+
+def _daily_cap(raw: str | None) -> int | None:
+    """Parse DAILY_LLM_CALLS (provider calls per day for the whole server); None keeps the default.
+
+    Raises:
+        RuntimeError: unless it is a whole number from 1 to MAX_DAILY_LLM_CALLS.
+    """
+    if raw is None or raw.strip() == "":
+        return None
+    if not raw.strip().isdigit() or not 1 <= int(raw) <= MAX_DAILY_LLM_CALLS:
+        raise RuntimeError(
+            f"DAILY_LLM_CALLS must be a whole number from 1 to {MAX_DAILY_LLM_CALLS}"
+        )
+    return int(raw)

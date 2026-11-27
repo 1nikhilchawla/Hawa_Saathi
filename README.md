@@ -121,6 +121,17 @@ Then open `http://127.0.0.1:8000/#/profile`. Targets: `bootstrap`, `check`, `dem
 | `SESSION_HMAC_KEY` | private cache partition key; production refuses to start with the example value or < 32 chars |
 | `ALLOWED_ORIGIN` | exact dev origin for CORS and the Origin check; empty in production |
 | `APP_ENV`, `PUBLIC_HTTPS` | `production` enables fail-fast checks; `PUBLIC_HTTPS=true` adds HSTS and Secure cookies |
+| `ANTHROPIC_VERSION` | Messages API version, default `2026-10-21` (it rejects `temperature`/`top_p`/`top_k`, which are never sent) |
+| `DAILY_LLM_CALLS` | provider calls per day for the whole server (1–100,000); empty keeps `daily_llm_calls` (40) from `config/constants.json`; `render.yaml` sets 300 for a hosted demo. The per-session limit stays 6 per minute |
+
+**What AI wording costs.** Claude Haiku 5.5 is listed at $0.10 per million input tokens and
+$0.50 per million output tokens for prompts up to 100K tokens
+([pricing page](https://platform.claude.com/docs/en/about-claude/pricing)). The live check
+([`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)) measured at most 1,237 input and 270 output
+tokens per call, which comes to about $0.00026 a call. At the 384-token output cap the worst case
+is about $0.00032 a call, so 300 calls a day cost about $0.08 to $0.10. With no key, or with
+`ENABLE_PAID_AI=false`, nothing is sent and every answer comes from the checked templates, exactly
+as before.
 
 ## 6. Data provenance
 

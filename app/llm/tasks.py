@@ -188,13 +188,18 @@ class AIService:
         cache: AICache,
         today: Callable[[], date] = date.today,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        daily_cap: int | None = None,
     ) -> None:
-        """Bind provider, cache, daily budget, clock and global concurrency limit."""
+        """Bind provider, cache, daily budget, clock and global concurrency limit.
+
+        `daily_cap` comes from settings (`DAILY_LLM_CALLS`); without it the registry value holds.
+        """
         self.provider = provider
         self.cache = cache
         self.today = today
         self.clock = clock
-        self.budget = Budget(cap=registry().int("daily_llm_calls"))
+        cap = daily_cap if daily_cap is not None else registry().int("daily_llm_calls")
+        self.budget = Budget(cap=cap)
         self.semaphore = asyncio.Semaphore(registry().int("llm_concurrency"))
         self.dispatches = 0
         self.last_provider: ProviderOutcome | None = None

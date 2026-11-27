@@ -107,7 +107,10 @@
         "web/src/App.test.tsx::ALIGN-04 G-3: after a provider failure the AI chip says AI is unavailable, never silently",
         "web/src/App.test.tsx::ALIGN-04 G-4: an AI-written answer says how many checked sources it is written from",
         "web/src/App.test.tsx::ALIGN-04 G-4: with AI on, Interpret fills step 4 with suggestions labelled \"AI suggestion — confirm\"",
-        "web/src/App.test.tsx::drafts from ticked public facts as React text, sends no household data and copies on request"
+        "web/src/App.test.tsx::drafts from ticked public facts as React text, sends no household data and copies on request",
+        "tests/test_ai.py::test_align04_daily_call_cap_comes_from_the_environment",
+        "tests/test_ai.py::test_align04_the_service_enforces_the_configured_daily_cap",
+        "tests/test_api.py::test_align04_the_app_wires_the_daily_cap_from_settings"
       ]
     },
     "C01": {

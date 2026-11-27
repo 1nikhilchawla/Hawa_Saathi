@@ -674,6 +674,30 @@ async def test_align04_the_last_provider_outcome_is_recorded(response, outcome, 
     assert svc.last_provider.reason == reason
 
 
+def test_align04_daily_call_cap_comes_from_the_environment() -> None:
+    """G-5: a hosted demo raises the daily cap without a code change; bad values fail loudly."""
+    assert load_settings({}).daily_llm_calls is None  # falls back to config/constants.json
+    assert load_settings({"DAILY_LLM_CALLS": "300"}).daily_llm_calls == 300
+    for bad in ("0", "-5", "lots", "100001"):
+        with pytest.raises(RuntimeError):
+            load_settings({"DAILY_LLM_CALLS": bad})
+
+
+async def test_align04_the_service_enforces_the_configured_daily_cap() -> None:
+    rec = Recorder([(200, envelope("anthropic", "ok", PROFILE_OK))] * 3)
+    client = httpx.AsyncClient(transport=httpx.MockTransport(rec))
+    svc = AIService(
+        AnthropicProvider(client, "test-key", "m"),
+        AICache(secret=b"k" * 32, clock=lambda: 0.0),
+        daily_cap=1,
+    )
+    first = await svc.profile(profile_body("School ki chhutti fixed hai"), "s1")
+    second = await svc.profile(profile_body("Sabzi subah, shift ho sakti hai"), "s1")
+    assert first.mode == "model"
+    assert second.reason == "daily_cap"
+    assert len(rec.requests) == 1
+
+
 # ---------------------------------------------------------------- A07 caching
 
 

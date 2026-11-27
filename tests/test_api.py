@@ -492,3 +492,10 @@ async def test_align04_status_reports_ai_unavailable_after_a_mocked_400() -> Non
     assert after["lastProvider"]["reason"] == "http_error"
     assert after["lastProvider"]["at"].endswith("+00:00")
     assert KEY not in json.dumps(after)
+
+
+async def test_align04_the_app_wires_the_daily_cap_from_settings() -> None:
+    controls = asgi(settings(DAILY_LLM_CALLS="300"))
+    inner = controls.app
+    async with inner.router.lifespan_context(inner):
+        assert inner.state.ai.budget.cap == 300
