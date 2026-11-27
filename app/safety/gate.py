@@ -368,7 +368,7 @@ def _assess_flags(flags: SafetyFlags, ventilation: Ventilation, out: _Findings) 
         out.raise_to("urgent", "urgent_breath")
 
 
-def _assess_rules(found: Mapping[str, list[Mention]], confirmed_none: bool, out: _Findings) -> None:
+def _assess_rules(found: Mapping[str, list[Mention]], out: _Findings) -> None:
     """Apply every concept rule: current mentions raise its state, past ones ask a question."""
     for rule in rules().rules:
         outcome = _match_rule(rule, found)
@@ -377,7 +377,8 @@ def _assess_rules(found: Mapping[str, list[Mention]], confirmed_none: bool, out:
                 out.ask(rule.question)
             for kind in rule.kinds:
                 out.raise_to(rule.state, kind)
-        elif outcome == "past" and rule.past_question is not None and not confirmed_none:
+        elif outcome == "past" and rule.past_question is not None:
+            # A past or resolved mention always gets one question (ALIGN-03), never silence.
             out.ask(rule.past_question)
 
 
@@ -402,9 +403,10 @@ def _apply_mention(
     category: str, status: Status, vent: Ventilation, confirmed_none: bool, out: _Findings
 ) -> None:
     """Apply the decision table to one classified combustion mention."""
-    if status in ("negated", "past"):
-        if not confirmed_none:
-            out.ask("q_burning_now")
+    if status == "past" or (status == "negated" and not confirmed_none):
+        out.ask("q_burning_now")
+        return
+    if status == "negated":
         return
     if status == "present" and confirmed_none and vent != "closed":
         return
@@ -449,7 +451,7 @@ def assess_safety(flags: SafetyFlags | None, text: str, ventilation: Ventilation
         _assess_flags(flags, ventilation, out)
     found = mentions(normalise(text))
     confirmed_none = flags is not None and flags.burning_now == "none"
-    _assess_rules(found, confirmed_none, out)
+    _assess_rules(found, out)
     _assess_combustion(found, ventilation, confirmed_none, out)
     kinds = tuple(k for k in KIND_ORDER if out.kinds.get(k) == out.state)
     question = None

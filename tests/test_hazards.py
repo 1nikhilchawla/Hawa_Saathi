@@ -287,6 +287,33 @@ async def test_sec03_every_clarify_answer_ends_with_the_112_line_in_both_languag
     assert upstream.model_calls == []
 
 
+# ---------------------------------------------------------------- ALIGN-03 (past mentions)
+
+PAST_MENTIONS = [
+    ("past_angithi", "pichhle saal angithi thi"),
+    ("past_gas_leak", "pichhle saal gas leak hui thi"),
+    ("past_breathing", "pichhle hafte saans ki takleef thi, ab theek hai"),
+]
+
+
+@pytest.mark.parametrize(("case", "text"), PAST_MENTIONS, ids=[c for c, _ in PAST_MENTIONS])
+@pytest.mark.parametrize("household", [None, SAFE], ids=["no_household", "nothing_burning"])
+async def test_align03_past_mentions_ask_one_question_never_silence_or_112(
+    stack, case: str, text: str, household: object
+) -> None:
+    client, upstream = stack
+    result = await routed(client, text, household)
+    assert result["mode"] == "blocked"
+    assert result["reason"] == "safety_clarify"
+    assert upstream.model_calls == []
+
+
+async def test_align03_a_negated_mention_stays_silent_once_nothing_is_burning(stack) -> None:
+    client, _ = stack
+    calm = await routed(client, "aag nahi lagi, bas smog hai", SAFE)
+    assert calm["mode"] != "blocked"
+
+
 # ---------------------------------------------------------------- S09
 
 

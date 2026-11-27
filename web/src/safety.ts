@@ -316,13 +316,14 @@ function assessFlags(flags: SafetyFlags, ventilation: Ventilation, out: Findings
 }
 
 /** Apply every concept rule: current mentions raise its state, past ones ask a question. */
-function assessRules(found: Record<string, Mention[]>, confirmedNone: boolean, out: Findings): void {
+function assessRules(found: Record<string, Mention[]>, out: Findings): void {
   for (const rule of RULES) {
     const outcome = matchRule(rule, found);
     if (outcome === 'present') {
       if (rule.state === 'clarify' && rule.question !== null) out.ask(rule.question);
       for (const kind of rule.kinds) out.raiseTo(rule.state, kind);
-    } else if (outcome === 'past' && rule.pastQuestion !== null && !confirmedNone) {
+    } else if (outcome === 'past' && rule.pastQuestion !== null) {
+      // A past or resolved mention always gets one question (ALIGN-03), never silence.
       out.ask(rule.pastQuestion);
     }
   }
@@ -330,10 +331,11 @@ function assessRules(found: Record<string, Mention[]>, confirmedNone: boolean, o
 
 /** Apply the decision table to one classified combustion mention. */
 function applyMention(category: string, st: Status, vent: Ventilation, confirmedNone: boolean, out: Findings): void {
-  if (st === 'negated' || st === 'past') {
-    if (!confirmedNone) out.ask('q_burning_now');
+  if (st === 'past' || (st === 'negated' && !confirmedNone)) {
+    out.ask('q_burning_now');
     return;
   }
+  if (st === 'negated') return;
   if (st === 'present' && confirmedNone && vent !== 'closed') return;
   if (category === 'CHARCOAL') {
     if (st === 'active' || vent === 'closed') out.raiseTo('emergency', 'co');
@@ -372,7 +374,7 @@ export function assessSafety(flags: SafetyFlags | null, text: string, ventilatio
   if (flags !== null) assessFlags(flags, ventilation, out);
   const found = mentions(normalise(text));
   const confirmedNone = flags !== null && flags.burning_now === 'none';
-  assessRules(found, confirmedNone, out);
+  assessRules(found, out);
   assessCombustion(found, ventilation, confirmedNone, out);
   const kinds = KIND_ORDER.filter((k) => out.kinds.get(k) === out.state);
   const questionId = out.state === 'clarify' ? (QUESTION_ORDER.find((q) => out.questions.has(q)) ?? null) : null;

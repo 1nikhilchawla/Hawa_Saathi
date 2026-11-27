@@ -638,7 +638,8 @@
       ],
       "unless": [
         "FIRE_EXCLUDE"
-      ]
+      ],
+      "past_question": "q_burning_now"
     },
     {
       "id": "R2",
@@ -655,7 +656,8 @@
       ],
       "unless": [
         "GAS_EXCLUDE"
-      ]
+      ],
+      "past_question": "q_burning_now"
     },
     {
       "id": "R3",
@@ -673,7 +675,8 @@
       ],
       "unless": [
         "OUTDOOR"
-      ]
+      ],
+      "past_question": "q_burning_now"
     },
     {
       "id": "R4",
@@ -1119,7 +1122,7 @@
       "flags": {
         "burning_now": "none"
       },
-      "expect": "clear",
+      "expect": "clarify",
       "kinds": []
     },
     {
@@ -1759,6 +1762,33 @@
       "kinds": [
         "gas_leak"
       ]
+    },
+    {
+      "id": "align03_past_gas_leak",
+      "text": "pichhle saal gas leak hui thi",
+      "expect": "clarify",
+      "kinds": [],
+      "flags": {
+        "burning_now": "none"
+      }
+    },
+    {
+      "id": "align03_past_breathing_resolved",
+      "text": "pichhle hafte saans ki takleef thi, ab theek hai",
+      "expect": "clarify",
+      "kinds": [],
+      "flags": {
+        "burning_now": "none"
+      }
+    },
+    {
+      "id": "align03_negated_fire_silent",
+      "text": "aag nahi lagi, bas smog hai",
+      "expect": "clear",
+      "kinds": [],
+      "flags": {
+        "burning_now": "none"
+      }
     }
   ]
 }
