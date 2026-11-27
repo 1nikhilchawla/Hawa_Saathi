@@ -635,6 +635,16 @@
         "web/src/safety.test.ts::a negated exclusion keeps the emergency: \"aag lagi hai, drill nahi hai\""
       ]
     },
+    "SEC-03": {
+      "tests": [
+        "tests/test_hazards.py::test_sec03_every_abstained_answer_ends_with_the_sourced_112_line",
+        "tests/test_hazards.py::test_sec03_every_clarify_answer_ends_with_the_112_line_in_both_languages",
+        "web/src/App.test.tsx::every abstained answer carries the emergency number and Get help",
+        "web/src/App.test.tsx::SEC-03: an abstained answer that already ends with the server 112 line shows it once, plus Get help",
+        "web/src/App.test.tsx::SEC-03: a clarify question on Help ends with the 112 line",
+        "web/src/App.test.tsx::S09 client: a refused or failed answer still shows the emergency number and Get help"
+      ]
+    },
     "T01": {
       "tests": [
         "tests/test_tooling.py::test_t01_portal_import_reproduces_the_shipped_archive_byte_for_byte"

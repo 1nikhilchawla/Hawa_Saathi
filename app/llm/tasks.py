@@ -36,6 +36,7 @@ from app.llm.render import (
     lang_text,
     render_clause,
     render_message,
+    safety_net,
 )
 from app.models import (
     AIResult,
@@ -398,12 +399,14 @@ class AIService:
         if faq is not None:
             entry = copy_bank()["faq"][faq]
             mode: Mode = "template" if faq_disposition(faq) == "answer" else "abstained"
-            rendered = render_clause("faq", faq, language, slots, entry["source_ids"])
+            rendered = [render_clause("faq", faq, language, slots, entry["source_ids"])]
+            if mode == "abstained":
+                rendered.append(safety_net(language, number))
             return ai_result(
                 Task.ASK,
                 mode,
                 "faq_fixed",
-                [rendered],
+                rendered,
                 candidates=(faq,),
                 citations=entry["source_ids"],
                 slots=(number,),
@@ -470,13 +473,16 @@ class AIService:
         return await self._call(Task.ASK, payload, key, partition, accept, fallback)
 
     def _abstain(self, language: Lang, reason: str, mode: Mode = "abstained") -> AIResult:
+        """The reviewed sources do not answer: say so, then the red-flag line with the number."""
+        number = help_number_slot()
         line = render_clause("ask", "insufficient", language, {}, ())
         return ai_result(
             Task.ASK,
             mode,
             reason,
-            [line],
+            [line, safety_net(language, number)],
             candidates=("insufficient",),
+            slots=(number,),
         )
 
     # ---------------------------------------------------------- (d) notice

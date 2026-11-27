@@ -164,6 +164,11 @@
       "passage": null,
       "en": "The reviewed sources here do not answer that, so Hawa Saathi will not guess.",
       "hi": "यहाँ की समीक्षित स्रोत-सामग्री इसका उत्तर नहीं देती, इसलिए हवा साथी अनुमान नहीं लगाएगा।"
+    },
+    "safety_net": {
+      "passage": null,
+      "en": "If anyone has chest pain, severe breathlessness, blue lips or has fainted, call {help_number} now.",
+      "hi": "अगर किसी को सीने में दर्द हो, साँस लेने में बहुत तकलीफ़ हो, होंठ नीले हों या कोई बेहोश हुआ हो, तो अभी {help_number} पर फ़ोन करें।"
     }
   },
   "faq": {

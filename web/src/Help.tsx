@@ -7,6 +7,7 @@ import { Baby, FireExtinguisher, Flame, Fuel, HeartPulse, Info, LogOut, type Luc
 import { useState } from 'react';
 import { EmergencyHero } from './components/EmergencyHero';
 import { exitQuestion, LeaveSafety } from './components/LeaveSafety';
+import { SafetyNet } from './components/SafetyNet';
 import { Banner, Button } from './components/ui';
 import { EN, useLang, useT } from './i18n';
 import { assessSafety, helpLines, helpNumber, safetyQuestion } from './safety';
@@ -90,6 +91,7 @@ export default function Help({ state, dispatch, navigate }: ScreenProps) {
           <h2 id="clarify-h">{tr('One safety question first')}</h2>
           {pair(safetyQuestion(alert.questionId).en, safetyQuestion(alert.questionId).hi)}
           <p className="meta">{tr('Answer it on Household. Time, exercise and window advice wait until then.')}</p>
+          <SafetyNet getHelp={false} />
         </section>
       ) : null}
       <EmergencyHero active={active} lines={activeLines} number={number} focusKey={focusKey} />

@@ -71,6 +71,11 @@ def render_clause(
     return Rendered(text=filled, lang=lang, slot_ids=used, source_ids=tuple(sources))
 
 
+def safety_net(language: Lang, number: Slot) -> Rendered:
+    """Closing line of every abstained or clarify answer: red flags mean call the help number."""
+    return render_clause("ask", "safety_net", language, {number.id: number}, ("help.india",))
+
+
 def render_message(message: str, language: Lang, slots: Mapping[str, Slot]) -> Rendered:
     """Render a validated model message; numbers come only from slots."""
     filled, used = fill(message, slots)
@@ -111,6 +116,8 @@ def blocked_result(task: Task, gate: SafetyResult) -> AIResult:
         rendered = [
             Rendered(text=q["en"], lang="en", slot_ids=(), source_ids=()),
             Rendered(text=q["hi"], lang="hi", slot_ids=(), source_ids=()),
+            safety_net("en", number),
+            safety_net("hi", number),
         ]
         return ai_result(
             task,

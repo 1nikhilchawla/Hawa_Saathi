@@ -436,7 +436,7 @@ describe('safety answers (1, 2.5)', () => {
     fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Do plants clean smoke?' } });
     fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
     expect(await screen.findByText(/The answer could not be fetched/)).toBeInTheDocument();
-    const line = screen.getByText(/If someone is in danger, call/);
+    const line = screen.getByText(/If anyone has chest pain, severe breathlessness, blue lips or has fainted, call/);
     expect(within(line).getByRole('link', { name: '112' })).toHaveAttribute('href', 'tel:112');
     expect(within(line).getByRole('link', { name: 'Get help' })).toHaveAttribute('href', '#/help');
   });
@@ -458,7 +458,45 @@ describe('safety answers (1, 2.5)', () => {
     fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Will it rain?' } });
     fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
     expect(await screen.findByText('Our sources do not answer that.')).toBeInTheDocument();
-    expect(screen.getByText(/If someone is in danger, call/)).toBeInTheDocument();
+    const line = screen.getByText(/If anyone has chest pain, severe breathlessness, blue lips or has fainted, call/);
+    expect(within(line).getByRole('link', { name: '112' })).toHaveAttribute('href', 'tel:112');
+    expect(within(line).getByRole('link', { name: 'Get help' })).toHaveAttribute('href', '#/help');
+  });
+
+  it('SEC-03: an abstained answer that already ends with the server 112 line shows it once, plus Get help', async () => {
+    const net = 'If anyone has chest pain, severe breathlessness, blue lips or has fainted, call 112 now.';
+    serve(async (url) =>
+      url === '/v1/ai/ask'
+        ? json({
+            ...ask,
+            mode: 'abstained',
+            reason: 'no_relevant_passage',
+            rendered: [
+              { text: 'Our sources do not answer that.', lang: 'en', slot_ids: [], source_ids: [] },
+              { text: net, lang: 'en', slot_ids: ['help.number'], source_ids: ['help.india'] },
+            ],
+            citations: [],
+          })
+        : json(CONDITIONS),
+    );
+    render(<App />);
+    act(() => go('ask'));
+    fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Will it rain?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(await screen.findByText(net)).toBeInTheDocument();
+    expect(screen.getAllByText(/If anyone has chest pain, severe breathlessness, blue lips or has fainted, call/)).toHaveLength(1);
+    expect(screen.getByText('Get help', { selector: '.safety-line a' })).toHaveAttribute('href', '#/help');
+  });
+
+  it('SEC-03: a clarify question on Help ends with the 112 line', async () => {
+    render(<App />);
+    act(() => go('ask'));
+    fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'ulti aa rahi hai' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    const card = await screen.findByRole('region', { name: 'One safety question first' });
+    expect(within(card).getByText(/anyone else in the home unwell/)).toBeInTheDocument();
+    const line = within(card).getByText(/If anyone has chest pain, severe breathlessness, blue lips or has fainted, call/);
+    expect(within(line).getByRole('link', { name: '112' })).toHaveAttribute('href', 'tel:112');
   });
 
   it('help works offline with no network at all', async () => {

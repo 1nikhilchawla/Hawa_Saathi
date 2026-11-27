@@ -243,6 +243,50 @@ async def test_sec02_a_leak_at_the_gas_connection_is_still_a_leak(stack) -> None
     assert "gas_leak" in result["candidate_ids"]  # type: ignore[operator]
 
 
+# ---------------------------------------------------------------- SEC-03 (abstain safety net)
+
+SAFETY_NET_EN = (
+    "If anyone has chest pain, severe breathlessness, blue lips or has fainted, call 112 now"
+)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "kya schools band hain aaj?",
+        "kya saare construction kaam wapas shuru ho sakta hai?",
+        "should I use recirculation mode in the car?",
+    ],
+    ids=["school_closure", "blanket_construction", "faq_abstain"],
+)
+@pytest.mark.parametrize("language", ["en", "hi"])
+async def test_sec03_every_abstained_answer_ends_with_the_sourced_112_line(
+    stack, question: str, language: str
+) -> None:
+    client, upstream = stack
+    response = await client.post("/v1/ai/ask", json={**ask(question), "language": language})
+    result = response.json()
+    assert result["mode"] == "abstained"
+    last = result["rendered"][-1]
+    assert last["lang"] == language
+    assert "112" in last["text"]
+    assert "help.number" in last["slot_ids"]
+    if language == "en":
+        assert last["text"].startswith(SAFETY_NET_EN)
+    assert upstream.model_calls == []
+
+
+async def test_sec03_every_clarify_answer_ends_with_the_112_line_in_both_languages(stack) -> None:
+    client, upstream = stack
+    result = await routed(client, "ulti aa rahi hai")
+    assert result["reason"] == "safety_clarify"
+    tail = result["rendered"][-2:]  # type: ignore[index]
+    assert [line["lang"] for line in tail] == ["en", "hi"]
+    assert tail[0]["text"].startswith(SAFETY_NET_EN)
+    assert all("112" in line["text"] and "help.number" in line["slot_ids"] for line in tail)
+    assert upstream.model_calls == []
+
+
 # ---------------------------------------------------------------- S09
 
 

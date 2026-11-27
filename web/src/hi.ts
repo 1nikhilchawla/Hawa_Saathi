@@ -170,8 +170,9 @@ export const HI: Record<string, string> = {
   'How you travel was not entered, so the pollution you release is not estimated.':
     'आप कैसे जाते हैं, यह नहीं भरा गया, इसलिए आपके छोड़े प्रदूषण का अनुमान नहीं लगाया गया।',
   "I can't change this": 'इसे बदलना मेरे बस में नहीं',
+  'If anyone has chest pain, severe breathlessness, blue lips or has fainted, call {number} now.':
+    'अगर किसी को सीने में दर्द हो, साँस लेने में बहुत तकलीफ़ हो, होंठ नीले हों या कोई बेहोश हुआ हो, तो अभी {number} पर फ़ोन करें।',
   'If someone is in danger': 'अगर कोई ख़तरे में है',
-  'If someone is in danger, call {number}': 'अगर कोई ख़तरे में है, तो {number} पर फ़ोन करें',
   'If you buy or borrow a particle cleaner, the room sizer shows the capacity this room needs.':
     'अगर आप एयर क्लीनर ख़रीदें या उधार लें, तो कमरे का आकार बताता है कि इस कमरे को कितनी क्षमता चाहिए।',
   'Illustrative sizing target for a particle cleaner at its running speed.': 'चलती गति पर एयर क्लीनर के आकार का उदाहरण लक्ष्य।',

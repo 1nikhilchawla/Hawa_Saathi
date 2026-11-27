@@ -7,10 +7,11 @@
 import { CalendarClock, MessageCircleQuestion, Send } from 'lucide-react';
 import { Suspense, lazy, useState } from 'react';
 import { ApiError, fetchAI, type AIResult, type Source } from './api';
+import { SafetyNet, hasHelpLine } from './components/SafetyNet';
 import { Banner, Button } from './components/ui';
 import { limit, t } from './copy';
-import { Tx, useT } from './i18n';
-import { assessSafety, helpNumber } from './safety';
+import { useT } from './i18n';
+import { assessSafety } from './safety';
 import type { ScreenProps } from './state';
 import { aiStatusText, useStatus } from './status';
 import { AiLines } from './Today';
@@ -29,18 +30,6 @@ function tagFor(result: AIResult): string {
   if (result.mode === 'abstained') return "We don't have a reliable source for that";
   if (result.mode === 'model') return 'AI-written · checked';
   return 'Checked answer';
-}
-
-/** The safety net under an abstained or failed answer: the emergency number and Help. */
-function SafetyLine() {
-  const number = helpNumber();
-  const tr = useT();
-  return (
-    <p className="safety-line section">
-      <Tx text="If someone is in danger, call {number}" parts={{ number: <a href={`tel:${number}`}>{number}</a> }} /> ·{' '}
-      <a href="#/help">{tr('Get help')}</a>
-    </p>
-  );
 }
 
 /** The Ask screen. */
@@ -150,13 +139,13 @@ export default function Ask({ state, dispatch, navigate }: ScreenProps) {
       {status === 'error' ? (
         <>
           <Banner tone="error">{tr('The answer could not be fetched. Help still works offline.')}</Banner>
-          <SafetyLine />
+          <SafetyNet />
         </>
       ) : null}
       {result ? (
         <AiLines result={result} tag={tagFor(result)} onOpen={(source, opener, evidence) => setDrawer({ source, opener, evidence })} />
       ) : null}
-      {result?.mode === 'abstained' ? <SafetyLine /> : null}
+      {result?.mode === 'abstained' ? <SafetyNet sentence={!hasHelpLine(result.rendered)} /> : null}
       {drawer ? (
         <Suspense fallback={null}>
           <SourceDrawer
