@@ -1,7 +1,7 @@
 /**
- * Browser mirror of `app/safety/gate.py`. Both runtimes load `data/safety.json` and must route
- * every shared vector identically (S01). The gate runs immediately on the client, before any
- * request, so Help works offline and with AI declined.
+ * Browser mirror of `app/safety/gate.py`. Both runtimes load `data/safety.json` (concepts, rules,
+ * questions, help copy, vectors) and must route every shared vector identically (S01). The gate
+ * runs immediately on the client, before any request, so Help works offline and with AI declined.
  */
 import doc from '../../data/safety.json';
 import constants from '../../config/constants.json';
@@ -44,92 +44,119 @@ export interface HelpLine {
 
 type Span = [number, number];
 type Status = 'negated' | 'past' | 'active' | 'present';
+interface Variant {
+  tokens: string[];
+  prefix: boolean;
+}
+interface Mention {
+  span: Span;
+  status: Status;
+}
+interface RawRule {
+  id: string;
+  match: string[][];
+  state: SafetyState;
+  kinds: string[];
+  question?: string;
+  past_question?: string;
+  unless?: string[];
+  overlap_unless?: string[];
+  past_ok?: string[];
+  window?: number;
+}
+interface Rule {
+  match: string[][];
+  state: SafetyState;
+  kinds: string[];
+  question: string | null;
+  pastQuestion: string | null;
+  unless: string[];
+  overlapUnless: string[];
+  pastOk: string[];
+  window: number;
+}
 
 const SEVERITY: Record<SafetyState, number> = { clear: 0, clarify: 1, urgent: 2, emergency: 3 };
-const KIND_ORDER = ['fire', 'gas_leak', 'co', 'severe', 'child_fast', 'urgent_breath'];
-const EMERGENCY_KINDS = ['fire', 'gas_leak', 'co', 'severe'];
-/** Text-only hazards: a present or active mention is an emergency whatever the household said. */
-const TEXT_HAZARDS: [string, string[]][] = [
-  ['fire', ['fire']],
-  ['smoke_filled', ['fire', 'co']],
-  ['gas_leak', ['gas_leak']],
-];
-/** Combustion phrases that contain "fire" but are not a house fire (e.g. "wood fire"). */
-const FIRE_OVERLAPS = ['charcoal', 'biomass', 'kerosene', 'gas_heater'];
-const PART_SEPARATOR = '+';
-const VARIANTS = doc.variants as Record<string, string>;
-const QUESTION_ORDER = ['q_burning_now', 'q_ventilation', 'q_heater_vent', 'q_symptoms'];
-const HAZARDS = ['charcoal', 'biomass', 'kerosene', 'gas_heater', 'heater', 'co'];
+const KIND_ORDER = ['fire', 'gas_leak', 'co', 'unconscious', 'severe', 'child_fast', 'urgent_breath'];
+const QUESTION_ORDER = ['q_co_symptom', 'q_burning_now', 'q_ventilation', 'q_heater_vent', 'q_symptoms'];
+/** Context concepts qualify other mentions and are never negated themselves. */
+const CONTEXT = ['NEGATION', 'PAST', 'ACTIVE'];
+/** Sub-concepts of the combustion decision table, and the heater phrases a bare "heater" sits in. */
+const HAZARDS = ['CHARCOAL', 'BIOMASS', 'KEROSENE', 'GAS_HEATER', 'HEATER'];
+const FUEL_HEATERS = ['KEROSENE', 'GAS_HEATER'];
+const COLLAPSE = /([a-z])\1+/g;
+const WILDCARD = '*';
+const STRIP = doc.strip_chars as string[];
+const SPACE = doc.space_chars as string[];
+const FOLD = doc.fold as Record<string, string>;
+const WINDOWS = doc.windows as { negation: number; past: number; active: number; rule: number };
 
-/** Apply NFKC, lowercase, strip and space rules, split, then map spelling variants. */
-function rawNormalise(text: string, strip: readonly string[], space: readonly string[]): string[] {
+/** NFKC, lowercase, fold, strip and space rules, split, then collapse repeated letters. */
+function rawNormalise(text: string): string[] {
   let out = text.normalize('NFKC').toLowerCase();
-  for (const ch of strip) out = out.split(ch).join('');
-  for (const ch of space) out = out.split(ch).join(' ');
+  for (const [source, target] of Object.entries(FOLD)) out = out.split(source).join(target);
+  for (const ch of STRIP) out = out.split(ch).join('');
+  for (const ch of SPACE) out = out.split(ch).join(' ');
   return out
     .split(/\s+/u)
     .filter((t) => t.length > 0)
-    .map((t) => VARIANTS[t] ?? t);
+    .map((t) => t.replace(COLLAPSE, '$1'));
 }
 
-/** Split a normalised phrase on `+` into its parts (one part = contiguous match). */
-function phraseParts(tokens: string[]): string[][] {
-  const parts: string[][] = [[]];
-  for (const word of tokens) {
-    if (word === PART_SEPARATOR) parts.push([]);
-    else parts[parts.length - 1]!.push(word);
-  }
-  return parts.filter((part) => part.length > 0);
+/** Normalise one concept spelling; a trailing `*` makes its last token a stem. */
+function toVariant(raw: string): Variant {
+  const prefix = raw.endsWith(WILDCARD);
+  return { tokens: rawNormalise(prefix ? raw.replace(/\*+$/u, '') : raw), prefix };
 }
 
-const TERMS: Record<string, string[][][]> = Object.fromEntries(
-  Object.entries(doc.terms as Record<string, string[]>).map(([name, phrases]) => [
-    name,
-    phrases.map((p) => phraseParts(rawNormalise(p, doc.strip_chars, doc.space_chars))),
-  ]),
+const CONCEPTS: Record<string, Variant[]> = Object.fromEntries(
+  Object.entries(doc.concepts as Record<string, string[]>).map(([name, variants]) => [name, variants.map(toVariant)]),
 );
+const GROUPS = doc.groups as Record<string, string[]>;
+const RULES: Rule[] = (doc.rules as RawRule[]).map((r) => ({
+  match: r.match,
+  state: r.state,
+  kinds: r.kinds,
+  question: r.question ?? null,
+  pastQuestion: r.past_question ?? null,
+  unless: r.unless ?? [],
+  overlapUnless: r.overlap_unless ?? [],
+  pastOk: r.past_ok ?? [],
+  window: r.window ?? WINDOWS.rule,
+}));
 
-/** Tokenise text exactly as the Python gate does (NFKC, lowercase, punctuation to spaces). */
+/** Return the token list used for matching (identical to the Python gate). */
 export function normalise(text: string): string[] {
-  return rawNormalise(text, doc.strip_chars, doc.space_chars);
+  return rawNormalise(text);
 }
 
-/** Spans where `part` occurs as a contiguous token sequence. */
-function contiguous(tokens: readonly string[], part: readonly string[]): Span[] {
+/** Spans where a variant occurs as a contiguous token sequence. */
+function variantSpans(tokens: string[], variant: Variant): Span[] {
+  const width = variant.tokens.length;
   const spans: Span[] = [];
-  const width = part.length;
-  for (let start = 0; start + width <= tokens.length; start += 1) {
-    if (part.every((word, k) => tokens[start + k] === word)) spans.push([start, start + width]);
-  }
-  return spans;
-}
-
-/**
- * Return half-open token spans where any phrase of `category` occurs. A one-part phrase must be
- * contiguous; a multi-part (`a + b`) phrase matches when every part occurs, in any order, within
- * the `unordered` window of the first part, and the span covers all of them.
- */
-function find(tokens: readonly string[], category: string): Span[] {
-  const window = doc.windows.unordered;
-  const spans: Span[] = [];
-  for (const phrase of TERMS[category] ?? []) {
-    const [first, ...rest] = phrase;
-    if (first === undefined) continue;
-    for (const anchor of contiguous(tokens, first)) {
-      const covered: Span[] = [anchor];
-      let complete = true;
-      for (const part of rest) {
-        const hits = contiguous(tokens, part).filter((s) => distance(anchor, s) <= window);
-        if (hits.length === 0) {
-          complete = false;
-          break;
-        }
-        covered.push(hits.reduce((best, s) => (distance(anchor, s) < distance(anchor, best) ? s : best)));
-      }
-      if (complete) spans.push([Math.min(...covered.map((s) => s[0])), Math.max(...covered.map((s) => s[1]))]);
+  for (let start = 0; start + width <= tokens.length; start++) {
+    let ok = true;
+    for (let i = 0; i < width && ok; i++) {
+      const token = tokens[start + i]!;
+      const want = variant.tokens[i]!;
+      ok = variant.prefix && i === width - 1 ? token.startsWith(want) : token === want;
     }
+    if (ok) spans.push([start, start + width]);
   }
   return spans;
+}
+
+/** Sort spans and drop duplicates (same order as Python's sorted set of tuples). */
+function uniqueSpans(spans: Span[]): Span[] {
+  const seen = new Set<string>();
+  return spans
+    .filter((s) => {
+      const key = `${s[0]}:${s[1]}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }
 
 /** Token distance between two spans; 0 when they overlap, 1 when adjacent. */
@@ -140,37 +167,130 @@ function distance(a: Span, b: Span): number {
 }
 
 /** True if any span in `others` (not overlapping `span`) lies within `window` tokens. */
-function near(span: Span, others: readonly Span[], window: number): boolean {
+function near(span: Span, others: Span[], window: number): boolean {
   return others.some((o) => {
     const d = distance(span, o);
     return d > 0 && d <= window;
   });
 }
 
-/** Classify one hazard mention as negated, past, active or present. */
-function classify(tokens: readonly string[], span: Span): Status {
-  const negWin = doc.windows.negation;
-  const actWin = doc.windows.active;
-  const pasts = find(tokens, 'past_future');
-  if (near(span, find(tokens, 'negation'), negWin)) return 'negated';
-  const actives = find(tokens, 'active').filter((a) => {
+const sameSpan = (a: Span, b: Span) => a[0] === b[0] && a[1] === b[1];
+
+/** Spans negated by the nearest negation word (ties go to the concept before it). */
+function negatedSpans(spans: Record<string, Span[]>): Span[] {
+  const candidates = uniqueSpans(
+    Object.entries(spans)
+      .filter(([name]) => !CONTEXT.includes(name))
+      .flatMap(([, found]) => found),
+  );
+  const negated: Span[] = [];
+  for (const neg of spans.NEGATION ?? []) {
+    // "nahi" inside "saans nahi aa rahi" or "bol nahi pa" belongs to that concept.
+    if (candidates.some((c) => c[0] <= neg[0] && neg[1] <= c[1])) continue;
+    const near = candidates
+      .map((c) => ({ d: distance(neg, c), after: c[1] <= neg[0] ? 0 : 1, c }))
+      .filter((n) => n.d > 0 && n.d <= WINDOWS.negation)
+      .sort((x, y) => x.d - y.d || x.after - y.after || x.c[0] - y.c[0] || x.c[1] - y.c[1]);
+    if (near.length > 0) negated.push(near[0]!.c);
+  }
+  return negated;
+}
+
+/** Classify one mention as negated, past, active or present. */
+function status(span: Span, spans: Record<string, Span[]>, negated: Span[]): Status {
+  if (negated.some((n) => sameSpan(n, span))) return 'negated';
+  const pasts = spans.PAST ?? [];
+  const actives = (spans.ACTIVE ?? []).filter((a) => {
     const d = distance(span, a);
-    return d > 0 && d <= actWin;
+    return d > 0 && d <= WINDOWS.active;
   });
-  if (near(span, pasts, negWin) || actives.some((a) => near(a, pasts, negWin))) return 'past';
+  if (near(span, pasts, WINDOWS.past) || actives.some((a) => near(a, pasts, WINDOWS.past))) return 'past';
   return actives.length > 0 ? 'active' : 'present';
 }
 
+/** Classified mentions of every concept and group in the text. */
+function mentions(tokens: string[]): Record<string, Mention[]> {
+  const spans: Record<string, Span[]> = {};
+  for (const [name, variants] of Object.entries(CONCEPTS)) {
+    spans[name] = uniqueSpans(variants.flatMap((v) => variantSpans(tokens, v)));
+  }
+  const negated = negatedSpans(spans);
+  const out: Record<string, Mention[]> = {};
+  for (const [name, found] of Object.entries(spans)) {
+    out[name] = found.map((s) => ({ span: s, status: status(s, spans, negated) }));
+  }
+  for (const [group, members] of Object.entries(GROUPS)) {
+    const found = uniqueSpans(members.flatMap((m) => spans[m] ?? []));
+    out[group] = found.map((s) => ({ span: s, status: status(s, spans, negated) }));
+  }
+  return out;
+}
+
+/** Smallest token distance from a mention to any already chosen mention. */
+const gap = (m: Mention, chosen: Mention[]) => Math.min(...chosen.map((c) => distance(m.span, c.span)));
+
+/** True when an exclusion is within the rule window, or an overlap exclusion covers a mention. */
+function excluded(rule: Rule, chosen: Mention[], found: Record<string, Mention[]>): boolean {
+  for (const name of rule.unless) {
+    if ((found[name] ?? []).some((m) => m.status !== 'negated' && gap(m, chosen) <= rule.window)) return true;
+  }
+  return rule.overlapUnless.some((name) => (found[name] ?? []).some((m) => gap(m, chosen) === 0));
+}
+
+/** Best status of one concept combination: "present" (current), "past" or null. */
+function matchAlternative(rule: Rule, alternative: string[], found: Record<string, Mention[]>): Status | null {
+  const [first, ...rest] = alternative;
+  let seenPast = false;
+  for (const anchor of found[first!] ?? []) {
+    if (anchor.status === 'negated') continue;
+    const chosen: Mention[] = [anchor];
+    let complete = true;
+    for (const name of rest) {
+      const options = (found[name] ?? []).filter((m) => m.status !== 'negated' && gap(m, chosen) <= rule.window);
+      if (options.length === 0) {
+        complete = false;
+        break;
+      }
+      const rank = (m: Mention): [number, number, number, number] => [m.status === 'past' ? 1 : 0, gap(m, chosen), m.span[0], m.span[1]];
+      options.sort((a, b) => {
+        const x = rank(a);
+        const y = rank(b);
+        return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3];
+      });
+      chosen.push(options[0]!);
+    }
+    if (!complete || excluded(rule, chosen, found)) continue;
+    const relevant = chosen.filter((_, i) => !rule.pastOk.includes(alternative[i]!));
+    if (relevant.length > 0 && relevant.every((m) => m.status === 'past')) seenPast = true;
+    else return 'present';
+  }
+  return seenPast ? 'past' : null;
+}
+
+/** The rule's outcome over all its alternatives: current wins over past. */
+function matchRule(rule: Rule, found: Record<string, Mention[]>): Status | null {
+  let outcome: Status | null = null;
+  for (const alternative of rule.match) {
+    const result = matchAlternative(rule, alternative, found);
+    if (result === 'present') return 'present';
+    if (result === 'past') outcome = 'past';
+  }
+  return outcome;
+}
+
+/** Mutable accumulator while evaluating one input. */
 class Findings {
-  kinds = new Set<string>();
+  kinds = new Map<string, SafetyState>();
   questions = new Set<string>();
   state: SafetyState = 'clear';
 
+  /** Escalate to `state` (never lower) and record the template kind at that state. */
   raiseTo(state: SafetyState, kind?: string): void {
     if (SEVERITY[state] > SEVERITY[this.state]) this.state = state;
-    if (kind !== undefined) this.kinds.add(kind);
+    if (kind !== undefined && SEVERITY[state] > SEVERITY[this.kinds.get(kind) ?? 'clear']) this.kinds.set(kind, state);
   }
 
+  /** Request one structured clarification. */
   ask(question: string): void {
     this.raiseTo('clarify');
     this.questions.add(question);
@@ -195,70 +315,52 @@ function assessFlags(flags: SafetyFlags, ventilation: Ventilation, out: Findings
   if (flags.new_breathlessness || flags.chest_pain === 'other') out.raiseTo('urgent', 'urgent_breath');
 }
 
-/** Return the status of every hazard mention, by category. */
-function hazardMentions(tokens: readonly string[]): Map<string, Status[]> {
-  const found = new Map<string, Status[]>();
-  const fuelHeater = [...find(tokens, 'kerosene'), ...find(tokens, 'gas_heater')];
-  for (const category of HAZARDS) {
-    for (const span of find(tokens, category)) {
-      if (category === 'heater' && fuelHeater.some((s) => distance(span, s) <= 2)) continue;
-      const list = found.get(category) ?? [];
-      list.push(classify(tokens, span));
-      found.set(category, list);
-    }
-  }
-  return found;
-}
-
-/** Fire, a home filling with smoke and a gas leak: present or active means emergency. */
-function assessTextHazards(tokens: readonly string[], out: Findings): void {
-  const combustion = FIRE_OVERLAPS.flatMap((c) => find(tokens, c));
-  for (const [category, kinds] of TEXT_HAZARDS) {
-    for (const span of find(tokens, category)) {
-      if (category === 'fire' && combustion.some((c) => distance(span, c) === 0)) continue;
-      const status = classify(tokens, span);
-      if (status === 'active' || status === 'present') for (const kind of kinds) out.raiseTo('emergency', kind);
+/** Apply every concept rule: current mentions raise its state, past ones ask a question. */
+function assessRules(found: Record<string, Mention[]>, confirmedNone: boolean, out: Findings): void {
+  for (const rule of RULES) {
+    const outcome = matchRule(rule, found);
+    if (outcome === 'present') {
+      if (rule.state === 'clarify' && rule.question !== null) out.ask(rule.question);
+      for (const kind of rule.kinds) out.raiseTo(rule.state, kind);
+    } else if (outcome === 'past' && rule.pastQuestion !== null && !confirmedNone) {
+      out.ask(rule.pastQuestion);
     }
   }
 }
 
-/** Apply the decision table to one classified hazard mention. */
-function applyMention(category: string, status: Status, vent: Ventilation, confirmedNone: boolean, out: Findings): void {
-  if (status === 'negated' || status === 'past') {
+/** Apply the decision table to one classified combustion mention. */
+function applyMention(category: string, st: Status, vent: Ventilation, confirmedNone: boolean, out: Findings): void {
+  if (st === 'negated' || st === 'past') {
     if (!confirmedNone) out.ask('q_burning_now');
     return;
   }
-  if (status === 'present' && confirmedNone && vent !== 'closed' && category !== 'co') return;
-  if (category === 'co') out.raiseTo('emergency', 'co');
-  else if (category === 'charcoal') {
-    if (status === 'active' || vent === 'closed') out.raiseTo('emergency', 'co');
+  if (st === 'present' && confirmedNone && vent !== 'closed') return;
+  if (category === 'CHARCOAL') {
+    if (st === 'active' || vent === 'closed') out.raiseTo('emergency', 'co');
     else out.ask('q_burning_now');
-  } else if (category === 'biomass') {
+  } else if (category === 'BIOMASS') {
     if (vent === 'closed') out.raiseTo('emergency', 'co');
-    else if (status === 'active' && vent === 'unknown') out.ask('q_ventilation');
-    else if (status === 'present') out.ask('q_burning_now');
-  } else if (category === 'kerosene' || category === 'gas_heater') {
-    if (vent === 'closed' || (status === 'active' && vent === 'unknown')) out.raiseTo('emergency', 'co');
-    else if (status === 'active') out.ask('q_heater_vent');
+    else if (st === 'active' && vent === 'unknown') out.ask('q_ventilation');
+    else if (st === 'present') out.ask('q_burning_now');
+  } else if (FUEL_HEATERS.includes(category)) {
+    if (vent === 'closed' || (st === 'active' && vent === 'unknown')) out.raiseTo('emergency', 'co');
+    else if (st === 'active') out.ask('q_heater_vent');
     else out.ask('q_burning_now');
   } else out.ask('q_burning_now');
 }
 
-/** Route red-flag and urgent symptoms named in text. */
-function assessSymptoms(tokens: readonly string[], out: Findings): void {
-  const negations = find(tokens, 'negation');
-  const present = (category: string): boolean => find(tokens, category).some((s) => !near(s, negations, doc.windows.negation));
-  if (['blue_lips', 'cant_speak', 'severe_breathing', 'chest_pain'].some(present)) {
-    out.raiseTo('emergency', 'severe');
+/** The combustion decision table for bare mentions of a fuel or heater. */
+function assessCombustion(found: Record<string, Mention[]>, ventilation: Ventilation, confirmedNone: boolean, out: Findings): void {
+  const closed = (found.CLOSED ?? []).some((m) => m.status !== 'negated') || ventilation === 'closed';
+  const vent: Ventilation = closed ? 'closed' : ventilation;
+  const fuelHeaters = FUEL_HEATERS.flatMap((name) => (found[name] ?? []).map((m) => m.span));
+  for (const category of HAZARDS) {
+    for (const mention of found[category] ?? []) {
+      if (category === 'HEATER' && fuelHeaters.some((s) => distance(mention.span, s) <= 2)) continue;
+      applyMention(category, mention.status, vent, confirmedNone, out);
+    }
   }
-  if (present('fast_breathing')) {
-    out.raiseTo('urgent', find(tokens, 'child').length > 0 ? 'child_fast' : 'urgent_breath');
-  }
-  if (present('breathless')) out.raiseTo('urgent', 'urgent_breath');
 }
-
-/** Severity level of a template kind. */
-const kindLevel = (kind: string): number => (EMERGENCY_KINDS.includes(kind) ? SEVERITY.emergency : SEVERITY.urgent);
 
 /**
  * Route structured flags plus free text to clear, clarify, urgent or emergency.
@@ -268,30 +370,21 @@ const kindLevel = (kind: string): number => (EMERGENCY_KINDS.includes(kind) ? SE
 export function assessSafety(flags: SafetyFlags | null, text: string, ventilation: Ventilation): SafetyResult {
   const out = new Findings();
   if (flags !== null) assessFlags(flags, ventilation, out);
-  const tokens = normalise(text);
-  const skip = new Set(['active', 'negation', 'past_future']);
-  const matched = Object.keys(TERMS)
-    .filter((c) => !skip.has(c) && find(tokens, c).length > 0)
-    .sort();
-  const mentions = hazardMentions(tokens);
-  const combustionNamed = mentions.size > 0 || find(tokens, 'fumes').length > 0;
-  if (combustionNamed && find(tokens, 'illness').length > 0) out.raiseTo('emergency', 'co');
-  assessTextHazards(tokens, out);
-  const vent: Ventilation = find(tokens, 'closed').length > 0 || ventilation === 'closed' ? 'closed' : ventilation;
+  const found = mentions(normalise(text));
   const confirmedNone = flags !== null && flags.burning_now === 'none';
-  for (const [category, statuses] of mentions) {
-    for (const status of statuses) applyMention(category, status, vent, confirmedNone, out);
-  }
-  assessSymptoms(tokens, out);
-  const level = SEVERITY[out.state];
-  const kinds = KIND_ORDER.filter((k) => out.kinds.has(k) && kindLevel(k) === level);
+  assessRules(found, confirmedNone, out);
+  assessCombustion(found, ventilation, confirmedNone, out);
+  const kinds = KIND_ORDER.filter((k) => out.kinds.get(k) === out.state);
   const questionId = out.state === 'clarify' ? (QUESTION_ORDER.find((q) => out.questions.has(q)) ?? null) : null;
+  const matched = Object.keys(found)
+    .filter((name) => (found[name] ?? []).length > 0 && !CONTEXT.includes(name))
+    .sort();
   return {
     state: out.state,
     kinds,
     templateIds: kinds,
     questionId,
-    medicine: find(tokens, 'medicine').length > 0,
+    medicine: (found.MEDICINE ?? []).length > 0,
     matched,
   };
 }

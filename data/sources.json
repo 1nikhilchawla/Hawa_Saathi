@@ -93,6 +93,15 @@
       "jurisdiction": "international guidance"
     },
     {
+      "id": "health.faint",
+      "publisher": "NHS",
+      "year": 2026,
+      "url": "https://www.nhs.uk/symptoms/fainting/",
+      "locator": "Fainting: 'Immediate action required: call 999 if someone is not breathing, cannot be woken up within 1 minute or has not fully recovered' (India: call 112)",
+      "retrieved_on": "2026-11-27",
+      "jurisdiction": "international guidance"
+    },
+    {
       "id": "child.triage",
       "publisher": "National Health Mission, F-IMNCI",
       "year": 2023,

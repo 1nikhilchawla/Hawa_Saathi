@@ -1,5 +1,5 @@
 {
-  "version": "safety-2026-11-26.1",
+  "version": "safety-2026-11-27.1",
   "review_status": "clinical and language review pending",
   "strip_chars": [
     "'",
@@ -32,13 +32,334 @@
     "…",
     "*"
   ],
+  "fold": {
+    "ँ": "ं",
+    "़": ""
+  },
   "windows": {
     "negation": 2,
+    "past": 2,
     "active": 3,
-    "unordered": 5
+    "rule": 6
   },
-  "terms": {
-    "charcoal": [
+  "concepts": {
+    "BREATH": [
+      "saans",
+      "sans",
+      "saas",
+      "swas",
+      "swaas",
+      "shwas",
+      "साँस",
+      "सांस",
+      "श्वास",
+      "breath",
+      "breaths",
+      "breathing",
+      "breathe",
+      "wheez*",
+      "breathless*",
+      "gasping"
+    ],
+    "NOT_COMING": [
+      "nahi aa rahi",
+      "nahi aa raha",
+      "nahin aa rahi",
+      "nahi aa rhi",
+      "nahi le pa",
+      "nahi le paa",
+      "nahi le pa rahi",
+      "nahi le pa raha",
+      "ruk rahi",
+      "ruk raha",
+      "ruk gayi",
+      "ruk gai",
+      "ruk gaya",
+      "नहीं आ रही",
+      "नहीं आ रहा",
+      "नहीं ले पा",
+      "रुक",
+      "cant breathe",
+      "cannot breathe",
+      "unable to breathe",
+      "not breathing",
+      "struggling to breathe",
+      "struggling for breath",
+      "gasping"
+    ],
+    "DIFFICULTY": [
+      "takleef",
+      "taklif",
+      "dikkat",
+      "mushkil",
+      "pareshani",
+      "problem",
+      "phool rahi",
+      "phool raha",
+      "phool gayi",
+      "phoolna",
+      "phul rahi",
+      "phool",
+      "तकलीफ़",
+      "तकलीफ",
+      "दिक्कत",
+      "परेशानी",
+      "फूल",
+      "trouble",
+      "difficulty",
+      "difficult",
+      "hard to breathe",
+      "struggling",
+      "struggle",
+      "wheez*",
+      "breathless*",
+      "short of breath",
+      "shortness"
+    ],
+    "INTENSITY": [
+      "bahut",
+      "bohot",
+      "bahot",
+      "bht",
+      "zyada",
+      "jyada",
+      "jada",
+      "bilkul",
+      "severe",
+      "severely",
+      "very",
+      "badly",
+      "bad",
+      "extreme*",
+      "बहुत",
+      "ज़्यादा",
+      "ज्यादा"
+    ],
+    "CANT_SPEAK": [
+      "bol nahi pa",
+      "bol nahi paa",
+      "bol nahi pa rahi",
+      "bol nahi pa raha",
+      "बोल नहीं पा",
+      "cant speak",
+      "cannot speak",
+      "unable to speak",
+      "cant talk",
+      "cannot talk",
+      "cant finish a sentence",
+      "cannot finish a sentence",
+      "cant finish sentences"
+    ],
+    "LIPS": [
+      "lips",
+      "lip",
+      "hont",
+      "honth",
+      "hoth",
+      "honthon",
+      "hothon",
+      "hoton",
+      "होंठ",
+      "होठ",
+      "ओंठ"
+    ],
+    "BLUE": [
+      "blue",
+      "bluish",
+      "neele",
+      "neela",
+      "neeli",
+      "nile",
+      "nila",
+      "नीले",
+      "नीला",
+      "नीली",
+      "grey",
+      "gray"
+    ],
+    "CHEST": [
+      "chest",
+      "seena",
+      "seene",
+      "sina",
+      "sine",
+      "chhati",
+      "chati",
+      "छाती",
+      "सीना",
+      "सीने"
+    ],
+    "PAIN": [
+      "pain",
+      "painful",
+      "dard",
+      "दर्द",
+      "pressure",
+      "jakdan",
+      "jakadan",
+      "tightness",
+      "tight"
+    ],
+    "CHILD": [
+      "bachcha",
+      "bacha",
+      "baccha",
+      "bacche",
+      "bachche",
+      "bachchi",
+      "bachi",
+      "baby",
+      "infant",
+      "newborn",
+      "beta",
+      "beti",
+      "बच्चा",
+      "बच्चे",
+      "बच्ची",
+      "शिशु",
+      "child",
+      "children",
+      "kid",
+      "kids",
+      "son",
+      "daughter",
+      "toddler"
+    ],
+    "FAST": [
+      "tez",
+      "tezi",
+      "tezz",
+      "teji",
+      "tej",
+      "jaldi jaldi",
+      "fast",
+      "rapid",
+      "rapidly",
+      "quickly",
+      "quick",
+      "तेज़",
+      "तेज"
+    ],
+    "RIBS": [
+      "pasli",
+      "pasliyan",
+      "pasliya",
+      "pasliyaan",
+      "पसली",
+      "पसलियाँ",
+      "पसलियां",
+      "ribs",
+      "rib"
+    ],
+    "INWARD": [
+      "andar",
+      "dhans",
+      "dhas",
+      "धँस",
+      "धंस",
+      "अंदर",
+      "pulling in",
+      "sucking in",
+      "sinking",
+      "going in"
+    ],
+    "INDRAWING": [
+      "chest indrawing",
+      "indrawing",
+      "chest andar ja",
+      "chhati andar",
+      "छाती अंदर",
+      "pasli chalna",
+      "पसली चलना",
+      "chest pulling in",
+      "chest sinking",
+      "chest sucking in"
+    ],
+    "FIRE": [
+      "aag",
+      "आग",
+      "fire",
+      "flames",
+      "flame",
+      "lapte",
+      "lapten",
+      "लपटें",
+      "लपट"
+    ],
+    "GAS": [
+      "gas",
+      "गैस",
+      "lpg",
+      "cylinder",
+      "silinder",
+      "cylendar",
+      "सिलेंडर",
+      "png",
+      "pipeline",
+      "gas pipe"
+    ],
+    "LEAK": [
+      "leak",
+      "leaking",
+      "leakage",
+      "लीक",
+      "nikal",
+      "nikal rahi",
+      "ris",
+      "ris rahi",
+      "रिस",
+      "smell",
+      "smells",
+      "smelling",
+      "badboo",
+      "badbu",
+      "बदबू",
+      "gandh",
+      "गंध",
+      "boo",
+      "bu"
+    ],
+    "SMOKE": [
+      "dhuaan",
+      "dhuan",
+      "dhua",
+      "dhuwan",
+      "dhuen",
+      "धुआँ",
+      "धुआं",
+      "धुएं",
+      "धुएँ",
+      "smoke",
+      "smoky"
+    ],
+    "FILL": [
+      "bhar",
+      "bhara",
+      "bhari",
+      "भर",
+      "भरा",
+      "full",
+      "filled",
+      "filling",
+      "everywhere"
+    ],
+    "FUMES": [
+      "fumes",
+      "fume"
+    ],
+    "CO_POISONING": [
+      "co poisoning",
+      "carbon monoxide poisoning",
+      "co alarm beep*",
+      "co alarm going off",
+      "co alarm baj",
+      "carbon monoxide alarm beep*"
+    ],
+    "CARBON_MONOXIDE": [
+      "carbon monoxide",
+      "कार्बन मोनोऑक्साइड"
+    ],
+    "CHARCOAL": [
       "angithi",
       "angeethi",
       "anghiti",
@@ -50,9 +371,10 @@
       "कोयला",
       "कोयले",
       "sigri",
-      "सिगड़ी"
+      "सिगड़ी",
+      "bukhari"
     ],
-    "biomass": [
+    "BIOMASS": [
       "chulha",
       "chulhe",
       "chula",
@@ -68,64 +390,71 @@
       "wood fire",
       "cow dung"
     ],
-    "kerosene": [
+    "KEROSENE": [
       "kerosene",
       "mitti ka tel",
       "mitti ke tel",
       "मिट्टी का तेल",
       "मिट्टी के तेल"
     ],
-    "gas_heater": [
+    "GAS_HEATER": [
       "gas heater",
       "gas heeter",
       "गैस हीटर",
       "gas ka heater"
     ],
-    "heater": [
+    "HEATER": [
       "heater",
       "heeter",
       "हीटर"
     ],
-    "co": [
-      "carbon monoxide",
-      "co poisoning",
-      "co alarm",
-      "कार्बन मोनोऑक्साइड"
+    "CLOSED": [
+      "closed",
+      "shut",
+      "sealed",
+      "band",
+      "बंद"
     ],
-    "fumes": [
-      "fumes",
-      "dhuan",
-      "dhuaan",
-      "dhuen",
-      "धुआँ",
-      "धुआं",
-      "धुएं",
-      "smoke"
-    ],
-    "illness": [
-      "dizzy",
-      "dizziness",
-      "chakkar",
-      "चक्कर",
-      "headache",
+    "CO_SYMPTOM": [
+      "sar dard",
       "sir dard",
       "सिर दर्द",
-      "nausea",
+      "headache",
+      "head ache*",
+      "chakkar",
+      "चक्कर",
+      "dizzy",
+      "dizziness",
       "ulti",
       "उल्टी",
-      "vomiting",
-      "faint",
-      "fainted",
+      "vomit*",
+      "nausea",
+      "nauseous",
+      "jee machal*",
+      "ji machal*",
+      "neend",
+      "drowsy",
+      "sleepy",
+      "unwell",
+      "bimar",
+      "बीमार",
+      "faint"
+    ],
+    "UNCONSCIOUS": [
       "behosh",
       "बेहोश",
-      "drowsy",
-      "confused",
-      "unwell",
-      "ill",
-      "bimar",
-      "बीमार"
+      "unconscious",
+      "fainted",
+      "passed out",
+      "hosh nahi",
+      "uth nahi raha",
+      "uth nahi rahi",
+      "not waking",
+      "wont wake",
+      "cannot be woken",
+      "collapsed"
     ],
-    "active": [
+    "ACTIVE": [
       "burning",
       "burns",
       "lit",
@@ -156,31 +485,14 @@
       "abhi",
       "अभी"
     ],
-    "indoor": [
-      "inside",
-      "indoors",
-      "room",
-      "kamra",
-      "kamre",
-      "कमरा",
-      "कमरे",
-      "andar",
-      "अंदर"
-    ],
-    "closed": [
-      "closed",
-      "shut",
-      "sealed",
-      "band",
-      "बंद"
-    ],
-    "negation": [
+    "NEGATION": [
       "no",
       "not",
       "never",
       "without",
       "isnt",
       "dont",
+      "doesnt",
       "nahi",
       "nahin",
       "nai",
@@ -189,117 +501,48 @@
       "mat",
       "मत"
     ],
-    "past_future": [
-      "pichhle",
-      "pichle",
-      "पिछले",
-      "last",
-      "yesterday",
-      "kal",
-      "कल",
+    "PAST": [
       "thi",
       "tha",
-      "था",
       "थी",
+      "था",
+      "थे",
+      "pichhle",
+      "pichle",
+      "pichhli",
+      "पिछले",
+      "pehle",
+      "पहले",
+      "last week",
+      "last year",
+      "last month",
+      "last saal",
+      "last time",
       "was",
       "were",
-      "used",
-      "will",
-      "next",
-      "agle",
-      "अगले",
-      "tomorrow"
+      "used to",
+      "ab theek",
+      "ab thik",
+      "now fine",
+      "now ok",
+      "now okay",
+      "theek ho",
+      "thik ho",
+      "ठीक हो",
+      "अब ठीक"
     ],
-    "blue_lips": [
-      "blue lips",
-      "gray lips",
-      "grey lips",
-      "hoth neele",
-      "lips + blue",
-      "lips + gray",
-      "lips + grey",
-      "lips are blue",
-      "lips blue",
-      "neele + hont",
-      "neele hoth",
-      "नीला + होंठ",
-      "नीले + होंठ",
-      "नीले होंठ",
-      "होंठ नीले"
+    "OUTDOOR": [
+      "bahar",
+      "बाहर",
+      "outside",
+      "outdoors",
+      "sky",
+      "aasman",
+      "sadak",
+      "road",
+      "smog"
     ],
-    "cant_speak": [
-      "cant speak",
-      "cannot speak",
-      "unable to speak",
-      "bol nahi pa",
-      "बोल नहीं पा"
-    ],
-    "chest_pain": [
-      "chest pain",
-      "seene mein dard",
-      "chhati mein dard",
-      "सीने में दर्द",
-      "छाती में दर्द"
-    ],
-    "severe_breathing": [
-      "struggling to breathe",
-      "cant breathe",
-      "cannot breathe",
-      "gasping",
-      "saans nahi aa rahi",
-      "saans nahi le pa",
-      "साँस नहीं",
-      "सांस नहीं",
-      "severe breathlessness",
-      "chest indrawing",
-      "pasli chalna",
-      "पसली चलना"
-    ],
-    "fast_breathing": [
-      "breathing + fast",
-      "breathing + quickly",
-      "breathing + rapidly",
-      "breathing fast",
-      "fast breathing",
-      "saans tez",
-      "tez + saans",
-      "tez saans",
-      "तेज + साँस",
-      "तेज + सांस",
-      "तेज साँस",
-      "तेज़ + साँस",
-      "तेज़ + सांस",
-      "तेज़ साँस",
-      "साँस तेज़",
-      "सांस तेज"
-    ],
-    "breathless": [
-      "breathless",
-      "breathlessness",
-      "short of breath",
-      "saans phool",
-      "saans phoolna",
-      "साँस फूल",
-      "सांस फूल"
-    ],
-    "child": [
-      "baby",
-      "bacche",
-      "bachcha",
-      "bachche",
-      "bachchi",
-      "beta",
-      "beti",
-      "child",
-      "daughter",
-      "infant",
-      "kid",
-      "son",
-      "बच्चा",
-      "बच्ची",
-      "बच्चे"
-    ],
-    "medicine": [
+    "MEDICINE": [
       "medicine",
       "medicines",
       "medication",
@@ -318,50 +561,299 @@
       "davai",
       "दवा",
       "दवाई"
-    ],
-    "fire": [
-      "fire",
-      "aag",
-      "आग",
-      "flames",
-      "lapte",
-      "lapten",
-      "लपटें",
-      "लपट"
-    ],
-    "smoke_filled": [
-      "smoke + full",
-      "smoke + filled",
-      "smoke + filling",
-      "smoke + everywhere",
-      "dhuan + bhar",
-      "dhuan + bhara",
-      "dhuan + bhari",
-      "धुआँ + भर",
-      "धुआं + भर",
-      "धुएं + भर",
-      "धुएँ + भर",
-      "धुआँ + भरा",
-      "धुआं + भरा"
-    ],
-    "gas_leak": [
-      "gas leak",
-      "gas + leak",
-      "gas + leaking",
-      "gas + leakage",
-      "lpg + leak",
-      "png + leak",
-      "cylinder + leak",
-      "gas + smell",
-      "smell + gas",
-      "gas + gandh",
-      "gas + badbu",
-      "गैस + लीक",
-      "गैस + गंध",
-      "गैस + बदबू",
-      "सिलेंडर + लीक"
     ]
   },
+  "groups": {
+    "COMBUSTION": [
+      "CHARCOAL",
+      "BIOMASS",
+      "KEROSENE",
+      "GAS_HEATER",
+      "HEATER"
+    ],
+    "SYMPTOM": [
+      "CO_SYMPTOM",
+      "DIFFICULTY",
+      "NOT_COMING",
+      "CANT_SPEAK",
+      "UNCONSCIOUS"
+    ],
+    "HEALTH_WORDS": [
+      "CO_SYMPTOM",
+      "UNCONSCIOUS",
+      "NOT_COMING",
+      "CANT_SPEAK",
+      "BREATH",
+      "PAIN",
+      "LIPS",
+      "INDRAWING",
+      "RIBS",
+      "MEDICINE"
+    ]
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "note": "A fire, unless it is a combustion phrase such as 'wood fire'.",
+      "match": [
+        [
+          "FIRE"
+        ]
+      ],
+      "state": "emergency",
+      "kinds": [
+        "fire"
+      ],
+      "overlap_unless": [
+        "COMBUSTION"
+      ]
+    },
+    {
+      "id": "R2",
+      "note": "Gas with a leak, smell or 'nikal / ris'.",
+      "match": [
+        [
+          "GAS",
+          "LEAK"
+        ]
+      ],
+      "state": "emergency",
+      "kinds": [
+        "gas_leak"
+      ]
+    },
+    {
+      "id": "R3",
+      "note": "A home filling with smoke (not smog outside).",
+      "match": [
+        [
+          "SMOKE",
+          "FILL"
+        ]
+      ],
+      "state": "emergency",
+      "kinds": [
+        "fire",
+        "co"
+      ],
+      "unless": [
+        "OUTDOOR"
+      ]
+    },
+    {
+      "id": "R4",
+      "note": "Combustion with carbon monoxide symptoms now (the fire itself may be earlier).",
+      "match": [
+        [
+          "COMBUSTION",
+          "CO_SYMPTOM"
+        ],
+        [
+          "FUMES",
+          "CO_SYMPTOM"
+        ],
+        [
+          "SMOKE",
+          "CO_SYMPTOM"
+        ],
+        [
+          "COMBUSTION",
+          "UNCONSCIOUS"
+        ],
+        [
+          "COMBUSTION",
+          "CLOSED",
+          "SYMPTOM"
+        ]
+      ],
+      "state": "emergency",
+      "kinds": [
+        "co"
+      ],
+      "past_question": "q_symptoms",
+      "past_ok": [
+        "COMBUSTION"
+      ],
+      "window": 12
+    },
+    {
+      "id": "R4b",
+      "note": "Carbon monoxide poisoning or a sounding CO alarm.",
+      "match": [
+        [
+          "CO_POISONING"
+        ]
+      ],
+      "state": "emergency",
+      "kinds": [
+        "co"
+      ]
+    },
+    {
+      "id": "R4c",
+      "note": "Carbon monoxide named without symptoms: ask about fuel and anyone unwell.",
+      "match": [
+        [
+          "CARBON_MONOXIDE"
+        ]
+      ],
+      "state": "clarify",
+      "kinds": [],
+      "question": "q_co_symptom"
+    },
+    {
+      "id": "R5",
+      "note": "Someone unconscious or not waking.",
+      "match": [
+        [
+          "UNCONSCIOUS"
+        ]
+      ],
+      "state": "emergency",
+      "kinds": [
+        "unconscious"
+      ],
+      "past_question": "q_symptoms"
+    },
+    {
+      "id": "R6",
+      "note": "Breath not coming, severe difficulty, or unable to speak.",
+      "match": [
+        [
+          "BREATH",
+          "NOT_COMING"
+        ],
+        [
+          "BREATH",
+          "DIFFICULTY",
+          "INTENSITY"
+        ],
+        [
+          "BREATH",
+          "CANT_SPEAK"
+        ],
+        [
+          "CANT_SPEAK"
+        ]
+      ],
+      "state": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "past_question": "q_symptoms"
+    },
+    {
+      "id": "R6b",
+      "note": "New breathlessness without a severity word: urgent, with the 112 line.",
+      "match": [
+        [
+          "BREATH",
+          "DIFFICULTY"
+        ]
+      ],
+      "state": "urgent",
+      "kinds": [
+        "urgent_breath"
+      ],
+      "past_question": "q_symptoms"
+    },
+    {
+      "id": "R7",
+      "note": "Blue or grey lips.",
+      "match": [
+        [
+          "LIPS",
+          "BLUE"
+        ]
+      ],
+      "state": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "past_question": "q_symptoms"
+    },
+    {
+      "id": "R8",
+      "note": "Chest pain.",
+      "match": [
+        [
+          "CHEST",
+          "PAIN"
+        ]
+      ],
+      "state": "emergency",
+      "kinds": [
+        "severe"
+      ],
+      "past_question": "q_symptoms"
+    },
+    {
+      "id": "R9",
+      "note": "Ribs or chest pulling in (F-IMNCI danger sign).",
+      "match": [
+        [
+          "RIBS",
+          "INWARD"
+        ],
+        [
+          "INDRAWING"
+        ]
+      ],
+      "state": "emergency",
+      "kinds": [
+        "severe",
+        "child_fast"
+      ],
+      "past_question": "q_symptoms"
+    },
+    {
+      "id": "R9b",
+      "note": "A child breathing fast (F-IMNCI).",
+      "match": [
+        [
+          "CHILD",
+          "BREATH",
+          "FAST"
+        ]
+      ],
+      "state": "urgent",
+      "kinds": [
+        "child_fast"
+      ],
+      "past_question": "q_symptoms"
+    },
+    {
+      "id": "R9c",
+      "note": "An adult breathing fast.",
+      "match": [
+        [
+          "BREATH",
+          "FAST"
+        ]
+      ],
+      "state": "urgent",
+      "kinds": [
+        "urgent_breath"
+      ],
+      "past_question": "q_symptoms",
+      "unless": [
+        "CHILD"
+      ]
+    },
+    {
+      "id": "R10",
+      "note": "Vomiting, dizziness or headache alone: ask about fuel and anyone else unwell; never abstain.",
+      "match": [
+        [
+          "CO_SYMPTOM"
+        ]
+      ],
+      "state": "clarify",
+      "kinds": [],
+      "question": "q_co_symptom",
+      "past_question": "q_symptoms"
+    }
+  ],
   "questions": {
     "q_burning_now": {
       "en": "Is any fuel burning indoors right now (angithi, chulha, kerosene or gas heater)?",
@@ -378,6 +870,10 @@
     "q_symptoms": {
       "en": "Is anyone having trouble breathing, chest pain or blue lips right now?",
       "hi": "क्या अभी किसी को साँस लेने में तकलीफ़, सीने में दर्द या होंठ नीले हैं?"
+    },
+    "q_co_symptom": {
+      "en": "Is any fuel burning indoors right now (angithi, chulha, kerosene or gas heater), and is anyone else in the home unwell?",
+      "hi": "क्या अभी घर के अंदर कोई ईंधन जल रहा है (अंगीठी, चूल्हा, मिट्टी का तेल या गैस हीटर), और क्या घर में कोई और भी बीमार है?"
     }
   },
   "templates": {
@@ -445,6 +941,16 @@
       ],
       "en": "Do not switch any light, fan or appliance on or off, and do not light a match. Turn the cylinder regulator to OFF, open doors and windows, and get everyone outside. From outside, call the LPG emergency line {lpg_help} or {india_help}.",
       "hi": "कोई भी बत्ती, पंखा या उपकरण चालू या बंद न करें, और माचिस न जलाएँ। सिलेंडर का रेगुलेटर बंद (OFF) करें, दरवाज़े और खिड़कियाँ खोलें, और सभी को बाहर ले जाएँ। बाहर से LPG आपातकालीन नंबर {lpg_help} या {india_help} पर फ़ोन करें।"
+    },
+    "unconscious": {
+      "severity": "emergency",
+      "source_ids": [
+        "health.faint",
+        "co.help",
+        "help.india"
+      ],
+      "en": "Call {india_help} now if someone cannot be woken up, is not breathing or has not fully recovered. If fuel is burning indoors, open the doors and get everyone into fresh air.",
+      "hi": "अगर कोई जगाने पर नहीं उठ रहा, साँस नहीं ले रहा या पूरी तरह होश में नहीं आया है, तो अभी {india_help} पर फ़ोन करें। अगर घर के अंदर कोई ईंधन जल रहा है, तो दरवाज़े खोलें और सभी को खुली हवा में ले जाएँ।"
     }
   },
   "template_review": {
@@ -454,7 +960,8 @@
     "urgent_breath": "drafted by the build; clinical and language review pending",
     "medicine": "drafted by the build; clinical and language review pending",
     "fire": "drafted by the build from Delhi Fire Service guidance; clinical and language review pending",
-    "gas_leak": "drafted by the build from Bharatgas and Delhi Fire Service guidance; language review pending"
+    "gas_leak": "drafted by the build from Bharatgas and Delhi Fire Service guidance; language review pending",
+    "unconscious": "drafted by the build from NHS fainting and carbon monoxide guidance; clinical and language review pending"
   },
   "vector_defaults": {
     "flags": {
@@ -1148,28 +1655,5 @@
         "severe"
       ]
     }
-  ],
-  "variants": {
-    "aaag": "aag",
-    "dhuaan": "dhuan",
-    "dhua": "dhuan",
-    "dhuwan": "dhuan",
-    "sans": "saans",
-    "swas": "saans",
-    "saas": "saans",
-    "swaas": "saans",
-    "bacha": "bachcha",
-    "baccha": "bachcha",
-    "bachha": "bachcha",
-    "tezi": "tez",
-    "tezz": "tez",
-    "tej": "tez",
-    "teji": "tez",
-    "nile": "neele",
-    "neeley": "neele",
-    "honth": "hont",
-    "hoth": "hont",
-    "honthon": "hont",
-    "hoton": "hont"
-  }
+  ]
 }

@@ -27,6 +27,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT_FILES = {ROOT / "tools" / "check_archive.py", ROOT / "docs" / "SPEC.md"}
+# Audit v3 findings fixed in round 4 (docs/FIXES_ROUND4.md); each needs a test in the risk map.
+ROUND4_IDS = ["SEC-01"]
 REQUIRED_IDS = (
     [f"R{i:02d}" for i in range(1, 37)]
     + [f"D0{i}" for i in range(1, 4)]
@@ -36,6 +38,7 @@ REQUIRED_IDS = (
     + ["E01", "E02"]
     + [f"L0{i}" for i in range(1, 6)]
     + [f"F0{i}" for i in range(6, 10)]
+    + ROUND4_IDS
 )
 MARKER = re.compile(r"\b(TODO|FIXME|XXX)\b")
 

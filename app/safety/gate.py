@@ -1,25 +1,30 @@
 """Safety gate: route combustion and red-flag symptoms to help before anything else runs.
 
-The decision table, phrase lists and test vectors live in `data/safety.json` and are shared with
+The concepts, rules, questions, help copy and test vectors live in `data/safety.json`, shared with
 the browser mirror in `web/src/safety.ts`; both implement the same algorithm:
 
-1. Normalise text: NFKC, lowercase, drop apostrophes, punctuation to spaces, split on whitespace,
-   then map transliteration variants to one spelling (dhuaan/dhuwan -> dhuan, hoth -> hont...).
-2. Find every phrase of every category: as a contiguous token sequence, or for an `a + b`
-   phrase, with every part present in any order within the `unordered` token window.
-3. Classify each hazard mention as negated, past, active or present, using token windows.
-4. Combine text findings with structured flags; the most severe state wins. Explicit positive
-   flags always escalate; a negated or past mention clears only with `burning_now == "none"`.
+1. Normalise text: NFKC, lowercase, fold nukta and chandrabindu, drop apostrophes, punctuation to
+   spaces, split on whitespace, then collapse repeated Latin letters (aaag -> ag, tezz -> tez).
+2. Find every mention of every concept. A variant is a contiguous token sequence after the same
+   normalisation; a trailing `*` matches any token starting with the stem (wheez* -> wheezing).
+3. Classify each mention: negated (the concept nearest a negation word; a "nahi" inside a concept
+   such as "saans nahi aa rahi" is not a negation), past (a past or resolved marker beside it),
+   active (an "is burning / on" word beside it) or present.
+4. A rule fires when its concepts fall within a token window of each other, in either order.
+   Current mentions raise the rule's state; past-only mentions ask one question; negated mentions
+   and exclusions in the same window (a fire drill, gas in the stomach) do not count.
+5. Structured flags and the combustion table add their own findings; the most severe state wins.
 
 The gate never diagnoses and never suggests medicine. Model output can never downgrade it.
 """
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import lru_cache, partial
 from typing import Literal, cast
 
 from app.config import load_json, registry
@@ -28,58 +33,91 @@ from app.models import SafetyFlags, SafetyResult, SafetyState, Ventilation
 Span = tuple[int, int]
 Status = Literal["negated", "past", "active", "present"]
 SEVERITY: Mapping[SafetyState, int] = {"clear": 0, "clarify": 1, "urgent": 2, "emergency": 3}
-KIND_ORDER = ("fire", "gas_leak", "co", "severe", "child_fast", "urgent_breath")
-EMERGENCY_KINDS = ("fire", "gas_leak", "co", "severe")
-# Text-only hazards: a present or active mention is an emergency whatever the household said.
-TEXT_HAZARDS: Mapping[str, tuple[str, ...]] = {
-    "fire": ("fire",),
-    "smoke_filled": ("fire", "co"),
-    "gas_leak": ("gas_leak",),
-}
-# Combustion phrases that contain "fire" but are not a house fire (e.g. "wood fire").
-FIRE_OVERLAPS = ("charcoal", "biomass", "kerosene", "gas_heater")
-PART_SEPARATOR = "+"
-QUESTION_ORDER = ("q_burning_now", "q_ventilation", "q_heater_vent", "q_symptoms")
-HAZARDS = ("charcoal", "biomass", "kerosene", "gas_heater", "heater", "co")
+KIND_ORDER = ("fire", "gas_leak", "co", "unconscious", "severe", "child_fast", "urgent_breath")
+QUESTION_ORDER = (
+    "q_co_symptom",
+    "q_burning_now",
+    "q_ventilation",
+    "q_heater_vent",
+    "q_symptoms",
+)
+# Context concepts: they qualify other mentions and are never negated themselves.
+CONTEXT = ("NEGATION", "PAST", "ACTIVE")
+# Sub-concepts of the combustion decision table, and the heater phrases a bare "heater" sits in.
+HAZARDS = ("CHARCOAL", "BIOMASS", "KEROSENE", "GAS_HEATER", "HEATER")
+FUEL_HEATERS = ("KEROSENE", "GAS_HEATER")
+COLLAPSE = re.compile(r"([a-z])\1+")
+WILDCARD = "*"
+
+
+@dataclass(frozen=True, slots=True)
+class Variant:
+    """One normalised spelling of a concept; `prefix` lets the last token match by stem."""
+
+    tokens: tuple[str, ...]
+    prefix: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Rule:
+    """A decision rule over concepts (see `rules` in `data/safety.json`)."""
+
+    rule_id: str
+    match: tuple[tuple[str, ...], ...]
+    state: SafetyState
+    kinds: tuple[str, ...]
+    question: str | None
+    past_question: str | None
+    unless: tuple[str, ...]
+    overlap_unless: tuple[str, ...]
+    past_ok: tuple[str, ...]
+    window: int
 
 
 @dataclass(frozen=True, slots=True)
 class Rules:
-    """Normalised phrase tables loaded from `data/safety.json`."""
+    """Normalised concept tables loaded from `data/safety.json`."""
 
     strip_chars: tuple[str, ...]
     space_chars: tuple[str, ...]
+    fold: Mapping[str, str]
     negation_window: int
+    past_window: int
     active_window: int
-    unordered_window: int
-    variants: Mapping[str, str]
-    terms: Mapping[str, tuple[tuple[tuple[str, ...], ...], ...]]
+    concepts: Mapping[str, tuple[Variant, ...]]
+    groups: Mapping[str, tuple[str, ...]]
+    rules: tuple[Rule, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Mention:
+    """A classified mention of a concept (or group) in the text."""
+
+    span: Span
+    status: Status
 
 
 def _raw_normalise(
-    text: str, strip: Sequence[str], space: Sequence[str], variants: Mapping[str, str]
+    text: str, strip: Sequence[str], space: Sequence[str], fold: Mapping[str, str]
 ) -> list[str]:
-    """Apply NFKC, lowercase, strip and space rules, split, then map spelling variants."""
+    """NFKC, lowercase, fold, strip and space rules, split, then collapse repeated letters."""
     out = unicodedata.normalize("NFKC", text).lower()
+    for source, target in fold.items():
+        out = out.replace(source, target)
     for char in strip:
         out = out.replace(char, "")
     for char in space:
         out = out.replace(char, " ")
-    return [variants.get(token, token) for token in out.split()]
+    return [COLLAPSE.sub(r"\1", token) for token in out.split()]
 
 
-def _phrase(tokens: list[str]) -> tuple[tuple[str, ...], ...]:
-    """Split a normalised phrase on `+` into its parts (one part = contiguous match)."""
-    parts: list[tuple[str, ...]] = []
-    current: list[str] = []
-    for word in tokens:
-        if word == PART_SEPARATOR:
-            parts.append(tuple(current))
-            current = []
-        else:
-            current.append(word)
-    parts.append(tuple(current))
-    return tuple(part for part in parts if part)
+def _variant(
+    raw: str, strip: Sequence[str], space: Sequence[str], fold: Mapping[str, str]
+) -> Variant:
+    """Normalise one concept spelling; a trailing `*` makes its last token a stem."""
+    prefix = raw.endswith(WILDCARD)
+    tokens = _raw_normalise(raw.rstrip(WILDCARD), strip, space, fold)
+    return Variant(tuple(tokens), prefix)
 
 
 @lru_cache(maxsize=1)
@@ -88,60 +126,75 @@ def rules() -> Rules:
     doc = load_json("safety.json")
     strip = tuple(cast(list[str], doc["strip_chars"]))
     space = tuple(cast(list[str], doc["space_chars"]))
+    fold = cast(dict[str, str], doc["fold"])
     windows = cast(dict[str, int], doc["windows"])
-    variants = cast(dict[str, str], doc["variants"])
-    raw_terms = cast(dict[str, list[str]], doc["terms"])
-    terms = {
-        name: tuple(_phrase(_raw_normalise(p, strip, space, variants)) for p in phrases)
-        for name, phrases in raw_terms.items()
+    raw_concepts = cast(dict[str, list[str]], doc["concepts"])
+    concepts = {
+        name: tuple(_variant(v, strip, space, fold) for v in variants)
+        for name, variants in raw_concepts.items()
     }
+    groups = {k: tuple(v) for k, v in cast(dict[str, list[str]], doc["groups"]).items()}
+    table = tuple(_rule(r, windows["rule"]) for r in cast(list[dict[str, object]], doc["rules"]))
     return Rules(
         strip,
         space,
+        fold,
         windows["negation"],
+        windows["past"],
         windows["active"],
-        windows["unordered"],
-        variants,
-        terms,
+        concepts,
+        groups,
+        table,
+    )
+
+
+def _rule(raw: Mapping[str, object], default_window: int) -> Rule:
+    """Build one rule from its JSON form."""
+
+    def names(key: str) -> tuple[str, ...]:
+        """A list field of the rule as a tuple (empty when absent)."""
+        return tuple(cast(list[str], raw.get(key, [])))
+
+    return Rule(
+        rule_id=str(raw["id"]),
+        match=tuple(tuple(alt) for alt in cast(list[list[str]], raw["match"])),
+        state=cast(SafetyState, raw["state"]),
+        kinds=names("kinds"),
+        question=cast(str | None, raw.get("question")),
+        past_question=cast(str | None, raw.get("past_question")),
+        unless=names("unless"),
+        overlap_unless=names("overlap_unless"),
+        past_ok=names("past_ok"),
+        window=int(cast(int, raw.get("window", default_window))),
     )
 
 
 def normalise(text: str) -> list[str]:
     """Return the token list used for matching (identical to the TS mirror)."""
     table = rules()
-    return _raw_normalise(text, table.strip_chars, table.space_chars, table.variants)
+    return _raw_normalise(text, table.strip_chars, table.space_chars, table.fold)
 
 
-def _contiguous(tokens: Sequence[str], part: tuple[str, ...]) -> list[Span]:
-    """Spans where `part` occurs as a contiguous token sequence."""
-    width = len(part)
-    return [
-        (start, start + width)
-        for start in range(len(tokens) - width + 1)
-        if tuple(tokens[start : start + width]) == part
-    ]
-
-
-def find(tokens: Sequence[str], category: str) -> list[Span]:
-    """Return half-open token spans where any phrase of `category` occurs.
-
-    A one-part phrase must be contiguous. A multi-part (`a + b`) phrase matches when every part
-    occurs, in any order, within the `unordered` window of the first part; the span covers all.
-    """
-    window = rules().unordered_window
+def _variant_spans(tokens: Sequence[str], variant: Variant) -> list[Span]:
+    """Spans where a variant occurs as a contiguous token sequence."""
+    width = len(variant.tokens)
     spans: list[Span] = []
-    for phrase in rules().terms[category]:
-        first, *rest = phrase
-        for anchor in _contiguous(tokens, first):
-            covered = [anchor]
-            for part in rest:
-                hits = [s for s in _contiguous(tokens, part) if distance(anchor, s) <= window]
-                if not hits:
-                    break
-                covered.append(min(hits, key=lambda s: distance(anchor, s)))
-            else:
-                spans.append((min(s[0] for s in covered), max(s[1] for s in covered)))
+    for start in range(len(tokens) - width + 1):
+        window = tokens[start : start + width]
+        head_ok = tuple(window[:-1]) == variant.tokens[:-1]
+        last, want = window[-1], variant.tokens[-1]
+        last_ok = last.startswith(want) if variant.prefix else last == want
+        if head_ok and last_ok:
+            spans.append((start, start + width))
     return spans
+
+
+def concept_spans(tokens: Sequence[str]) -> dict[str, list[Span]]:
+    """Every concept's spans in the text (sorted, without duplicates)."""
+    return {
+        name: sorted({s for v in variants for s in _variant_spans(tokens, v)})
+        for name, variants in rules().concepts.items()
+    }
 
 
 def distance(a: Span, b: Span) -> int:
@@ -158,35 +211,126 @@ def _near(span: Span, others: Sequence[Span], window: int) -> bool:
     return any(0 < distance(span, other) <= window for other in others)
 
 
-def classify(tokens: Sequence[str], span: Span) -> Status:
-    """Classify one hazard mention as negated, past, active or present."""
+def _negated(spans: Mapping[str, list[Span]]) -> set[Span]:
+    """Spans negated by the nearest negation word (ties go to the concept before it)."""
+    window = rules().negation_window
+    candidates = sorted({s for name, found in spans.items() if name not in CONTEXT for s in found})
+    negated: set[Span] = set()
+    for neg in spans["NEGATION"]:
+        if any(c[0] <= neg[0] and neg[1] <= c[1] for c in candidates):
+            continue  # "nahi" inside "saans nahi aa rahi" or "bol nahi pa" belongs to that concept
+        near = [
+            (distance(neg, c), 0 if c[1] <= neg[0] else 1, c)
+            for c in candidates
+            if 0 < distance(neg, c) <= window
+        ]
+        if near:
+            negated.add(min(near)[2])
+    return negated
+
+
+def _status(span: Span, spans: Mapping[str, list[Span]], negated: set[Span]) -> Status:
+    """Classify one mention as negated, past, active or present."""
     table = rules()
-    negations = find(tokens, "negation")
-    pasts = find(tokens, "past_future")
-    if _near(span, negations, table.negation_window):
+    if span in negated:
         return "negated"
-    actives = [a for a in find(tokens, "active") if 0 < distance(span, a) <= table.active_window]
-    if _near(span, pasts, table.negation_window) or any(
-        _near(a, pasts, table.negation_window) for a in actives
+    pasts = spans["PAST"]
+    actives = [a for a in spans["ACTIVE"] if 0 < distance(span, a) <= table.active_window]
+    if _near(span, pasts, table.past_window) or any(
+        _near(a, pasts, table.past_window) for a in actives
     ):
         return "past"
     return "active" if actives else "present"
+
+
+def mentions(tokens: Sequence[str]) -> dict[str, list[Mention]]:
+    """Classified mentions of every concept and group in the text."""
+    spans = concept_spans(tokens)
+    negated = _negated(spans)
+    out = {
+        name: [Mention(s, _status(s, spans, negated)) for s in found]
+        for name, found in spans.items()
+    }
+    for group, members in rules().groups.items():
+        found = sorted({s for m in members for s in spans[m]})
+        out[group] = [Mention(s, _status(s, spans, negated)) for s in found]
+    return out
+
+
+def _gap(mention: Mention, chosen: Sequence[Mention]) -> int:
+    """Smallest token distance from a mention to any already chosen mention."""
+    return min(distance(mention.span, c.span) for c in chosen)
+
+
+def _rank(mention: Mention, chosen: Sequence[Mention]) -> tuple[bool, int, Span]:
+    """Preference among candidate mentions: current before past, then nearest, then earliest."""
+    return (mention.status == "past", _gap(mention, chosen), mention.span)
+
+
+def _excluded(rule: Rule, chosen: Sequence[Mention], found: Mapping[str, list[Mention]]) -> bool:
+    """True when an exclusion is in the rule window, or an overlap exclusion covers a mention."""
+    for name in rule.unless:
+        if any(m.status != "negated" and _gap(m, chosen) <= rule.window for m in found[name]):
+            return True
+    return any(_gap(m, chosen) == 0 for name in rule.overlap_unless for m in found[name])
+
+
+def _match_alternative(
+    rule: Rule, alternative: Sequence[str], found: Mapping[str, list[Mention]]
+) -> Status | None:
+    """Best status of one concept combination: "present" (current), "past" or None."""
+    first, *rest = alternative
+    seen_past = False
+    for anchor in found[first]:
+        if anchor.status == "negated":
+            continue
+        chosen = [anchor]
+        for name in rest:
+            options = [
+                m for m in found[name] if m.status != "negated" and _gap(m, chosen) <= rule.window
+            ]
+            if not options:
+                break
+            chosen.append(min(options, key=partial(_rank, chosen=tuple(chosen))))
+        else:
+            if _excluded(rule, chosen, found):
+                continue
+            relevant = [
+                m for m, n in zip(chosen, alternative, strict=True) if n not in rule.past_ok
+            ]
+            if relevant and all(m.status == "past" for m in relevant):
+                seen_past = True
+            else:
+                return "present"
+    return "past" if seen_past else None
+
+
+def _match_rule(rule: Rule, found: Mapping[str, list[Mention]]) -> Status | None:
+    """The rule's outcome over all its alternatives: current wins over past."""
+    outcome: Status | None = None
+    for alternative in rule.match:
+        result = _match_alternative(rule, alternative, found)
+        if result == "present":
+            return "present"
+        if result == "past":
+            outcome = "past"
+    return outcome
 
 
 @dataclass(slots=True)
 class _Findings:
     """Mutable accumulator while evaluating one input."""
 
-    kinds: set[str]
+    kinds: dict[str, SafetyState]
     questions: set[str]
     state: SafetyState = "clear"
 
     def raise_to(self, state: SafetyState, kind: str | None = None) -> None:
-        """Escalate to `state` (never lower) and record the template kind."""
+        """Escalate to `state` (never lower) and record the template kind at that state."""
         if SEVERITY[state] > SEVERITY[self.state]:
             self.state = state
-        if kind is not None:
-            self.kinds.add(kind)
+        if kind is not None and SEVERITY[state] > SEVERITY[self.kinds.get(kind, "clear")]:
+            self.kinds[kind] = state
 
     def ask(self, question: str) -> None:
         """Request one structured clarification."""
@@ -224,80 +368,59 @@ def _assess_flags(flags: SafetyFlags, ventilation: Ventilation, out: _Findings) 
         out.raise_to("urgent", "urgent_breath")
 
 
-def _hazard_mentions(tokens: Sequence[str]) -> dict[str, list[Status]]:
-    """Return the status of every hazard mention, by category."""
-    found: dict[str, list[Status]] = {}
-    fuel_heater_spans = find(tokens, "kerosene") + find(tokens, "gas_heater")
-    for category in HAZARDS:
-        for span in find(tokens, category):
-            if category == "heater" and any(distance(span, s) <= 2 for s in fuel_heater_spans):
-                continue
-            found.setdefault(category, []).append(classify(tokens, span))
-    return found
+def _assess_rules(found: Mapping[str, list[Mention]], confirmed_none: bool, out: _Findings) -> None:
+    """Apply every concept rule: current mentions raise its state, past ones ask a question."""
+    for rule in rules().rules:
+        outcome = _match_rule(rule, found)
+        if outcome == "present":
+            if rule.state == "clarify" and rule.question is not None:
+                out.ask(rule.question)
+            for kind in rule.kinds:
+                out.raise_to(rule.state, kind)
+        elif outcome == "past" and rule.past_question is not None and not confirmed_none:
+            out.ask(rule.past_question)
 
 
-def _assess_text(
-    tokens: Sequence[str], flags: SafetyFlags | None, ventilation: Ventilation, out: _Findings
-) -> list[str]:
-    """Apply text findings and return the matched category names."""
-    skip = ("active", "negation", "past_future")
-    matched = sorted({c for c in rules().terms if c not in skip and find(tokens, c)})
-    mentions = _hazard_mentions(tokens)
-    combustion_named = bool(mentions) or bool(find(tokens, "fumes"))
-    if combustion_named and find(tokens, "illness"):
-        out.raise_to("emergency", "co")
-    _assess_text_hazards(tokens, out)
-    closed = bool(find(tokens, "closed")) or ventilation == "closed"
+def _assess_combustion(
+    found: Mapping[str, list[Mention]],
+    ventilation: Ventilation,
+    confirmed_none: bool,
+    out: _Findings,
+) -> None:
+    """The combustion decision table for bare mentions of a fuel or heater."""
+    closed = any(m.status != "negated" for m in found["CLOSED"]) or ventilation == "closed"
     vent: Ventilation = "closed" if closed else ventilation
-    confirmed_none = flags is not None and flags.burning_now == "none"
-    for category, statuses in mentions.items():
-        for status in statuses:
-            _apply_mention(category, status, vent, confirmed_none, out)
-    _assess_symptoms(tokens, out)
-    return matched
-
-
-def _assess_text_hazards(tokens: Sequence[str], out: _Findings) -> None:
-    """Fire, a home filling with smoke and a gas leak: present or active means emergency.
-
-    A negated or past mention ("no fire", "last year's gas leak") changes nothing, and "fire"
-    inside a combustion phrase such as "wood fire" is left to the combustion rules.
-    """
-    combustion = [s for c in FIRE_OVERLAPS for s in find(tokens, c)]
-    for category, kinds in TEXT_HAZARDS.items():
-        for span in find(tokens, category):
-            if category == "fire" and any(distance(span, c) == 0 for c in combustion):
+    fuel_heaters = [m.span for name in FUEL_HEATERS for m in found[name]]
+    for category in HAZARDS:
+        for mention in found[category]:
+            if category == "HEATER" and any(distance(mention.span, s) <= 2 for s in fuel_heaters):
                 continue
-            if classify(tokens, span) in ("active", "present"):
-                for kind in kinds:
-                    out.raise_to("emergency", kind)
+            _apply_mention(category, mention.status, vent, confirmed_none, out)
 
 
 def _apply_mention(
     category: str, status: Status, vent: Ventilation, confirmed_none: bool, out: _Findings
 ) -> None:
-    """Apply the decision table to one classified hazard mention."""
+    """Apply the decision table to one classified combustion mention."""
     if status in ("negated", "past"):
         if not confirmed_none:
             out.ask("q_burning_now")
         return
-    if status == "present" and confirmed_none and vent != "closed" and category != "co":
+    if status == "present" and confirmed_none and vent != "closed":
         return
-    if category == "co":
-        out.raise_to("emergency", "co")
-    elif category == "charcoal":
+    if category == "CHARCOAL":
         if status == "active" or vent == "closed":
             out.raise_to("emergency", "co")
         else:
             out.ask("q_burning_now")
-    elif category == "biomass":
+    elif category == "BIOMASS":
         if vent == "closed":
             out.raise_to("emergency", "co")
         elif status == "active" and vent == "unknown":
             out.ask("q_ventilation")
         elif status == "present":
             out.ask("q_burning_now")
-    elif category in ("kerosene", "gas_heater"):
+    elif category in FUEL_HEATERS:
         if vent == "closed" or (status == "active" and vent == "unknown"):
             out.raise_to("emergency", "co")
         elif status == "active":
@@ -306,22 +429,6 @@ def _apply_mention(
             out.ask("q_burning_now")
     else:
         out.ask("q_burning_now")
-
-
-def _assess_symptoms(tokens: Sequence[str], out: _Findings) -> None:
-    """Route red-flag and urgent symptoms named in text."""
-    window = rules().negation_window
-    negations = find(tokens, "negation")
-
-    def present(category: str) -> bool:
-        return any(not _near(s, negations, window) for s in find(tokens, category))
-
-    if any(present(c) for c in ("blue_lips", "cant_speak", "severe_breathing", "chest_pain")):
-        out.raise_to("emergency", "severe")
-    if present("fast_breathing"):
-        out.raise_to("urgent", "child_fast" if find(tokens, "child") else "urgent_breath")
-    if present("breathless"):
-        out.raise_to("urgent", "urgent_breath")
 
 
 def assess_safety(flags: SafetyFlags | None, text: str, ventilation: Ventilation) -> SafetyResult:
@@ -337,30 +444,26 @@ def assess_safety(flags: SafetyFlags | None, text: str, ventilation: Ventilation
         A SafetyResult whose state is clear, clarify, urgent or emergency. Emergency and urgent
         results carry template IDs; clarify carries exactly one question ID.
     """
-    out = _Findings(kinds=set(), questions=set())
+    out = _Findings(kinds={}, questions=set())
     if flags is not None:
         _assess_flags(flags, ventilation, out)
-    tokens = normalise(text)
-    matched = _assess_text(tokens, flags, ventilation, out)
-    medicine = bool(find(tokens, "medicine"))
-    level = SEVERITY[out.state]
-    kinds = tuple(k for k in KIND_ORDER if k in out.kinds and _kind_level(k) == level)
+    found = mentions(normalise(text))
+    confirmed_none = flags is not None and flags.burning_now == "none"
+    _assess_rules(found, confirmed_none, out)
+    _assess_combustion(found, ventilation, confirmed_none, out)
+    kinds = tuple(k for k in KIND_ORDER if out.kinds.get(k) == out.state)
     question = None
     if out.state == "clarify":
         question = next(q for q in QUESTION_ORDER if q in out.questions)
+    matched = sorted(n for n, hits in found.items() if hits and n not in CONTEXT)
     return SafetyResult(
         state=out.state,
         kinds=kinds,
         template_ids=kinds,
         question_id=question,
-        medicine=medicine,
+        medicine=bool(found["MEDICINE"]),
         matched=tuple(matched),
     )
-
-
-def _kind_level(kind: str) -> int:
-    """Severity level of a template kind."""
-    return SEVERITY["emergency"] if kind in EMERGENCY_KINDS else SEVERITY["urgent"]
 
 
 @dataclass(frozen=True, slots=True)

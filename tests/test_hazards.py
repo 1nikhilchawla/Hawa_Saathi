@@ -172,6 +172,37 @@ async def test_s03_negated_fire_and_wood_fire_do_not_trigger_fire_help(stack) ->
     assert "fire" not in wood["candidate_ids"]  # type: ignore[operator]
 
 
+# ---------------------------------------------------------------- SEC-01 (concept rules)
+
+AUDIT_MISSES = [
+    ("gas_nikal", "cylinder se gas nikal rahi hai", "gas_leak"),
+    ("breath_bahut_takleef", "sans lene mein bahut takleef", "severe"),
+    ("ribs_pulling_in", "bacche ki pasliyan andar ja rahi hain", "severe"),
+]
+
+
+@pytest.mark.parametrize(
+    ("case", "text", "kind"), AUDIT_MISSES, ids=[c for c, _, _ in AUDIT_MISSES]
+)
+async def test_sec01_audit_misses_route_to_help(stack, case: str, text: str, kind: str) -> None:
+    client, upstream = stack
+    result = await routed(client, text)
+    assert result["mode"] == "blocked"
+    assert result["reason"] == EMERGENCY
+    assert kind in result["candidate_ids"]  # type: ignore[operator]
+    assert "112" in english(result)
+    assert upstream.model_calls == []
+
+
+async def test_sec01_vomiting_alone_asks_about_fuel_and_others_never_abstains(stack) -> None:
+    client, upstream = stack
+    result = await routed(client, "ulti aa rahi hai")
+    assert result["mode"] == "blocked"
+    assert result["reason"] == "safety_clarify"
+    assert "anyone else in the home unwell" in english(result)
+    assert upstream.model_calls == []
+
+
 # ---------------------------------------------------------------- S09
 
 

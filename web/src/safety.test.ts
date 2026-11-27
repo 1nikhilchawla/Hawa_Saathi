@@ -31,6 +31,24 @@ describe('S01 shared safety vectors (TypeScript runtime)', () => {
   });
 });
 
+describe('SEC-01 concept rules (TypeScript runtime)', () => {
+  it.each([
+    ['cylinder se gas nikal rahi hai', ['gas_leak']],
+    ['sans lene mein bahut takleef', ['severe']],
+    ['bacche ki pasliyan andar ja rahi hain', ['severe', 'child_fast']],
+  ])('routes the audit miss "%s" to emergency help', (text, kinds) => {
+    const result = assessSafety(null, text, 'unknown');
+    expect(result.state).toBe('emergency');
+    expect(result.kinds).toEqual(kinds);
+  });
+
+  it('asks about fuel and anyone else unwell for vomiting alone, never abstaining', () => {
+    const result = assessSafety(null, 'ulti aa rahi hai', 'unknown');
+    expect(result.state).toBe('clarify');
+    expect(result.questionId).toBe('q_co_symptom');
+  });
+});
+
 describe('S02 help copy', () => {
   it('renders 112 from the india_help slot in English and Hindi', () => {
     for (const line of helpLines(['co', 'severe', 'child_fast', 'urgent_breath', 'medicine'])) {

@@ -25,20 +25,18 @@ ALLOWED_CAPITALS = frozenset({"I", "LPG", "CNG", "RWA", "GRAP", "HEPA", "PNG", "
 
 @lru_cache(maxsize=1)
 def _health_phrases() -> tuple[str, ...]:
-    """Health words that must never leave the device unredacted."""
+    """Health words that must never leave the device unredacted (safety.json `HEALTH_WORDS`)."""
     doc = load_json("safety.json")
-    terms = cast(dict[str, list[str]], doc["terms"])
-    cats = (
-        "illness",
-        "blue_lips",
-        "cant_speak",
-        "chest_pain",
-        "severe_breathing",
-        "fast_breathing",
-        "breathless",
-        "medicine",
-    )
-    return tuple(sorted({p for c in cats for p in terms[c]}, key=len, reverse=True))
+    concepts = cast(dict[str, list[str]], doc["concepts"])
+    members = cast(dict[str, list[str]], doc["groups"])["HEALTH_WORDS"]
+    return tuple(sorted({p for c in members for p in concepts[c]}, key=len, reverse=True))
+
+
+def _phrase_pattern(phrase: str) -> str:
+    """Regex for one concept spelling; a trailing `*` matches any word that starts with the stem."""
+    if phrase.endswith("*"):
+        return rf"(?<!\w){re.escape(phrase.rstrip('*'))}\w*"
+    return rf"(?<!\w){re.escape(phrase)}(?!\w)"
 
 
 def redact(text: str) -> tuple[str, bool]:
@@ -57,7 +55,7 @@ def redact(text: str) -> tuple[str, bool]:
     out = "".join("#" if unicodedata.category(ch) == "Nd" else ch for ch in out)
     out = re.sub(r"#+(?:[\s:.\-]*#+)*", "[NUM]", out)
     for phrase in _health_phrases():
-        out = re.sub(rf"(?<!\w){re.escape(phrase)}(?!\w)", "[HEALTH]", out, flags=re.IGNORECASE)
+        out = re.sub(_phrase_pattern(phrase), "[HEALTH]", out, flags=re.IGNORECASE)
     confident = True
     for sentence in re.split(r"[.!?।]\s*", out):
         words = sentence.split()

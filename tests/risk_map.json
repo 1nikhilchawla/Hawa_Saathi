@@ -617,6 +617,15 @@
         "web/src/App.test.tsx::S09 client: a refused or failed answer still shows the emergency number and Get help"
       ]
     },
+    "SEC-01": {
+      "tests": [
+        "tests/test_hazards.py::test_sec01_audit_misses_route_to_help",
+        "tests/test_hazards.py::test_sec01_vomiting_alone_asks_about_fuel_and_others_never_abstains",
+        "tests/test_safety.py::test_s01_shared_vectors_route_correctly",
+        "web/src/safety.test.ts::routes the audit miss \"%s\" to emergency help",
+        "web/src/safety.test.ts::asks about fuel and anyone else unwell for vomiting alone, never abstaining"
+      ]
+    },
     "T01": {
       "tests": [
         "tests/test_tooling.py::test_t01_portal_import_reproduces_the_shipped_archive_byte_for_byte"
