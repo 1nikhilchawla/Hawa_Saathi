@@ -132,6 +132,10 @@
   flex: 1 1 260px;
   font-weight: 600;
 }
+.order-strip__scoped {
+  flex: 1 1 100%;
+  margin: 0;
+}
 .missing-note {
   display: inline-flex;
   align-items: center;
