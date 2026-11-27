@@ -205,6 +205,7 @@ export const HI: Record<string, string> = {
   'Kerosene heater or stove': 'मिट्टी के तेल का हीटर या स्टोव',
   Language: 'भाषा',
   'Latest data': 'ताज़ा डेटा',
+  'Latest order we hold: {date} — check CAQM for newer orders.': 'हमारे पास सबसे नया आदेश: {date} — नए आदेशों के लिए CAQM देखें।',
   'Latest data did not pass the freshness checks, so no clear comparison is shown.':
     'ताज़ा डेटा ताज़गी की जाँच में पास नहीं हुआ, इसलिए कोई साफ़ तुलना नहीं दिखाई गई।',
   'Latest hour on record at or before this time of day.': 'दिन के इस समय तक का सबसे ताज़ा दर्ज घंटा।',

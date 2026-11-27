@@ -674,6 +674,7 @@ function OrderStrip({ plan, onOpen }: { plan: Plan; onOpen: Opener }) {
   const date = order.slots.find((s) => s.id === 'order.date');
   const scopedDate = order.slots.find((s) => s.id === 'order.scoped_date');
   const scopedWindow = order.slots.find((s) => s.id === 'order.scoped_window');
+  const latestHeld = plan.context.mode === 'latest' ? order.slots.find((s) => s.id === 'order.latest_held') : undefined;
   const aqi = order.slots.find((s) => s.id === 'order.aqi');
   const checked = order.slots.find((s) => s.id === 'order.checked');
   return (
@@ -711,6 +712,11 @@ function OrderStrip({ plan, onOpen }: { plan: Plan; onOpen: Opener }) {
             parts={{ date: <SlotValue slot={scopedDate} />, window: <SlotValue slot={scopedWindow} /> }}
           />{' '}
           <SourcePill id={scopedDate.source_id} onOpen={onOpen} />
+        </p>
+      ) : null}
+      {latestHeld ? (
+        <p className="order-strip__scoped meta">
+          <Tx text="Latest order we hold: {date} — check CAQM for newer orders." parts={{ date: <SlotValue slot={latestHeld} /> }} />
         </p>
       ) : null}
     </section>

@@ -105,6 +105,24 @@ def _scoped_slots(events: Iterable[OrderEvent]) -> tuple[Slot, ...]:
     return tuple(slots)
 
 
+def _latest_held(events: Sequence[OrderEvent]) -> tuple[Slot, ...]:
+    """Slot naming the newest GRAP order the build holds (Latest mode tells families to check)."""
+    if not events:
+        return ()
+    newest = max(events, key=lambda e: (e.issued_date, e.id))
+    return (
+        text_slot(
+            slot_id="order.latest_held",
+            value=newest.issued_date.isoformat(),
+            display=f"{newest.issued_date:%d %b %Y}",
+            unit="date",
+            fmt="date",
+            source_id=newest.source_id,
+            evidence_kind="archived observation",
+        ),
+    )
+
+
 def _checked(last_checked: date | None) -> tuple[Slot, ...]:
     """Slot for the date the order records were last compared with the signed list."""
     if last_checked is None:
@@ -166,8 +184,8 @@ def resolve_order(
         and o.effective_from <= as_of
         and (o.effective_until is None or as_of <= o.effective_until)
     )
-    extra = _scoped_slots(o for o in records if o.id in scoped)
     events = _grap_events(records)
+    extra = (*_scoped_slots(o for o in records if o.id in scoped), *_latest_held(events))
     applied: list[OrderEvent] = []
     for event in events:
         if event.effective_from < as_of:

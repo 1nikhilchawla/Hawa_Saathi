@@ -588,6 +588,28 @@ describe('Today with the example household (2.2–2.4)', () => {
     expect(await seriousViolations(container)).toEqual([]);
   });
 
+  it('A-2: in latest mode the order strip says which order is the newest one held', async () => {
+    serve(async (url, init) => {
+      if (url.startsWith('/v1/plan')) {
+        const body = JSON.parse(String(init?.body)) as PlanRequest;
+        const plan = body.profile.fixed.some((e) => e.id === 'errand') ? pinned : replay;
+        return json({ ...plan, context: { ...plan.context, mode: 'latest' } });
+      }
+      return json(CONDITIONS);
+    });
+    render(<App />);
+    await exampleToday();
+    const order = screen.getByRole('region', { name: 'Legal order on this date' });
+    expect(order).toHaveTextContent('Latest order we hold: 17 Nov 2026 — check CAQM for newer orders.');
+  });
+
+  it('A-2: the recorded day does not show the latest-order note', async () => {
+    render(<App />);
+    await exampleToday();
+    const order = screen.getByRole('region', { name: 'Legal order on this date' });
+    expect(order).not.toHaveTextContent('Latest order we hold');
+  });
+
   it('greets without a name and leads with the station hero and an honest status line', async () => {
     render(<App />);
     await exampleToday();

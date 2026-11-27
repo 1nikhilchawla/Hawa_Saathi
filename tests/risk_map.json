@@ -1,6 +1,13 @@
 {
   "note": "Every risk and acceptance ID maps to collected tests or to a manual record in docs/manual-checks.md.",
   "map": {
+    "A-2": {
+      "tests": [
+        "tests/test_ai.py::test_align02_every_order_state_names_the_latest_order_held",
+        "web/src/App.test.tsx::A-2: in latest mode the order strip says which order is the newest one held",
+        "web/src/App.test.tsx::A-2: the recorded day does not show the latest-order note"
+      ]
+    },
     "A01": {
       "tests": [
         "tests/test_ai.py::test_a01_hinglish_school_pickup_fixed_errand_flexible",

@@ -557,6 +557,17 @@ async def test_align01_the_notice_names_the_retained_direction_inside_its_window
     assert ("order.oct30" in cited) is shown
 
 
+
+@pytest.mark.parametrize("day", [date(2026, 11, 12), date(2026, 11, 27)])
+def test_align02_every_order_state_names_the_latest_order_held(day: date) -> None:
+    """A-2: Latest mode says which order is the newest one the build holds."""
+    from app.adapters.orders import resolve_order
+
+    slots = {s.id: s for s in resolve_order("delhi_ncr", day).slots}
+    assert slots["order.latest_held"].display == "17 Nov 2026"
+    assert slots["order.latest_held"].source_id == "order.revoke"
+
+
 def test_align01_a_model_notice_cannot_drop_the_retained_direction() -> None:
     facts = ["order_f", "scoped_f", "free_f", "check_f"]
     base = {"audience": "rwa", "headline": "source_update", "tone": "neighbourly", "message": ""}
