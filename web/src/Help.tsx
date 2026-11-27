@@ -43,16 +43,17 @@ export default function Help({ state, dispatch, navigate }: ScreenProps) {
   const [leaving, setLeaving] = useState(false);
   const [focusKey, setFocusKey] = useState(0);
   const [stillNeeded, setStillNeeded] = useState(false);
+  const [showOther, setShowOther] = useState(false);
   const lang = useLang();
   const tr = useT();
-  /** A bilingual pair, the chosen language first and the other one marked with its own lang. */
+  /** The chosen language; the other one (marked with its own lang) only when asked for (U-4). */
   const pair = (en: string, hi: string, strong = false) => {
     const first = lang === 'hi' ? hi : en;
     const second = lang === 'hi' ? <p lang="en">{en}</p> : <p lang="hi">{hi}</p>;
     return (
       <>
         <p className="section">{strong ? <strong>{first}</strong> : first}</p>
-        {second}
+        {showOther ? second : null}
       </>
     );
   };
@@ -87,6 +88,9 @@ export default function Help({ state, dispatch, navigate }: ScreenProps) {
             </>
           )}
         </h1>
+        <Button small variant="secondary" aria-pressed={showOther} onClick={() => setShowOther(!showOther)}>
+          {lang === 'hi' ? <span lang="en">Read in English</span> : <span lang="hi">हिंदी में पढ़ें</span>}
+        </Button>
       </div>
       {alert?.state === 'clarify' && alert.questionId ? (
         <section className="card section" aria-labelledby="clarify-h">
@@ -96,7 +100,7 @@ export default function Help({ state, dispatch, navigate }: ScreenProps) {
           <SafetyNet getHelp={false} />
         </section>
       ) : null}
-      <EmergencyHero active={active} lines={activeLines} number={number} focusKey={focusKey} />
+      <EmergencyHero active={active} lines={activeLines} number={number} focusKey={focusKey} showOther={showOther} />
       {active && alert ? (
         <div className="section">
           {stillNeeded ? (

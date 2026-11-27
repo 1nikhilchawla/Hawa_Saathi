@@ -109,6 +109,13 @@
         "web/e2e/layout.spec.ts::U-3: at 360px the wordmark stays visible, the language toggle is whole and the tab labels fit one line"
       ]
     },
+    "A11Y-03": {
+      "tests": [
+        "web/src/App.test.tsx::U-4: Help shows one language by default and a keyboard toggle reveals the other with its own lang",
+        "web/src/components/components.test.tsx::U-4: shows only the active language until the other is asked for; Call 112 keeps both labels",
+        "web/src/components/components.test.tsx::is an assertive alert whose instruction heading takes focus, with a white tel: call button"
+      ]
+    },
     "ALIGN-01": {
       "tests": [
         "tests/test_ai.py::test_align01_the_30_oct_direction_resolves_only_inside_its_window",

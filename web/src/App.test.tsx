@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import provenance from '../../data/provenance.json';
@@ -549,6 +550,24 @@ describe('safety answers (1, 2.5)', () => {
     expect(calls.some((c) => c.url.startsWith('/v1/ai'))).toBe(false);
   });
 
+  it('U-4: Help shows one language by default and a keyboard toggle reveals the other with its own lang', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    act(() => go('help'));
+    expect(
+      await screen.findByText(
+        'Move everyone into fresh air now. Call 112 from outside. Stay out until emergency responders say it is safe to return.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/सभी लोग तुरंत बाहर खुली हवा में जाएँ/)).toBeNull();
+    const toggle = screen.getByRole('button', { name: 'हिंदी में पढ़ें' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    toggle.focus();
+    await user.keyboard('{Enter}');
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByText(/सभी लोग तुरंत बाहर खुली हवा में जाएँ/)[0]).toHaveAttribute('lang', 'hi');
+  });
+
   it('help works offline with no network at all', async () => {
     serve(() => Promise.reject(new TypeError('offline')));
     render(<App />);
@@ -758,7 +777,7 @@ describe('screens and AI status (2.7)', () => {
 describe('A09 RWA notice', () => {
   it('drafts from ticked public facts as React text, sends no household data and copies on request', async () => {
     const writeText = vi.fn(async () => undefined);
-    Object.assign(navigator, { clipboard: { writeText } });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const injected: AIResult = {
       ...notice,
       rendered: [...notice.rendered, { text: '<b>bold</b>', lang: 'en', slot_ids: [], source_ids: [] }],

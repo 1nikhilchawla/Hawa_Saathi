@@ -137,7 +137,7 @@ describe('Stepper', () => {
 
 describe('EmergencyHero', () => {
   it('is an assertive alert whose instruction heading takes focus, with a white tel: call button', async () => {
-    const { container } = render(<EmergencyHero active lines={helpLines(['co'])} number="112" />);
+    const { container } = render(<EmergencyHero active lines={helpLines(['co'])} number="112" showOther />);
     const alert = screen.getByRole('alert');
     expect(alert).toHaveAttribute('aria-live', 'assertive');
     expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();
@@ -146,6 +146,15 @@ describe('EmergencyHero', () => {
     expect(screen.getByRole('link', { name: /Call 112/ })).toHaveAttribute('href', 'tel:112');
     expect(screen.getByText(/सभी लोग तुरंत/)).toHaveAttribute('lang', 'hi');
     expect(await clean(container)).toEqual([]);
+  });
+
+  it('U-4: shows only the active language until the other is asked for; Call 112 keeps both labels', () => {
+    render(<EmergencyHero active lines={helpLines(['co'])} number="112" />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Move everyone into fresh air now.');
+    expect(screen.queryByText(/सभी लोग तुरंत/)).toBeNull();
+    const call = screen.getByRole('link', { name: /Call 112/ });
+    expect(call).toHaveTextContent('Call 112');
+    expect(call).toHaveTextContent('112 पर फ़ोन करें');
   });
 });
 

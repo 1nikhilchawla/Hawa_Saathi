@@ -14,17 +14,22 @@ function firstSentence(text: string): string {
   return end === -1 ? text : text.slice(0, end + 1);
 }
 
-/** Emergency hero; `active` means a current emergency or urgent result. */
+/**
+ * Emergency hero; `active` means a current emergency or urgent result. The chosen language is
+ * shown; `showOther` adds the other one (U-4). The Call button always carries both labels.
+ */
 export function EmergencyHero({
   active,
   lines,
   number,
   focusKey = 0,
+  showOther = false,
 }: {
   active: boolean;
   lines: HelpLine[];
   number: string;
   focusKey?: number;
+  showOther?: boolean;
 }) {
   const lang = useLang();
   const tr = useT();
@@ -47,23 +52,16 @@ export function EmergencyHero({
       {active ? (
         <>
           <p className="emergency-hero__paused">{tr('Routine suggestions are paused.')}</p>
-          {lines.map((line) =>
-            lang === 'hi' ? (
-              <div key={line.templateId}>
-                <p className="emergency-hero__msg">{line.hi}</p>
-                <p className="emergency-hero__msg" lang="en">
-                  {line.en}
+          {lines.map((line) => (
+            <div key={line.templateId}>
+              <p className="emergency-hero__msg">{lang === 'hi' ? line.hi : line.en}</p>
+              {showOther ? (
+                <p className="emergency-hero__msg" lang={lang === 'hi' ? 'en' : 'hi'}>
+                  {lang === 'hi' ? line.en : line.hi}
                 </p>
-              </div>
-            ) : (
-              <div key={line.templateId}>
-                <p className="emergency-hero__msg">{line.en}</p>
-                <p className="emergency-hero__msg" lang="hi">
-                  {line.hi}
-                </p>
-              </div>
-            ),
-          )}
+              ) : null}
+            </div>
+          ))}
         </>
       ) : (
         <p className="emergency-hero__msg">{tr('Call {number} for police, fire or ambulance in India.', { number })}</p>
