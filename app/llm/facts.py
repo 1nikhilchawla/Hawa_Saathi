@@ -148,6 +148,8 @@ class PublicFacts:
         keep = {c: a for c, a in self.available.items() if c not in OPTIONAL_FACTS or c in include}
         if "local_pm" not in keep:
             keep.pop("station_distance", None)
+        if "order_asof" not in keep:
+            keep.pop("scoped_direction", None)
         return replace(
             self,
             available=keep,
@@ -179,6 +181,12 @@ def public_facts(as_of: date, locality: str, now: datetime | None = None) -> Pub
         sources["order_asof"] = order.order_ids[-1:]
         bank_ids["order_asof"] = "order_asof" if order.status == "stage_active" else "order_revoked"
         slots += [s for s in order.slots if s.id == "order.date"]
+    scoped = [s for s in order.slots if s.id.startswith("order.scoped")]
+    if scoped:
+        # The 30 Oct direction retained by the 17 Nov order, for its own window (ALIGN-01).
+        available["scoped_direction"] = "scoped_f"
+        sources["scoped_direction"] = tuple(sorted({s.source_id for s in scoped}))
+        slots += scoped
     if replay and state == "matched":
         # One rule for Today's hero and the notice: the latest recorded hour that had ended by
         # this time of day on the recorded date.
@@ -229,6 +237,7 @@ def public_facts(as_of: date, locality: str, now: datetime | None = None) -> Pub
     order_clauses = [
         "replay_label",
         "order_asof",
+        "scoped_direction",
         "local_pm",
         "station_distance",
         "free_action",

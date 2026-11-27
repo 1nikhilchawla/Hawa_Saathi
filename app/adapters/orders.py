@@ -8,7 +8,7 @@ unless the caller says which order has already taken effect (`after_order_id`).
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 
@@ -60,6 +60,48 @@ def _order_slots(event: OrderEvent) -> tuple[Slot, ...]:
                 evidence_kind="archived observation",
             )
         )
+    return tuple(slots)
+
+
+SCOPED_DIRECTION = "scoped_direction"
+
+
+def _scoped_slots(events: Iterable[OrderEvent]) -> tuple[Slot, ...]:
+    """Date slots for a time-bounded direction in force on the day (e.g. the 30 Oct direction).
+
+    Only its issue date and window are shown: the build has not read its contents, so the line
+    points to the signed order instead of describing what it covers.
+    """
+    slots: list[Slot] = []
+    for event in events:
+        if not event.stage.startswith(SCOPED_DIRECTION) or event.effective_until is None:
+            continue
+        start, until = event.effective_from, event.effective_until
+        window = (
+            f"{start.day}–{until.day} {until:%b}"
+            if (start.year, start.month) == (until.year, until.month)
+            else f"{start.day} {start:%b}–{until.day} {until:%b}"
+        )
+        slots += [
+            text_slot(
+                slot_id="order.scoped_date",
+                value=event.issued_date.isoformat(),
+                display=f"{event.issued_date:%d %b %Y}",
+                unit="date",
+                fmt="date",
+                source_id=event.source_id,
+                evidence_kind="archived observation",
+            ),
+            text_slot(
+                slot_id="order.scoped_window",
+                value=f"{start.isoformat()}/{until.isoformat()}",
+                display=window,
+                unit="date",
+                fmt="date",
+                source_id=event.source_id,
+                evidence_kind="archived observation",
+            ),
+        ]
     return tuple(slots)
 
 
@@ -124,6 +166,7 @@ def resolve_order(
         and o.effective_from <= as_of
         and (o.effective_until is None or as_of <= o.effective_until)
     )
+    extra = _scoped_slots(o for o in records if o.id in scoped)
     events = _grap_events(records)
     applied: list[OrderEvent] = []
     for event in events:
@@ -143,7 +186,7 @@ def resolve_order(
                     last_verified=last_checked,
                     verified_recently=recent,
                     signed_url=event.signed_url,
-                    slots=(*_order_slots(event), *_checked(last_checked)),
+                    slots=(*_order_slots(event), *_checked(last_checked), *extra),
                 )
     if not applied:
         return OrderState(
@@ -156,7 +199,7 @@ def resolve_order(
             last_verified=last_checked,
             verified_recently=recent,
             signed_url=None,
-            slots=(),
+            slots=extra,
         )
     governing = applied[-1]
     return OrderState(
@@ -169,7 +212,7 @@ def resolve_order(
         last_verified=last_checked,
         verified_recently=recent,
         signed_url=governing.signed_url,
-        slots=(*_order_slots(governing), *_checked(last_checked)),
+        slots=(*_order_slots(governing), *_checked(last_checked), *extra),
     )
 
 

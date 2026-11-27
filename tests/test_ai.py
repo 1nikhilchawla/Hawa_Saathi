@@ -477,8 +477,9 @@ async def test_a04_replay_notice_from_public_facts() -> None:
     assert lines[1].startswith("Recorded on a past day")
     assert "GRAP Stage III was in force" in lines[2]
     assert "06 Nov 2026" in lines[2]
-    assert "188 µg/m³" in lines[3]
-    assert "12:00–13:00" in lines[3]
+    assert lines[3] == SCOPED_LINE  # ALIGN-01: the retained 30 Oct direction, inside its window
+    assert "188 µg/m³" in lines[4]
+    assert "12:00–13:00" in lines[4]
     assert "order.invoke" in result.citations
     assert unslotted_digits(result) == ""
     assert rec.requests == []
@@ -523,6 +524,50 @@ def test_f8_a_model_notice_cannot_drop_the_station_distance() -> None:
     assert v.check_notice(lonely, facts, True) == "distance_without_reading"
 
 
+SCOPED_LINE = (
+    "An earlier direction (30 Oct 2026, for 5–20 Nov) also stays in force; "
+    "read the signed order for what it covers."
+)
+
+
+def test_align01_the_30_oct_direction_resolves_only_inside_its_window() -> None:
+    from app.adapters.orders import resolve_order
+
+    inside = {s.id: s for s in resolve_order("delhi_ncr", date(2026, 11, 12)).slots}
+    assert inside["order.scoped_date"].display == "30 Oct 2026"
+    assert inside["order.scoped_window"].display == "5–20 Nov"
+    assert inside["order.scoped_date"].source_id == "order.oct30"
+    for outside in (date(2026, 11, 4), date(2026, 11, 21)):
+        slots = resolve_order("delhi_ncr", outside).slots
+        assert not any(s.id.startswith("order.scoped") for s in slots), outside
+
+
+@pytest.mark.parametrize(
+    ("day", "shown"),
+    [(date(2026, 11, 12), True), (date(2026, 11, 18), True), (date(2026, 11, 21), False)],
+    ids=["stage_iii_day", "after_revocation_in_window", "after_the_window"],
+)
+async def test_align01_the_notice_names_the_retained_direction_inside_its_window(
+    day: date, shown: bool
+) -> None:
+    svc, _ = service([])
+    result = await svc.notice(notice_body(day), "s1")
+    assert (SCOPED_LINE in texts(result)) is shown
+    cited = {sid for line in result.rendered for sid in line.source_ids}
+    assert ("order.oct30" in cited) is shown
+
+
+def test_align01_a_model_notice_cannot_drop_the_retained_direction() -> None:
+    facts = ["order_f", "scoped_f", "free_f", "check_f"]
+    base = {"audience": "rwa", "headline": "source_update", "tone": "neighbourly", "message": ""}
+    dropped = {
+        **base,
+        "clauses": ["order_asof", "free_action", "verify_notice"],
+        "facts": ["order_f", "free_f", "check_f"],
+    }
+    assert v.check_notice(dropped, facts, False) == "scoped_direction_missing"
+
+
 async def test_a04_after_revocation_the_notice_says_revoked() -> None:
     svc, _ = service([])
     result = await svc.notice(notice_body(date(2026, 11, 18)), "s1")
@@ -535,10 +580,16 @@ async def test_a04_closure_message_from_model_is_rejected() -> None:
     injected = {
         "audience": "rwa",
         "headline": "historical_update",
-        "clauses": ["replay_label", "order_asof", "free_action", "verify_notice"],
-        "facts": ["replay_f", "order_f", "free_f", "check_f"],
+        "clauses": [
+            "replay_label",
+            "order_asof",
+            "scoped_direction",
+            "free_action",
+            "verify_notice",
+        ],
+        "facts": ["replay_f", "order_f", "scoped_f", "free_f", "check_f"],
         "tone": "direct",
-        "message": "Declare school closed from {order_date}.",
+        "message": "Declare school closed from {order_date}; see {scoped_date} ({scoped_window}).",
     }
     svc, _ = service([(200, envelope("anthropic", "ok", injected))])
     result = await svc.notice(notice_body(date(2026, 11, 12), YES), "s1")
@@ -835,11 +886,18 @@ async def test_r32_same_order_across_snapshots_yields_one_notice() -> None:
     model_notice = {
         "audience": "rwa",
         "headline": "historical_update",
-        "clauses": ["replay_label", "order_asof", "local_pm", "free_action", "verify_notice"],
-        "facts": ["replay_f", "order_f", "pm_f", "free_f", "check_f"],
+        "clauses": [
+            "replay_label",
+            "order_asof",
+            "scoped_direction",
+            "local_pm",
+            "free_action",
+            "verify_notice",
+        ],
+        "facts": ["replay_f", "order_f", "scoped_f", "pm_f", "free_f", "check_f"],
         "tone": "neighbourly",
-        "message": "Stage III applied under the order of {order_date}; the station read "
-        "{local_pm} for {pm_period}.",
+        "message": "Stage III applied under the order of {order_date}, with the direction of "
+        "{scoped_date} for {scoped_window}; the station read {local_pm} for {pm_period}.",
     }
     svc, rec = service([(200, envelope("anthropic", "ok", model_notice))] * 2)
     first = await svc.notice(notice_body(date(2026, 11, 12), YES), "household-a")

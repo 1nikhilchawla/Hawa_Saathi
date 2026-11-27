@@ -16,7 +16,9 @@
     "local_pm": "notice.pm",
     "pm_period": "notice.pm_period",
     "help_number": "help.number",
-    "station_km": "station.distance"
+    "station_km": "station.distance",
+    "scoped_date": "order.scoped_date",
+    "scoped_window": "order.scoped_window"
   },
   "explain": {
     "keep_fixed": {
@@ -233,6 +235,15 @@
       ],
       "en": "GRAP Stage III was revoked for Delhi NCR by the order of {order_date}; Stages I and II continue.",
       "hi": "{order_date} के आदेश से दिल्ली NCR में GRAP चरण III वापस लिया गया; चरण I और II जारी हैं।"
+    },
+    "scoped_direction": {
+      "fact": "scoped_f",
+      "placeholders": [
+        "scoped_date",
+        "scoped_window"
+      ],
+      "en": "An earlier direction ({scoped_date}, for {scoped_window}) also stays in force; read the signed order for what it covers.",
+      "hi": "एक पहले का निर्देश ({scoped_date}, {scoped_window} के लिए) भी लागू रहता है; यह किस पर लागू है, यह हस्ताक्षरित आदेश में पढ़ें।"
     },
     "local_pm": {
       "fact": "pm_f",

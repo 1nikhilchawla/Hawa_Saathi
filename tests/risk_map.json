@@ -89,6 +89,15 @@
         "web/src/App.test.tsx::A11_no_untranslated_strings: every screen in Hindi shows no English outside lang marks"
       ]
     },
+    "ALIGN-01": {
+      "tests": [
+        "tests/test_ai.py::test_align01_the_30_oct_direction_resolves_only_inside_its_window",
+        "tests/test_ai.py::test_align01_the_notice_names_the_retained_direction_inside_its_window",
+        "tests/test_ai.py::test_align01_a_model_notice_cannot_drop_the_retained_direction",
+        "tests/test_ai.py::test_a04_replay_notice_from_public_facts",
+        "web/src/App.test.tsx::renders both receipts with one plain state chip and one source pill each, and no serious axe findings"
+      ]
+    },
     "ALIGN-03": {
       "tests": [
         "tests/test_hazards.py::test_align03_past_mentions_ask_one_question_never_silence_or_112",

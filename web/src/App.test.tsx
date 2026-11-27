@@ -579,6 +579,11 @@ describe('Today with the example household (2.2–2.4)', () => {
     const order = screen.getByRole('region', { name: 'Legal order on this date' });
     expect(order).toHaveTextContent('order of 06 Nov 2026');
     expect(order).toHaveTextContent('382 city AQI as stated in the order (Very Poor)');
+    // ALIGN-01: the 30 Oct direction (5–20 Nov) retained by the 17 Nov order, with its source.
+    expect(order).toHaveTextContent(
+      'An earlier direction (30 Oct 2026, for 5–20 Nov) also stays in force; read the signed order for what it covers.',
+    );
+    expect(await within(order).findByRole('button', { name: /Commission for Air Quality Management/ })).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(await seriousViolations(container)).toEqual([]);
   });

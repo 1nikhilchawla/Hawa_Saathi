@@ -358,7 +358,7 @@ function Planned({ state, dispatch, navigate }: ScreenProps) {
             </Card>
           ) : null}
 
-          <OrderStrip plan={plan} />
+          <OrderStrip plan={plan} onOpen={open} />
 
           <TailoredCard plan={plan} />
 
@@ -667,11 +667,13 @@ function MealTile({ plan, onOpen, lang }: { plan: Plan; onOpen: Opener; lang: 'e
   );
 }
 
-function OrderStrip({ plan }: { plan: Plan }) {
+function OrderStrip({ plan, onOpen }: { plan: Plan; onOpen: Opener }) {
   const tr = useT();
   const order = plan.order;
   if (!order) return null;
   const date = order.slots.find((s) => s.id === 'order.date');
+  const scopedDate = order.slots.find((s) => s.id === 'order.scoped_date');
+  const scopedWindow = order.slots.find((s) => s.id === 'order.scoped_window');
   const aqi = order.slots.find((s) => s.id === 'order.aqi');
   const checked = order.slots.find((s) => s.id === 'order.checked');
   return (
@@ -701,6 +703,15 @@ function OrderStrip({ plan }: { plan: Plan }) {
         <span className="meta">
           <Tx text="last verified {date}" parts={{ date: <SlotValue slot={checked} /> }} />
         </span>
+      ) : null}
+      {scopedDate && scopedWindow ? (
+        <p className="order-strip__scoped">
+          <Tx
+            text="An earlier direction ({date}, for {window}) also stays in force; read the signed order for what it covers."
+            parts={{ date: <SlotValue slot={scopedDate} />, window: <SlotValue slot={scopedWindow} /> }}
+          />{' '}
+          <SourcePill id={scopedDate.source_id} onOpen={onOpen} />
+        </p>
       ) : null}
     </section>
   );

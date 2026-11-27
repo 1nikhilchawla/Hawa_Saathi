@@ -22,6 +22,7 @@
         "enum": [
           "replay_label",
           "order_asof",
+          "scoped_direction",
           "local_pm",
           "station_distance",
           "free_action",
@@ -36,6 +37,7 @@
         "enum": [
           "replay_f",
           "order_f",
+          "scoped_f",
           "pm_f",
           "dist_f",
           "free_f",

@@ -143,6 +143,7 @@ ASK_PASSAGE: Mapping[str, str] = {
 NOTICE_FACT: Mapping[str, str] = {
     "replay_label": "replay_f",
     "order_asof": "order_f",
+    "scoped_direction": "scoped_f",
     "local_pm": "pm_f",
     "station_distance": "dist_f",
     "free_action": "free_f",
@@ -231,6 +232,8 @@ def check_notice(candidate: Mapping[str, Any], facts: Sequence[str], replay: boo
         return "distance_without_reading"
     if "dist_f" in facts and "local_pm" in clauses and "station_distance" not in clauses:
         return "distance_missing"
+    if "scoped_f" in facts and "order_asof" in clauses and "scoped_direction" not in clauses:
+        return "scoped_direction_missing"
     if replay and (not clauses or clauses[0] != "replay_label"):
         return "replay_label_not_first"
     if not replay and "replay_label" in clauses:
