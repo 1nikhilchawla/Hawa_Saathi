@@ -17,6 +17,7 @@ export const HI: Record<string, string> = {
     'घर वाले पेज पर चुना गया एक लक्षण अभी भी मदद माँगता है। ठीक होने पर उसे वहीं बदलें।',
   'AI off — answers use checked templates': 'एआई बंद — जवाब जाँचे गए साँचों से हैं',
   'AI on — wording is AI-written, then checked': 'एआई चालू — शब्द एआई ने लिखे, फिर जाँचे गए',
+  'AI unavailable right now — showing checked answers': 'एआई अभी उपलब्ध नहीं — जाँचे गए जवाब दिखाए जा रहे हैं',
   'AI status unavailable — answers use checked templates': 'एआई की स्थिति पता नहीं — जवाब जाँचे गए साँचों से हैं',
   'AI-written · checked': 'एआई ने लिखा · जाँचा गया',
   'AI-written · please confirm': 'एआई ने लिखा · कृपया पुष्टि करें',

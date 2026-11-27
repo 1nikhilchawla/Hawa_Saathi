@@ -650,6 +650,30 @@ async def test_align04_request_body_never_carries_sampling_parameters(provider: 
     assert not {"temperature", "top_p", "top_k"} & set(body)
 
 
+@pytest.mark.parametrize(
+    ("response", "outcome", "reason"),
+    [
+        ((200, envelope("anthropic", "ok", PROFILE_OK)), "ok", None),
+        ((400, {"error": "bad request"}), "http_error", "http_error"),
+        (httpx.ReadTimeout("slow"), "timeout", "timeout"),
+        (
+            (200, envelope("anthropic", "ok", {"language": "en"})),
+            "validation_fallback",
+            "schema_invalid",
+        ),
+    ],
+    ids=["ok", "http_400", "timeout", "schema_invalid"],
+)
+async def test_align04_the_last_provider_outcome_is_recorded(response, outcome, reason) -> None:
+    """G-3: no silent fallback; every real provider call leaves an outcome /v1/status can show."""
+    svc, _ = service([response])
+    assert svc.last_provider is None
+    await svc.profile(profile_body("School ki chhutti fixed hai"), "s1")
+    assert svc.last_provider is not None
+    assert svc.last_provider.outcome == outcome
+    assert svc.last_provider.reason == reason
+
+
 # ---------------------------------------------------------------- A07 caching
 
 

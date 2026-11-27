@@ -320,8 +320,12 @@ export function fetchSource(id: string): Promise<Source> {
 }
 
 /** POST an AI task body. */
-export function fetchAI(task: 'profile' | 'explain' | 'ask' | 'notice', body: unknown, signal?: AbortSignal): Promise<AIResult> {
-  return post<AIResult>(`/v1/ai/${task}`, body, signal);
+export async function fetchAI(task: 'profile' | 'explain' | 'ask' | 'notice', body: unknown, signal?: AbortSignal): Promise<AIResult> {
+  try {
+    return await post<AIResult>(`/v1/ai/${task}`, body, signal);
+  } finally {
+    window.dispatchEvent(new Event(AI_RESPONSE_EVENT));
+  }
 }
 
 /** Erase this session's private server state. */
@@ -381,7 +385,12 @@ export interface Status {
   model: string;
   mode: 'model' | 'template';
   liveStation: boolean;
+  /** How the most recent real provider call ended (G-3); null until one has run. */
+  lastProvider?: { outcome: 'ok' | 'http_error' | 'timeout' | 'validation_fallback'; reason: string | null; at: string } | null;
 }
+
+/** Fired after every AI response so the status chip can show the latest provider outcome. */
+export const AI_RESPONSE_EVENT = 'hawa:ai-response';
 
 /** Fetch the AI and live-data status. */
 export function fetchStatus(signal?: AbortSignal): Promise<Status> {

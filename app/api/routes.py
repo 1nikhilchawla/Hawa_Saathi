@@ -162,6 +162,8 @@ async def status(request: Request) -> dict[str, Any]:
         "model": settings.model_id,
         "mode": "model" if enabled else "template",
         "liveStation": settings.openaq_api_key is not None,
+        # G-3: how the most recent real provider call ended, so a fallback is never silent.
+        "lastProvider": last.as_dict() if (last := request.app.state.ai.last_provider) else None,
     }
 
 

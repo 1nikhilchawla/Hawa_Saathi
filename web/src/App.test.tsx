@@ -71,6 +71,8 @@ const SOURCE_LIST = {
 };
 
 type Handler = (url: string, init?: RequestInit) => Promise<Response>;
+const STATUS_OFF = { providerEnabled: false, provider: 'anthropic', model: 'm', mode: 'template', liveStation: false, lastProvider: null };
+let statusBody: Record<string, unknown> = STATUS_OFF;
 let calls: { url: string; body: unknown }[] = [];
 
 function json(body: unknown, status = 200): Response {
@@ -87,8 +89,7 @@ function serve(handler?: Handler) {
         const record = sources.get(decodeURIComponent(url.slice('/v1/sources/'.length)));
         return record ? json(record) : json({ code: 404, message_id: 'error.unknown_source', request_id: 'x' }, 404);
       }
-      if (url === '/v1/status')
-        return json({ providerEnabled: false, provider: 'anthropic', model: 'm', mode: 'template', liveStation: false });
+      if (url === '/v1/status') return json(statusBody);
       if (handler) return handler(url, init);
       if (url.startsWith('/v1/plan')) {
         const body = JSON.parse(String(init?.body)) as PlanRequest;
@@ -168,6 +169,7 @@ function toSafetyStep(locality = 'anand_vihar') {
 
 beforeEach(() => {
   window.location.hash = '#/profile';
+  statusBody = STATUS_OFF;
   serve();
 });
 
@@ -655,6 +657,20 @@ describe('screens and AI status (2.7)', () => {
     expect(await screen.findByText(/AI off — answers use checked templates/)).toBeInTheDocument();
     act(() => go('ask'));
     expect(await screen.findAllByText(/AI off — answers use checked templates/)).not.toHaveLength(0);
+  });
+
+  it('ALIGN-04 G-3: after a provider failure the AI chip says AI is unavailable, never silently', async () => {
+    render(<App />);
+    act(() => go('ask'));
+    statusBody = {
+      ...STATUS_OFF,
+      providerEnabled: true,
+      mode: 'model',
+      lastProvider: { outcome: 'http_error', reason: 'http_error', at: '2026-11-27T09:00:00+00:00' },
+    };
+    fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Do plants clean smoke?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(await screen.findAllByText(/AI unavailable right now — showing checked answers/)).not.toHaveLength(0);
   });
 });
 

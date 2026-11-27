@@ -66,6 +66,7 @@ async def test_p01_status_reports_names_and_mode_never_a_key(stack) -> None:
         "model": body["model"],
         "mode": "model",
         "liveStation": False,
+        "lastProvider": None,
     }
     assert KEY not in response.text
     assert "sk-" not in response.text

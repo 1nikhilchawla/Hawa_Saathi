@@ -130,6 +130,37 @@ AIBody = ProfileBody | ExplainBody | AskBody | NoticeBody
 # ---------------------------------------------------------------- service
 
 
+# How a provider failure is reported in /v1/status (G-3): timeouts, transport or HTTP errors,
+# and everything else (truncated, refused, malformed or rejected by a validator).
+TIMEOUT_REASONS = frozenset({"timeout"})
+HTTP_REASONS = frozenset({"http_error", "auth_error", "provider_rate_limited", "transport_error"})
+ProviderOutcomeKind = Literal["ok", "http_error", "timeout", "validation_fallback"]
+
+
+@dataclass(frozen=True)
+class ProviderOutcome:
+    """The result of the most recent real provider call, for `GET /v1/status`."""
+
+    outcome: ProviderOutcomeKind
+    reason: str | None
+    at: datetime
+
+    def as_dict(self) -> dict[str, str | None]:
+        """JSON form: reason codes only, never a key, prompt or model text."""
+        return {"outcome": self.outcome, "reason": self.reason, "at": self.at.isoformat()}
+
+
+def classify_outcome(result: AIResult | None, failure: str | None) -> ProviderOutcomeKind:
+    """Map one provider call to ok / http_error / timeout / validation_fallback."""
+    if failure in TIMEOUT_REASONS:
+        return "timeout"
+    if failure in HTTP_REASONS:
+        return "http_error"
+    if failure is None and result is not None and result.mode == "model":
+        return "ok"
+    return "validation_fallback"
+
+
 @dataclass(slots=True)
 class Budget:
     """Daily provider-call cap; the day is supplied by the caller (no hidden clock)."""
@@ -166,6 +197,7 @@ class AIService:
         self.budget = Budget(cap=registry().int("daily_llm_calls"))
         self.semaphore = asyncio.Semaphore(registry().int("llm_concurrency"))
         self.dispatches = 0
+        self.last_provider: ProviderOutcome | None = None
 
     def screen(self, body: AIBody) -> SafetyResult:
         """The deterministic safety pre-check a task runs first (no provider, no cache)."""
@@ -193,6 +225,13 @@ class AIService:
             "provider": self.provider.name,
             "model": self.provider.model,
         }
+
+    def _record(self, result: AIResult | None, failure: str | None) -> None:
+        """Remember how the last real provider call ended (shown by /v1/status)."""
+        reason = failure if failure is not None else (result.reason if result else None)
+        self.last_provider = ProviderOutcome(
+            classify_outcome(result, failure), reason, self.clock()
+        )
 
     def _remote_allowed(self, consent: Consent) -> str | None:
         """Reason the provider may not be used, or None."""
@@ -222,8 +261,12 @@ class AIService:
                     task, system_prompt(task), payload, v.schema(task.value)
                 )
             if not candidate.ok or candidate.data is None:
-                return fallback(candidate.reason or "provider_failed")
-            return on_candidate(candidate.data)
+                failure = candidate.reason or "provider_failed"
+                self._record(None, failure)
+                return fallback(failure)
+            result = on_candidate(candidate.data)
+            self._record(result, None)
+            return result
 
         result, _hit = await self.cache.get_or_compute(key, partition, compute)
         return result

@@ -462,3 +462,33 @@ async def test_sec04_unknown_or_malformed_api_paths_are_404_not_503(stack) -> No
         assert response.json()["message_id"] == "error.not_found"
     response = await client.post("/v1/no-such-route", json={})
     assert response.status_code == 404
+
+
+async def test_align04_status_reports_ai_unavailable_after_a_mocked_400() -> None:
+    """G-3: after a provider 400, /v1/status says so instead of failing silently."""
+    upstream = Upstream(status=400)
+    controls = asgi(settings(), transport=httpx.MockTransport(upstream))
+    inner = controls.app
+    async with inner.router.lifespan_context(inner):
+        transport = httpx.ASGITransport(app=controls)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            before = (await client.get("/v1/status")).json()
+            assert before["lastProvider"] is None
+            body = {
+                "question": "Do houseplants clean smoke from a room?",
+                "pasted_notice": None,
+                "language": "en",
+                "locality": "anand_vihar",
+                "as_of": "2026-11-12",
+                "consent": YES,
+                "safety": SAFE,
+                "ventilation": "open",
+            }
+            answer = (await client.post("/v1/ai/ask", json=body)).json()
+            assert answer["mode"] == "template"
+            assert answer["reason"] == "http_error"
+            after = (await client.get("/v1/status")).json()
+    assert after["lastProvider"]["outcome"] == "http_error"
+    assert after["lastProvider"]["reason"] == "http_error"
+    assert after["lastProvider"]["at"].endswith("+00:00")
+    assert KEY not in json.dumps(after)
