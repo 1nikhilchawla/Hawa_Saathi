@@ -26,12 +26,6 @@ const SUGGESTIONS: { text: string; lang: 'en' | 'hi-Latn' }[] = [
   { text: 'What does GRAP Stage III mean for my family?', lang: 'en' },
 ];
 
-function tagFor(result: AIResult): string {
-  if (result.mode === 'abstained') return "We don't have a reliable source for that";
-  if (result.mode === 'model') return 'AI-written · checked';
-  return 'Checked answer';
-}
-
 /** The Ask screen. */
 export default function Ask({ state, dispatch, navigate }: ScreenProps) {
   const lang = state.request.profile.language;
@@ -142,9 +136,7 @@ export default function Ask({ state, dispatch, navigate }: ScreenProps) {
           <SafetyNet />
         </>
       ) : null}
-      {result ? (
-        <AiLines result={result} tag={tagFor(result)} onOpen={(source, opener, evidence) => setDrawer({ source, opener, evidence })} />
-      ) : null}
+      {result ? <AiLines result={result} onOpen={(source, opener, evidence) => setDrawer({ source, opener, evidence })} /> : null}
       {result?.mode === 'abstained' ? <SafetyNet sentence={!hasHelpLine(result.rendered)} /> : null}
       {drawer ? (
         <Suspense fallback={null}>

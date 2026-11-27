@@ -5,7 +5,7 @@
  * ways to cut smoke. Every number is a server slot or series value.
  */
 import { CalendarClock, Car, CookingPot, Globe, House, Leaf, Lock, RadioTower, RotateCcw, Shield, UserRound } from 'lucide-react';
-import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   ApiError,
   fetchAI,
@@ -25,6 +25,7 @@ import { SourcePill, SourcePills } from './components/SourcePill';
 import { Banner, Button, Card, Skeleton, StateChip, Toast, Toggle, ReceiptTile, SlotValue, type SourceOpener } from './components/ui';
 import { TAILORED_ACTIONS, actionText, boundaryText, formulaText, langAttr, orderText, rankReasonText, reasonText, t } from './copy';
 import { EN, Tx, useT } from './i18n';
+import { AiBadge } from './components/AiBadge';
 import { localityLabel } from './localities';
 import { ExampleBanner } from './Profile';
 import type { PinnableAction, ScreenProps } from './state';
@@ -717,22 +718,12 @@ function StaleBanner({ conditions, reason }: { conditions: Conditions | null; re
 }
 
 /** Rendered AI or template lines with their mode tag and source pills. */
-export function AiLines({ result, onOpen, tag }: { result: AIResult; onOpen?: Opener; tag?: ReactNode }) {
+export function AiLines({ result, onOpen }: { result: AIResult; onOpen?: Opener }) {
   const tr = useT();
-  const label =
-    tag ??
-    (result.mode === 'model'
-      ? 'AI-written · checked'
-      : result.mode === 'abstained'
-        ? "We don't have a reliable source for that"
-        : 'Checked answer');
   return (
     <div className={`card section ${result.mode === 'abstained' ? 'answer--abstain' : ''}`} aria-live="polite">
       <p>
-        <StateChip
-          state={result.mode === 'model' ? 'simulated' : result.mode === 'abstained' ? 'unknown' : 'estimated'}
-          label={String(label)}
-        />
+        <AiBadge result={result} />
       </p>
       <div className="section stack-sm">
         {result.rendered.map((line, index) => (

@@ -18,9 +18,11 @@ export const HI: Record<string, string> = {
   'AI off — answers use checked templates': 'एआई बंद — जवाब जाँचे गए साँचों से हैं',
   'AI on — wording is AI-written, then checked': 'एआई चालू — शब्द एआई ने लिखे, फिर जाँचे गए',
   'AI unavailable right now — showing checked answers': 'एआई अभी उपलब्ध नहीं — जाँचे गए जवाब दिखाए जा रहे हैं',
+  'AI suggestion — confirm': 'एआई का सुझाव — पुष्टि करें',
+  'AI-written from one checked source': 'जाँचे गए एक स्रोत से एआई ने लिखा',
+  'AI-written from {n} checked sources': 'जाँचे गए {n} स्रोतों से एआई ने लिखा',
   'AI status unavailable — answers use checked templates': 'एआई की स्थिति पता नहीं — जवाब जाँचे गए साँचों से हैं',
   'AI-written · checked': 'एआई ने लिखा · जाँचा गया',
-  'AI-written · please confirm': 'एआई ने लिखा · कृपया पुष्टि करें',
   'Action unconfirmed: nothing is counted until an adult confirms it was done.':
     'कदम की पुष्टि नहीं हुई: किसी वयस्क की पुष्टि तक कुछ नहीं गिना जाता।',
   'Add the times on the next step.': 'समय अगले चरण में भरें।',

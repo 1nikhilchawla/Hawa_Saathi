@@ -104,7 +104,10 @@
         "tests/test_ai.py::test_align04_the_last_provider_outcome_is_recorded",
         "tests/test_api.py::test_align04_status_reports_ai_unavailable_after_a_mocked_400",
         "tests/test_parity.py::test_p01_status_reports_names_and_mode_never_a_key",
-        "web/src/App.test.tsx::ALIGN-04 G-3: after a provider failure the AI chip says AI is unavailable, never silently"
+        "web/src/App.test.tsx::ALIGN-04 G-3: after a provider failure the AI chip says AI is unavailable, never silently",
+        "web/src/App.test.tsx::ALIGN-04 G-4: an AI-written answer says how many checked sources it is written from",
+        "web/src/App.test.tsx::ALIGN-04 G-4: with AI on, Interpret fills step 4 with suggestions labelled \"AI suggestion — confirm\"",
+        "web/src/App.test.tsx::drafts from ticked public facts as React text, sends no household data and copies on request"
       ]
     },
     "C01": {

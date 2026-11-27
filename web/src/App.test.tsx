@@ -274,6 +274,37 @@ describe('onboarding first (2.1)', () => {
     expect(screen.getAllByLabelText('Starts at')[0]).toHaveValue('15:30');
   });
 
+  it('ALIGN-04 G-4: with AI on, Interpret fills step 4 with suggestions labelled "AI suggestion — confirm"', async () => {
+    serve(async (url) =>
+      url === '/v1/ai/profile'
+        ? json({
+            task: 'profile',
+            mode: 'model',
+            reason: null,
+            candidate_ids: [],
+            rendered: [],
+            citations: [],
+            request_id: 'x',
+            proposal: { language: 'hinglish', fixed: ['pickup'], flexible: ['errand'], fuel: 'lpg', room: 'single', budget: 'zero' },
+            slots: [],
+          })
+        : json(CONDITIONS),
+    );
+    render(<App />);
+    toSafetyStep();
+    fireEvent.click(screen.getByLabelText('Nothing is burning indoors'));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.change(screen.getByLabelText('What is fixed and what can move?'), {
+      target: { value: 'Pickup fixed, sabzi shift ho sakti' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Interpret' }));
+    expect(await screen.findByText('AI suggestion — confirm')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    const card = screen.getByRole('status', { name: 'AI suggestion — confirm' });
+    expect(within(card).getByText('pickup')).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: 'Confirm these answers' })).toBeInTheDocument();
+  });
+
   it('the word "Demo" never renders on any screen (source IDs stay as exact provenance in the drawer)', async () => {
     render(<App />);
     expect(visibleWords()).not.toMatch(/\bdemo\b/i);
@@ -659,6 +690,17 @@ describe('screens and AI status (2.7)', () => {
     expect(await screen.findAllByText(/AI off — answers use checked templates/)).not.toHaveLength(0);
   });
 
+  it('ALIGN-04 G-4: an AI-written answer says how many checked sources it is written from', async () => {
+    serve(async (url) =>
+      url === '/v1/ai/ask' ? json({ ...ask, mode: 'model', reason: null, citations: ['plants.review', 'health.india'] }) : json(CONDITIONS),
+    );
+    render(<App />);
+    act(() => go('ask'));
+    fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Do plants clean smoke?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(await screen.findByText('AI-written from 2 checked sources')).toBeInTheDocument();
+  });
+
   it('ALIGN-04 G-3: after a provider failure the AI chip says AI is unavailable, never silently', async () => {
     render(<App />);
     act(() => go('ask'));
@@ -694,6 +736,7 @@ describe('A09 RWA notice', () => {
     expect(await screen.findByText(/Recorded on a past day: this notice describes that day/)).toBeInTheDocument();
     expect(screen.getByText(/188 µg\/m³/)).toBeInTheDocument();
     expect(screen.getByText('<b>bold</b>')).toBeInTheDocument();
+    expect(screen.getByText('Checked answer')).toBeInTheDocument();
     expect(container.querySelector('b')).toBeNull();
     const body = calls.find((c) => c.url === '/v1/ai/notice')?.body as Record<string, unknown>;
     expect(Object.keys(body).sort()).toEqual(['as_of', 'consent', 'include', 'language', 'locality', 'safety', 'ventilation']);

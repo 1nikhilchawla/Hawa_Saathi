@@ -468,40 +468,14 @@ function Setup({ state, dispatch, navigate }: ScreenProps) {
                   <Banner tone="error">{tr('Could not interpret ({error}). Add the times on the next step.', { error })}</Banner>
                 ) : null}
                 {result && result.mode === 'model' && result.proposal ? (
-                  <div className="card card--flat section" role="status">
-                    <StateChip state="simulated" label="AI-written · please confirm" />
-                    <ul className="section stack-sm">
-                      <li>
-                        {tr('Fixed:')} <EN>{(result.proposal.fixed as string[]).join(', ') || 'none'}</EN>
-                      </li>
-                      <li>
-                        {tr('Can move:')} <EN>{(result.proposal.flexible as string[]).join(', ') || 'none'}</EN>
-                      </li>
-                      <li>
-                        {tr('Fuel:')} <EN>{String(result.proposal.fuel)}</EN>
-                      </li>
-                      <li>
-                        {tr('Room:')} <EN>{String(result.proposal.room)}</EN>
-                      </li>
-                      <li>
-                        {tr('Budget:')} <EN>{String(result.proposal.budget)}</EN>
-                      </li>
-                    </ul>
-                    <div className="actions">
-                      <Button variant="primary" onClick={confirmProposal}>
-                        {tr('Confirm these answers')}
-                      </Button>
-                      <Button
-                        variant="tertiary"
-                        onClick={() => {
-                          setResult(null);
-                          textArea.current?.focus();
-                        }}
-                      >
-                        {tr('Edit')}
-                      </Button>
-                    </div>
-                  </div>
+                  <ProposalCard
+                    proposal={result.proposal}
+                    onConfirm={confirmProposal}
+                    onEdit={() => {
+                      setResult(null);
+                      textArea.current?.focus();
+                    }}
+                  />
                 ) : null}
                 {result && result.mode !== 'model' ? <Banner tone="info">{tr('Add the times on the next step.')}</Banner> : null}
                 {suggestions.length > 0 ? (
@@ -568,6 +542,9 @@ function Setup({ state, dispatch, navigate }: ScreenProps) {
 
           {step === 3 ? (
             <div className="stack">
+              {result && result.mode === 'model' && result.proposal ? (
+                <ProposalCard proposal={result.proposal} onConfirm={confirmProposal} onEdit={() => go(step - 1)} />
+              ) : null}
               {suggestions.length > 0 ? (
                 <section className="card card--flat" aria-labelledby="found-h">
                   <h3 id="found-h">{tr('Times from your description')}</h3>
@@ -667,5 +644,49 @@ function Setup({ state, dispatch, navigate }: ScreenProps) {
         </div>
       </section>
     </>
+  );
+}
+
+/** The AI's reading of "Describe your day": suggestions only, applied when the adult confirms. */
+function ProposalCard({
+  proposal,
+  onConfirm,
+  onEdit,
+}: {
+  proposal: Record<string, string | string[]>;
+  onConfirm: () => void;
+  onEdit: () => void;
+}) {
+  const tr = useT();
+  const list = (key: string) => (proposal[key] as string[] | undefined)?.join(', ') || 'none';
+  return (
+    <div className="card card--flat section" role="status" aria-label={tr('AI suggestion — confirm')}>
+      <StateChip state="simulated" label="AI suggestion — confirm" />
+      <ul className="section stack-sm">
+        <li>
+          {tr('Fixed:')} <EN>{list('fixed')}</EN>
+        </li>
+        <li>
+          {tr('Can move:')} <EN>{list('flexible')}</EN>
+        </li>
+        <li>
+          {tr('Fuel:')} <EN>{String(proposal.fuel)}</EN>
+        </li>
+        <li>
+          {tr('Room:')} <EN>{String(proposal.room)}</EN>
+        </li>
+        <li>
+          {tr('Budget:')} <EN>{String(proposal.budget)}</EN>
+        </li>
+      </ul>
+      <div className="actions">
+        <Button variant="primary" onClick={onConfirm}>
+          {tr('Confirm these answers')}
+        </Button>
+        <Button variant="tertiary" onClick={onEdit}>
+          {tr('Edit')}
+        </Button>
+      </div>
+    </div>
   );
 }

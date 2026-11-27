@@ -6,6 +6,7 @@
 import { Copy, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { fetchAI } from './api';
+import { AiBadge } from './components/AiBadge';
 import { Banner, Button, StateChip, Toast } from './components/ui';
 import { langAttr, t } from './copy';
 import { useT } from './i18n';
@@ -149,6 +150,9 @@ export default function Rwa({ state, dispatch }: ScreenProps) {
               <StateChip key={id} state="archived" label={FACT_NAMES[id] ?? id} />
             ))}
           </div>
+          <p className="section">
+            <AiBadge result={notice} />
+          </p>
           <article className="notice-sheet section" aria-label={tr('Notice')}>
             <h2 lang={langAttr(headline.lang)}>{headline.text}</h2>
             {body.map((line, index) => (
