@@ -198,7 +198,14 @@ class AnthropicProvider(_HttpProvider):
             "max_tokens": registry().int("max_output_tokens"),
             "system": system,
             "messages": [{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}],
-            "output_config": {"format": {"type": "json_schema", "schema": schema}},
+            # Small JSON clause selections need no reasoning. Haiku 5.5 thinks by default and
+            # thinking counts against max_tokens, so it is turned off (allowed at effort high or
+            # below) and the effort is set explicitly rather than left at the model default.
+            "thinking": {"type": "disabled"},
+            "output_config": {
+                "format": {"type": "json_schema", "schema": schema},
+                "effort": "low",
+            },
         }
         return ANTHROPIC_URL, headers, body
 

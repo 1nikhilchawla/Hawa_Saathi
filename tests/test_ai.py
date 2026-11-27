@@ -573,6 +573,11 @@ async def test_a05_anthropic_request_shape() -> None:
     assert request.headers["anthropic-version"] == DEFAULT_ANTHROPIC_VERSION == "2026-10-21"
     assert "anthropic-beta" not in request.headers
     assert body["output_config"]["format"]["type"] == "json_schema"
+    # Haiku 5.5 thinks by default and thinking counts against max_tokens: the live check hit the
+    # 384-token cap on every task. Small JSON selections need no reasoning, so thinking is off
+    # (accepted at effort high or below) and the effort is explicit (this model defaults to medium).
+    assert body["thinking"] == {"type": "disabled"}
+    assert body["output_config"]["effort"] == "low"
     assert "output_format" not in body
     assert "tools" not in body
     assert body["max_tokens"] == 384
