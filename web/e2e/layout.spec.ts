@@ -95,3 +95,17 @@ test('U-2: at 360px the hourly chart fits its card and every label is at least 1
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(11.5);
   await expect(page.getByRole('button', { name: 'Show as table' })).toBeVisible();
 });
+
+test('U-3: at 360px the wordmark stays visible, the language toggle is whole and the tab labels fit one line', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/#/profile');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const brand = await page.locator('.brand__name').boundingBox();
+  expect(brand?.width ?? 0).toBeGreaterThan(40);
+  const toggle = await page.locator('.topbar .lang').evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(toggle).toBeLessThanOrEqual(0);
+  const rwa = page.getByRole('navigation', { name: 'Main (mobile)' }).getByRole('link', { name: 'RWA notice' });
+  await expect(rwa).toHaveText('RWA');
+  const heights = await page.locator('.bottomnav a').evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height));
+  expect(new Set(heights).size).toBe(1);
+});

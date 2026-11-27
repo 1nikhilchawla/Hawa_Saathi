@@ -206,21 +206,30 @@
   }
 }
 
+.nav-label--short {
+  display: none;
+}
 @media (max-width: 419px) {
+  /* U-3: the wordmark stays visible on a 360 px phone, one line, a little smaller. */
   .brand__name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+    font-size: var(--fs-meta);
     white-space: nowrap;
+  }
+  .topbar .lang {
+    flex: none;
+  }
+  .nav-label--full {
+    display: none;
+  }
+  .nav-label--short {
+    display: inline;
   }
   .topbar__inner {
     gap: var(--s2);
     padding: 0 var(--s3);
   }
   .topbar .btn--danger {
-    padding: 0 var(--s3);
+    padding: 0 var(--s2);
   }
 }
 .tabnav__household {

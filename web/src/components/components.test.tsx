@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { House } from 'lucide-react';
 import { createRef } from 'react';
@@ -188,5 +188,13 @@ describe('AppShell, TopBar, TabNav, BottomNav', () => {
     );
     expect(screen.getByRole('button', { name: 'हिं' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('link', { name: 'Help' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('U-3: the phone tab bar keeps the full name "RWA notice" for assistive tech and carries a short "RWA" label', () => {
+    render(<BottomNav route="today" />);
+    const nav = screen.getByRole('navigation', { name: 'Main (mobile)' });
+    const rwa = within(nav).getByRole('link', { name: 'RWA notice' });
+    expect(within(rwa).getByText('RWA', { selector: '.nav-label--short' })).toBeInTheDocument();
+    expect(within(rwa).getByText('RWA notice', { selector: '.nav-label--full' })).toBeInTheDocument();
   });
 });

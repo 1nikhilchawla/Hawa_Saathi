@@ -103,6 +103,12 @@
         "web/e2e/layout.spec.ts::U-2: at 360px the hourly chart fits its card and every label is at least 12px"
       ]
     },
+    "A11Y-02": {
+      "tests": [
+        "web/src/components/components.test.tsx::U-3: the phone tab bar keeps the full name \"RWA notice\" for assistive tech and carries a short \"RWA\" label",
+        "web/e2e/layout.spec.ts::U-3: at 360px the wordmark stays visible, the language toggle is whole and the tab labels fit one line"
+      ]
+    },
     "ALIGN-01": {
       "tests": [
         "tests/test_ai.py::test_align01_the_30_oct_direction_resolves_only_inside_its_window",

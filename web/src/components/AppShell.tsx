@@ -12,11 +12,12 @@ import type { Route } from '../state';
 import { BrandMark } from './icons';
 import { Banner, Button } from './ui';
 
-const TABS: { route: Route; label: string; icon: LucideIcon }[] = [
+/** Tabs; `short` is the visible label on phones under 420 px (the full label stays the name). */
+const TABS: { route: Route; label: string; short?: string; icon: LucideIcon }[] = [
   { route: 'profile', label: 'Household', icon: House },
   { route: 'today', label: 'Today', icon: CalendarClock },
   { route: 'ask', label: 'Ask', icon: MessageCircleQuestion },
-  { route: 'rwa', label: 'RWA notice', icon: Megaphone },
+  { route: 'rwa', label: 'RWA notice', short: 'RWA', icon: Megaphone },
 ];
 
 /** The recorded-date pill with a disclosure explaining what the readings are. */
@@ -100,9 +101,22 @@ export function BottomNav({ route }: { route: Route }) {
       <ul>
         {TABS.map((tab) => (
           <li key={tab.route}>
-            <a href={`#/${tab.route}`} aria-current={route === tab.route ? 'page' : undefined}>
+            <a
+              href={`#/${tab.route}`}
+              aria-current={route === tab.route ? 'page' : undefined}
+              aria-label={tab.short ? tr(tab.label) : undefined}
+            >
               <tab.icon size={22} aria-hidden="true" />
-              {tr(tab.label)}
+              {tab.short ? (
+                <>
+                  <span className="nav-label--full">{tr(tab.label)}</span>
+                  <span className="nav-label--short" aria-hidden="true" lang="en">
+                    {tab.short}
+                  </span>
+                </>
+              ) : (
+                tr(tab.label)
+              )}
             </a>
           </li>
         ))}
