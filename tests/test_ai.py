@@ -13,7 +13,7 @@ import pytest
 
 from app.adapters.archive import load_archive
 from app.conditions import replay_hour
-from app.config import ROOT, load_settings
+from app.config import DEFAULT_ANTHROPIC_VERSION, ROOT, load_settings
 from app.llm import validate as v
 from app.llm.cache import AICache
 from app.llm.port import (
@@ -570,7 +570,7 @@ async def test_a05_anthropic_request_shape() -> None:
     body = json.loads(request.content)
     assert str(request.url) == "https://api.anthropic.com/v1/messages"
     assert request.headers["x-api-key"] == "test-key"
-    assert request.headers["anthropic-version"] == "2023-06-01"
+    assert request.headers["anthropic-version"] == DEFAULT_ANTHROPIC_VERSION == "2026-10-21"
     assert "anthropic-beta" not in request.headers
     assert body["output_config"]["format"]["type"] == "json_schema"
     assert "output_format" not in body
@@ -624,6 +624,25 @@ def test_a05_providers_disabled_until_configured() -> None:
     assert isinstance(make_provider(keyed, client), DisabledProvider)
     enabled = load_settings({"ANTHROPIC_API_KEY": "x", "ENABLE_PAID_AI": "true"})
     assert isinstance(make_provider(enabled, client), AnthropicProvider)
+
+
+def test_align04_api_version_comes_from_settings_not_code() -> None:
+    assert load_settings({}).anthropic_version == "2026-10-21"
+    pinned = load_settings(
+        {"ANTHROPIC_API_KEY": "x", "ENABLE_PAID_AI": "true", "ANTHROPIC_VERSION": "2023-06-01"}
+    )
+    provider = make_provider(pinned, httpx.AsyncClient())
+    assert isinstance(provider, AnthropicProvider)
+    assert provider.version == "2023-06-01"
+
+
+@pytest.mark.parametrize("provider", ["anthropic", "xai"])
+async def test_align04_request_body_never_carries_sampling_parameters(provider: str) -> None:
+    """Version 2026-10-21 rejects temperature, top_p and top_k with a 400; never send them."""
+    svc, rec = service([(200, envelope(provider, "ok", PROFILE_OK))], provider=provider)
+    await svc.profile(profile_body("School ki chhutti fixed hai"), "s1")
+    body = json.loads(rec.requests[0].content)
+    assert not {"temperature", "top_p", "top_k"} & set(body)
 
 
 # ---------------------------------------------------------------- A07 caching

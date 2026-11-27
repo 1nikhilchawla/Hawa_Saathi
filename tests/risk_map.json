@@ -96,6 +96,13 @@
         "tests/test_safety.py::test_s01_shared_vectors_route_correctly"
       ]
     },
+    "ALIGN-04": {
+      "tests": [
+        "tests/test_ai.py::test_align04_api_version_comes_from_settings_not_code",
+        "tests/test_ai.py::test_align04_request_body_never_carries_sampling_parameters",
+        "tests/test_ai.py::test_a05_anthropic_request_shape"
+      ]
+    },
     "C01": {
       "tests": [
         "tests/test_calculators.py::test_c01_oracle_errand_contact",

@@ -15,10 +15,9 @@ from typing import Any, Protocol
 
 import httpx
 
-from app.config import Settings, registry
+from app.config import DEFAULT_ANTHROPIC_VERSION, Settings, registry
 
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
-ANTHROPIC_VERSION = "2023-06-01"
 XAI_URL = "https://api.x.ai/v1/chat/completions"
 
 BASE_SYSTEM = (
@@ -175,12 +174,23 @@ class AnthropicProvider(_HttpProvider):
 
     name = "anthropic"
 
+    def __init__(
+        self,
+        client: httpx.AsyncClient,
+        key: str,
+        model: str,
+        version: str = DEFAULT_ANTHROPIC_VERSION,
+    ) -> None:
+        """Bind the client, key and model, and the API version from settings."""
+        super().__init__(client, key, model)
+        self.version = version
+
     def _request(
         self, system: str, payload: SafePayload, schema: JsonSchema, task: Task
     ) -> tuple[str, dict[str, str], dict[str, Any]]:
         headers = {
             "x-api-key": self._key,
-            "anthropic-version": ANTHROPIC_VERSION,
+            "anthropic-version": self.version,
             "content-type": "application/json",
         }
         body = {
@@ -270,5 +280,5 @@ def make_provider(settings: Settings, client: httpx.AsyncClient) -> Provider:
     if not settings.paid_ai_ready() or key is None:
         return DisabledProvider()
     if settings.llm_provider == "anthropic":
-        return AnthropicProvider(client, key, settings.model_id)
+        return AnthropicProvider(client, key, settings.model_id, settings.anthropic_version)
     return XAIProvider(client, key, settings.model_id)

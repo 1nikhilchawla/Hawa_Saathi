@@ -229,6 +229,11 @@ Provider = Literal["anthropic", "xai"]
 AppEnv = Literal["development", "production", "test"]
 
 
+# Messages API version (ANTHROPIC_VERSION). 2026-10-21 is the latest; it rejects temperature,
+# top_p and top_k with a 400, which the providers never send. 2023-06-01 is still accepted.
+DEFAULT_ANTHROPIC_VERSION = "2026-10-21"
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     """Environment configuration. Secrets never leave the server."""
@@ -244,6 +249,7 @@ class Settings:
     allowed_origin: str | None
     https: bool
     trust_proxy: bool = False
+    anthropic_version: str = DEFAULT_ANTHROPIC_VERSION
 
     def provider_key(self) -> str | None:
         """Return the API key for the selected provider, if configured."""
@@ -291,4 +297,5 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         allowed_origin=source.get("ALLOWED_ORIGIN") or None,
         https=source.get("PUBLIC_HTTPS", "false").lower() == "true",
         trust_proxy=source.get("TRUST_PROXY_HEADERS", "false").lower() == "true",
+        anthropic_version=source.get("ANTHROPIC_VERSION") or DEFAULT_ANTHROPIC_VERSION,
     )
