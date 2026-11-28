@@ -913,6 +913,11 @@
         "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 320px, 360px and 1280px",
         "web/e2e/axe.spec.ts::A11Y-03: at 320px every route in Hindi, the emergency screen and both Help language states pass axe"
       ]
+    },
+    "FINAL-AI-03": {
+      "tests": [
+        "tests/test_tooling.py::test_ai03_the_readme_ai_row_states_the_live_ai_status_with_its_date"
+      ]
     }
   }
 }

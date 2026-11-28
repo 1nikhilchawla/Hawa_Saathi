@@ -11,7 +11,7 @@
 | **Demo video** | VIDEO_URL above (3:44): a 20 s motion-graphics intro, then the app recorded live on localhost with every input typed on screen. The MP4, its description, chapters and captions are published with the video, not kept in Git (the repository stays under its size limit). QA: [`video/CHECKLIST.md`](video/CHECKLIST.md). |
 | **CI** | [![check](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml/badge.svg)](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. Its first run starts with the first push; the badge shows the real result. |
 | **Data** | Recorded CPCB/DPCC station readings for Anand Vihar on **12 Nov 2026** (23 of 24 hours; 11:00–12:00 missing, kept as a gap). **Live station feed not connected** (no OpenAQ key). The CAMS regional model is fetched live without a key and shown only as a labelled estimate; it never ranks times without a fresh station reading. |
-| **AI** | **Off by default — answers use checked templates.** Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). Live checks (16 calls in total, [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)): on 28 Nov 2026 Interpret, Ask, Explain (English and Hindi) and the RWA notice (English and Hindi) all returned model output that passed the server's validators. AI-on screens: [Interpret](docs/screenshots/ai-interpret-1280.webp), [Ask](docs/screenshots/ai-ask-1280.webp). `GET /v1/status` reports the mode and the last provider outcome. |
+| **AI** | **Off by default — answers use checked templates.** On LIVE_URL, checked 28 Nov 2026 with `GET /v1/status`: AI is off (`providerEnabled: false`, `mode: template`), so no AI call was made there. Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). The author's local live check (16 calls in total, [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)): on 28 Nov 2026 Interpret, Ask, Explain (English and Hindi) and the RWA notice (English and Hindi) all returned model output that passed the server's validators. AI-on screens: [Interpret](docs/screenshots/ai-interpret-1280.webp), [Ask](docs/screenshots/ai-ask-1280.webp). `GET /v1/status` reports the mode and the last provider outcome. |
 | **Reviews pending** | Emergency copy (clinical) and Hindi text (native speaker). |
 
 ```powershell
@@ -252,8 +252,8 @@ as before.
 Test counts (generated; `make check` fails when they drift from the suites):
 
 <!-- stats:start (written by `make readme-stats`; do not edit by hand) -->
-Counted on 2026-11-28 by `make readme-stats`: **pytest 631** collected, **Vitest 336** run,
-**Playwright 15** listed; the risk map in [`tests/risk_map.json`](tests/risk_map.json) holds **132 IDs**.
+Counted on 2026-11-28 by `make readme-stats`: **pytest 632** collected, **Vitest 336** run,
+**Playwright 15** listed; the risk map in [`tests/risk_map.json`](tests/risk_map.json) holds **133 IDs**.
 
 | Suite | File | Tests |
 |---|---|---:|
@@ -263,7 +263,7 @@ Counted on 2026-11-28 by `make readme-stats`: **pytest 631** collected, **Vitest
 | pytest | `test_data.py` | 59 |
 | pytest | `test_calculators.py` | 36 |
 | pytest | `test_api.py` | 34 |
-| pytest | `test_tooling.py` | 24 |
+| pytest | `test_tooling.py` | 25 |
 | pytest | `test_planner.py` | 22 |
 | pytest | `test_parity.py` | 21 |
 | Vitest | `safety.test.ts` | 254 |

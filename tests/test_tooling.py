@@ -682,6 +682,25 @@ def test_doc02_the_readme_counts_are_generated_and_a_stale_count_fails(
     ]
 
 
+def test_ai03_the_readme_ai_row_states_the_live_ai_status_with_its_date() -> None:
+    """AI-03: the README's AI row says whether AI is on at LIVE_URL, from a dated
+    `GET /v1/status`; with AI off it quotes `providerEnabled: false` and claims no live model
+    output there (model output is claimed only for the author's local live check)."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    row = next(line for line in readme.splitlines() if line.startswith("| **AI** |"))
+    live = re.search(
+        r"On LIVE_URL, checked (\d{1,2} [A-Z][a-z]{2} \d{4}) with `GET /v1/status`: AI is (on|off)",
+        row,
+    )
+    assert live, row
+    if live.group(2) == "off":
+        assert "`providerEnabled: false`" in row
+        assert "`mode: template`" in row
+    else:
+        assert "`providerEnabled: true`" in row
+        assert "`mode: model`" in row
+
+
 def test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
