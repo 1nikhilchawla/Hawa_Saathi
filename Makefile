@@ -12,7 +12,7 @@ NPX ?= npx
 endif
 
 .PHONY: bootstrap check lint typecheck test coverage-gates repo-check web-check web-build \
-	e2e lighthouse demo bench live-smoke fixtures
+	e2e lighthouse demo bench bench-doc live-smoke fixtures
 
 bootstrap:
 	$(UV) sync --frozen --all-groups
@@ -70,6 +70,9 @@ web/dist/index.html:
 
 bench:
 	$(UV) run python tools/bench.py
+
+bench-doc:
+	$(UV) run python tools/bench.py --write-readme
 
 live-smoke:
 	$(UV) run python tools/live_smoke.py

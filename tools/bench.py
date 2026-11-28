@@ -7,12 +7,16 @@ is labelled "mocked"; nothing here measures a real provider or data API.
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
+import platform
+import re
 import statistics
 import sys
 import time
 from collections.abc import Awaitable, Callable
+from datetime import date
 from pathlib import Path
 
 import httpx
@@ -23,6 +27,20 @@ sys.path.insert(0, str(ROOT))
 from app.config import load_settings, registry  # noqa: E402
 from app.main import asgi  # noqa: E402
 from app.planner import demo_request  # noqa: E402
+
+README = ROOT / "README.md"
+START = "<!-- bench:start (written by `make bench-doc`; do not edit by hand) -->"
+END = "<!-- bench:end -->"
+# Cohort name and how real it is, in the order the table lists them.
+COHORTS: tuple[tuple[str, str], ...] = (
+    ("replay GET /v1/replay", "real (in-process)"),
+    ("archive plan, fresh", "real (in-process)"),
+    ("explain, template", "real (in-process)"),
+    ("explain, model fresh", "mocked provider"),
+    ("explain, model cached", "mocked provider"),
+    ("latest plan", "mocked upstreams"),
+)
+ROW = re.compile(r"^\| (.+?) \| (.+?) \| ([\d.]+) \| ([\d.]+) \|$", re.MULTILINE)
 
 SAFE = {
     "burning_now": "none",
@@ -84,8 +102,59 @@ async def measure(
     return samples
 
 
-async def main() -> int:
-    """Run every cohort and print a table plus JSON."""
+def markdown_block(rows: list[dict[str, object]], stamp: str) -> str:
+    """The README timing paragraph and table for one run, ending with a newline."""
+    lines = [
+        f"Measured {stamp} with `python tools/bench.py`: in-process ASGI,",
+        f"n = {rows[0]['n']} per cohort. Cohorts that would reach the network are mocked.",
+        "",
+        "| Cohort | Label | p50 ms | p95 ms |",
+        "|---|---|---:|---:|",
+    ]
+    for r in rows:
+        p50, p95 = float(str(r["p50_ms"])), float(str(r["p95_ms"]))
+        lines.append(f"| {r['cohort']} | {r['label']} | {p50:.2f} | {p95:.2f} |")
+    return "\n".join(lines) + "\n"
+
+
+def parse_block(text: str) -> tuple[list[dict[str, object]], str]:
+    """Read a block written by `markdown_block` back into its rows and stamp."""
+    stamp = re.search(r"^Measured (.+?) with `python tools/bench\.py`", text, re.MULTILINE)
+    n = re.search(r"^n = (\d+) per cohort", text, re.MULTILINE)
+    if stamp is None or n is None:
+        raise ValueError("README bench block has no stamp line")
+    rows: list[dict[str, object]] = [
+        {
+            "cohort": c,
+            "label": lab,
+            "n": int(n.group(1)),
+            "p50_ms": float(p50),
+            "p95_ms": float(p95),
+        }
+        for c, lab, p50, p95 in ROW.findall(text)
+        if c != "Cohort"
+    ]
+    return rows, stamp.group(1)
+
+
+def write_readme(rows: list[dict[str, object]], stamp: str, path: Path = README) -> None:
+    """Replace the text between the bench markers in `path`; the rest stays byte for byte."""
+    text = path.read_text(encoding="utf-8")
+    if text.count(START) != 1 or text.count(END) != 1:
+        raise ValueError(f"{path.name} needs exactly one {START!r} and one {END!r}")
+    head, rest = text.split(START + "\n", 1)
+    tail = rest.split(END, 1)[1]
+    path.write_text(head + START + "\n" + markdown_block(rows, stamp) + END + tail, "utf-8")
+
+
+def run_stamp() -> str:
+    """Date, operating system and Python version of this run, for the README."""
+    host = f"{platform.system()} {platform.release()}"
+    return f"{date.today().isoformat()}, {host}, Python {platform.python_version()}"
+
+
+async def main(write: bool = False) -> int:
+    """Run every cohort and print a table plus JSON; `write` also refreshes the README block."""
     n = registry().int("bench_n")
     env = {"APP_ENV": "test", "ANTHROPIC_API_KEY": "bench", "ENABLE_PAID_AI": "true"}
     controls = asgi(load_settings(env), transport=httpx.MockTransport(upstream))
@@ -120,32 +189,20 @@ async def main() -> int:
                 json={"plan_request": body(5000), "focus": "time", "consent": yes},
             )
 
-        cohorts: list[tuple[str, str, Callable[[int], Awaitable[httpx.Response]]]] = [
-            ("replay GET /v1/replay", "real (in-process)", lambda i: client.get("/v1/replay")),
-            (
-                "archive plan, fresh",
-                "real (in-process)",
-                lambda i: client.post("/v1/plan", json=body(i)),
+        calls: dict[str, Callable[[int], Awaitable[httpx.Response]]] = {
+            "replay GET /v1/replay": lambda i: client.get("/v1/replay"),
+            "archive plan, fresh": lambda i: client.post("/v1/plan", json=body(i)),
+            "explain, template": lambda i: client.post(
+                "/v1/ai/explain",
+                json={"plan_request": body(2000 + i), "focus": "time", "consent": no},
             ),
-            (
-                "explain, template",
-                "real (in-process)",
-                lambda i: client.post(
-                    "/v1/ai/explain",
-                    json={"plan_request": body(2000 + i), "focus": "time", "consent": no},
-                ),
-            ),
-            ("explain, model fresh", "mocked provider", fresh_explain),
-            ("explain, model cached", "mocked provider", cached_explain),
-            (
-                "latest plan",
-                "mocked upstreams",
-                lambda i: client.post("/v1/plan", json=body(9000 + i, "latest")),
-            ),
-        ]
-        for name, label, call in cohorts:
+            "explain, model fresh": fresh_explain,
+            "explain, model cached": cached_explain,
+            "latest plan": lambda i: client.post("/v1/plan", json=body(9000 + i, "latest")),
+        }
+        for name, label in COHORTS:
             inner.state.revisions.clear()  # type: ignore[attr-defined]
-            samples = await measure(n, call, controls.limiter.buckets.clear)
+            samples = await measure(n, calls[name], controls.limiter.buckets.clear)
             results.append(
                 {
                     "cohort": name,
@@ -161,8 +218,15 @@ async def main() -> int:
             f"p50={row['p50_ms']:>8.2f} ms  p95={row['p95_ms']:>8.2f} ms"
         )
     (ROOT / "bench-results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    if write:
+        write_readme(results, run_stamp())
+        print(f"wrote the timing table to {README.name}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(asyncio.run(main()))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--write-readme", action="store_true", help="rewrite the README timing table"
+    )
+    raise SystemExit(asyncio.run(main(parser.parse_args().write_readme)))

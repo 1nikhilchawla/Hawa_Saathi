@@ -436,6 +436,11 @@
         "tests/test_ai.py::test_q03_the_shared_transport_declares_its_hooks_as_abstract_methods"
       ]
     },
+    "Q-4": {
+      "tests": [
+        "tests/test_tooling.py::test_q04_the_readme_bench_table_is_written_by_the_bench_tool"
+      ]
+    },
     "R01": {
       "tests": [
         "tests/test_data.py::test_r01_stale_value_keeps_its_time_and_blocks_ranking"

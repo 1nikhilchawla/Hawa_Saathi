@@ -324,3 +324,34 @@ def test_low02_every_pseudo_random_call_in_app_is_marked_with_its_reason() -> No
             assert "# nosec B311" in line, where
             assert lines[number - 1].strip().startswith("# Not a secret:"), where
     assert calls >= 1
+
+
+def test_q04_the_readme_bench_table_is_written_by_the_bench_tool(tmp_path: Path) -> None:
+    """`make bench-doc` rewrites only the marked README block; the shipped block is its output."""
+    from tools import bench
+
+    rows = [
+        {
+            "cohort": "replay GET /v1/replay",
+            "label": "real (in-process)",
+            "n": 20,
+            "p50_ms": 1.5,
+            "p95_ms": 2.75,
+        },
+    ]
+    stamp = "2026-11-28, Linux 6.1, Python 3.12.14"
+    block = bench.markdown_block(rows, stamp)
+    assert "| replay GET /v1/replay | real (in-process) | 1.50 | 2.75 |" in block
+    assert stamp in block
+    readme = tmp_path / "README.md"
+    readme.write_text(f"before\n{bench.START}\nold\n{bench.END}\nafter\n", encoding="utf-8")
+    bench.write_readme(rows, stamp, readme)
+    assert readme.read_text(encoding="utf-8") == (
+        f"before\n{bench.START}\n{block}{bench.END}\nafter\n"
+    )
+    shipped = (ROOT / "README.md").read_text(encoding="utf-8")
+    current = shipped.split(bench.START + "\n", 1)[1].split(bench.END, 1)[0]
+    parsed = bench.parse_block(current)
+    assert [r["cohort"] for r in parsed[0]] == [name for name, _label in bench.COHORTS]
+    assert bench.markdown_block(*parsed) == current
+    assert re.search(r"^bench-doc:", (ROOT / "Makefile").read_text(encoding="utf-8"), re.M)

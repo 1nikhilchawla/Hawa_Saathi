@@ -204,17 +204,19 @@ Test counts per file: `test_safety.py` 95, `test_ai.py` 74, `test_data.py` 59,
 `timeparse.test.ts` 15, `components.test.tsx` 9, `DayChart.test.tsx` 4; Playwright
 `layout.spec.ts` 4, `safety.spec.ts` 2, `main.spec.ts` 1, `axe.spec.ts` 1.
 
-Timings come from `python tools/bench.py`: in-process ASGI, n = 20 per cohort. Cohorts that
-would reach the network are mocked.
+<!-- bench:start (written by `make bench-doc`; do not edit by hand) -->
+Measured 2026-11-28, Windows 11, Python 3.12.14 with `python tools/bench.py`: in-process ASGI,
+n = 20 per cohort. Cohorts that would reach the network are mocked.
 
 | Cohort | Label | p50 ms | p95 ms |
 |---|---|---:|---:|
-| replay GET /v1/replay | real (in-process) | 1.92 | 3.24 |
-| archive plan, fresh | real (in-process) | 4.92 | 6.36 |
-| explain, template | real (in-process) | 4.55 | 6.07 |
-| explain, model fresh | mocked provider | 5.69 | 8.10 |
-| explain, model cached | mocked provider | 5.74 | 7.38 |
-| latest plan | mocked upstreams | 10.04 | 12.95 |
+| replay GET /v1/replay | real (in-process) | 3.70 | 6.72 |
+| archive plan, fresh | real (in-process) | 7.95 | 9.61 |
+| explain, template | real (in-process) | 6.28 | 7.67 |
+| explain, model fresh | mocked provider | 6.45 | 8.20 |
+| explain, model cached | mocked provider | 6.99 | 10.24 |
+| latest plan | mocked upstreams | 11.19 | 15.20 |
+<!-- bench:end -->
 
 CI (`.github/workflows/check.yml`) defines the same jobs with SHA-pinned actions. It has not run
 yet because the repository has no remote.
