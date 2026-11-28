@@ -24,14 +24,10 @@ bench-results.json
 reports/
 .claude/
 
-# Demo video: renders, raw takes and audio stay local (tooling in video/ is committed). The
-# delivered video, its poster, captions and description are committed on purpose.
+# Demo video: renders, raw takes, audio and the delivered video stay local (tooling in video/
+# is committed). The video is published on a video host; the README links it. No exceptions.
 brag-output*/
-video/out/*
-!video/out/hawa-saathi-demo.mp4
-!video/out/poster.jpg
-!video/out/captions.srt
-!video/out/youtube.txt
+video/out/
 video/raw/
 *.wav
 video/master/assets/

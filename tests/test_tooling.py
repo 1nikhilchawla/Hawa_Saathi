@@ -463,10 +463,10 @@ def test_data01_check_archive_asserts_the_ranking_oracles(monkeypatch) -> None:
 
 
 def test_hyg01_no_tracked_file_is_over_the_size_limit() -> None:
-    """HYG-01: every committed file stays under `max_tracked_file_bytes` (500 KiB).
+    """HYG-01 / SIZE-01: every committed file stays under `max_tracked_file_bytes` (500 KiB).
 
-    The one exception is the delivered demo video, committed on purpose at the owner's request;
-    it keeps its own cap under GitHub's 50 MB warning size.
+    No path is exempt. The 35 MB demo video once passed this gate through a path exemption; it
+    now lives on a video host and only its link is in the README.
     """
     import shutil
     import subprocess
@@ -486,9 +486,6 @@ def test_hyg01_no_tracked_file_is_over_the_size_limit() -> None:
     ).stdout.decode("utf-8")
     paths = [p for p in listed.split("\0") if p]
     assert len(paths) > 100
-    video = "video/out/hawa-saathi-demo.mp4"
     sizes = {p: (ROOT / p).stat().st_size for p in paths if (ROOT / p).is_file()}
-    too_big = [p for p, size in sizes.items() if p != video and size > limit]
+    too_big = [p for p, size in sizes.items() if size > limit]
     assert too_big == []
-    if video in sizes:
-        assert sizes[video] < 50 * 1000 * 1000

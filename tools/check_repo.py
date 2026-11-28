@@ -64,6 +64,8 @@ ROUND4_IDS = [
     "HYG-01",
     "VIDEO-01",
 ]
+# Final-audit findings (reports/EVALUATION_FINAL.md), prefixed because round 4 reused some IDs.
+FINAL_IDS = ["FINAL-SIZE-01"]
 REQUIRED_IDS = (
     [f"R{i:02d}" for i in range(1, 37)]
     + [f"D0{i}" for i in range(1, 4)]
@@ -74,6 +76,7 @@ REQUIRED_IDS = (
     + [f"L0{i}" for i in range(1, 6)]
     + [f"F0{i}" for i in range(6, 10)]
     + ROUND4_IDS
+    + FINAL_IDS
 )
 MARKER = re.compile(r"\b(TODO|FIXME|XXX)\b")
 

@@ -883,6 +883,11 @@
         "tests/test_ai.py::test_video01_ai_trace_is_off_by_default_and_refused_in_production",
         "tests/test_ai.py::test_video01_ai_trace_holds_the_redacted_request_and_validated_reply_only"
       ]
+    },
+    "FINAL-SIZE-01": {
+      "tests": [
+        "tests/test_tooling.py::test_hyg01_no_tracked_file_is_over_the_size_limit"
+      ]
     }
   }
 }
