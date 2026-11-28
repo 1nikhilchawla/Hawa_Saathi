@@ -357,3 +357,24 @@ async def test_u6_a_pinned_replay_clock_fixes_the_hero_hour_and_the_notice_hour(
     assert conditions["hero"]["hour"] == "12:00–13:00"
     assert "12:00–13:00" in conditions["hero"]["slot"]["period"]
     assert any("for 12:00–13:00, 12 Nov 2026" in line["text"] for line in notice["rendered"])
+
+
+def test_low04_parity_doc_treats_the_ui_fixture_as_a_contract() -> None:
+    """docs/PARITY.md names what server.json holds, who reads it and how it is regenerated."""
+    doc = (ROOT / "docs" / "PARITY.md").read_text(encoding="utf-8")
+    heading = "## UI fixture contract (`web/src/fixtures/server.json`)"
+    assert heading in doc
+    section = doc.split(heading, 1)[1].split("\n## ", 1)[0]
+    fixture = json.loads((ROOT / "web/src/fixtures/server.json").read_text(encoding="utf-8"))
+    for key in sorted(set(fixture) - {"note"}):
+        assert f"`{key}`" in section, key
+    readers = sorted(
+        p.relative_to(ROOT).as_posix()
+        for p in (ROOT / "web" / "src").rglob("*.test.ts*")
+        if "fixtures/server.json" in p.read_text(encoding="utf-8")
+    )
+    assert readers
+    for reader in readers:
+        assert f"`{reader}`" in section, reader
+    for phrase in ("contract, not a snapshot", "make fixtures", "13:05 IST", "--require-complete"):
+        assert phrase in section, phrase

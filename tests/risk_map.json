@@ -337,6 +337,11 @@
         "tests/test_tooling.py::test_low02_every_pseudo_random_call_in_app_is_marked_with_its_reason"
       ]
     },
+    "LOW-04": {
+      "tests": [
+        "tests/test_parity.py::test_low04_parity_doc_treats_the_ui_fixture_as_a_contract"
+      ]
+    },
     "LOW-05": {
       "tests": [
         "tests/test_api.py::test_eff01_cache_state_is_reported_per_source_in_a_header_and_the_log"

@@ -70,6 +70,26 @@ native-speaker review.
 Benchmark: the reference reports 73 Python and 54 JS tests; local now collects 374 pytest,
 136 Vitest and 8 Playwright tests.
 
+## UI fixture contract (`web/src/fixtures/server.json`)
+
+`server.json` is a contract, not a snapshot. It holds what the real server returns today for
+the inputs the UI tests use, so a web test never runs on hand-made numbers:
+
+- `replay`: the archived-day plan from `GET /v1/replay`;
+- `pinned`: the same plan rebuilt with "not before 14:00" and the errand pinned;
+- `explain`, `ask` and `notice`: the template answers of the three AI tasks with no consent
+  (`DisabledProvider`), at a fixed 13:05 IST on 12 Nov 2026 so the quoted hour is the same on
+  every machine; request IDs read `fixture`.
+
+Readers: `web/src/App.test.tsx`, `web/src/components/components.test.tsx` and
+`web/src/components/DayChart.test.tsx`.
+
+`tools/check_repo.py` rebuilds the document from the server code on every run, so
+`check_repo.py --require-complete` (inside `make check`) fails the moment the server's output
+or copy changes and the file was not regenerated. Regenerate with `make fixtures`, then review
+the diff as an API change: a moved number or a renamed field here is a change the web client
+sees too.
+
 ## Production verification list (pending deploy)
 
 Run on the HTTPS URL after PUSH.md step 7. None of these has been run yet, because nothing is
