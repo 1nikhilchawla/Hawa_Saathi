@@ -527,4 +527,3 @@ async def test_eff02_replay_returns_the_request_it_was_built_from(stack) -> None
     assert again.status_code == 200
     best = {s["id"]: s["display"] for s in again.json()["slots"]}.get("window.best")
     assert best == {s["id"]: s["display"] for s in replay["slots"]}.get("window.best")
-
