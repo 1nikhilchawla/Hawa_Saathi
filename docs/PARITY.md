@@ -62,7 +62,7 @@ native-speaker review.
 | jest-axe | 0 serious/critical on every screen test |
 | Real-browser axe (Playwright, Chrome) | 0 serious/critical on 6 routes (incl. the example plan) at 360 and 1280 px |
 | Playwright | **8 passed** (E01 journey, S08 emergency exit, F09 no Server header, 4 layout, 1 axe) |
-| Lighthouse | accessibility **100**, best practices 100, performance 92–94, CLS ≤ 0.001 (5 runs; Lighthouse drops `#` routes, so it audits the first-visit page) |
+| Lighthouse | accessibility **100**, best practices 100, performance 92–94, CLS ≤ 0.001 (5 runs; Lighthouse drops `#` routes, so it audits the first-visit page). Superseded on 28 Nov 2026 by the user flow in [`LIGHTHOUSE.md`](LIGHTHOUSE.md), which also audits the populated routes and records CLS 0.174 while the example plan loads |
 | Initial JS | **83.2 KiB** gzip (budget 200 KiB); the Hindi dictionary (13 KiB gzip) loads only when Hindi is chosen and is precached for offline use |
 | Audits | pip-audit clean; npm audit 0 |
 | Secrets | gitleaks 8.30.1 (`--redact`): **no leaks** in all 12 commits (`gitleaks git`) and in the 210 files a commit would include (`gitleaks dir` on a copy of `git ls-files -co --exclude-standard`); only `.env.example` present |

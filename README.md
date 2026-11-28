@@ -13,10 +13,46 @@
 ```powershell
 uv sync --frozen --all-groups; cd web; npm ci; cd ..
 make check          # lint, types, pytest, coverage gates, repo check, Vitest, bundle and contrast
-make e2e            # Playwright: journey, layout, real-browser axe
+make e2e            # Playwright: journey, layout, real-browser axe in English and Hindi
 make lighthouse     # accessibility ≥ 95 on every route
 make demo           # http://127.0.0.1:8000
+make lighthouse-flow  # with the app running: Lighthouse user flow → docs/LIGHTHOUSE.md
 ```
+
+## Try it in 60 seconds
+
+Run `make demo` and open `http://127.0.0.1:8000/#/profile`.
+
+1. **Example household → best move.** Choose "Try an example household". Today leads with
+   "Move the errand to 12:00–12:30": 25.5 µg·h/m³ less outdoor contact (119.5 → 94.0), and the
+   missing 11:00–12:00 hour is shown as a gap, not compared.
+2. **Dwarka → honest "no station data".** On Household choose "Enter my details", pick Dwarka
+   Sector 21 and build the plan. Today says "No station data for this locality yet": the
+   nearest station with data is 26.2 km away, so no time is ranked, and the CAMS value is
+   labelled a model estimate.
+3. **Ask "ghar mein aag lagi hai" → Help.** The safety gate answers before any AI: Help opens
+   with "Get everyone out of the building now." and the 112 call button. Leaving needs "Leave
+   safety help" → Yes.
+4. **RWA notice in Hindi.** On RWA pick Anand Vihar, choose हिन्दी and "Draft notice". The
+   notice quotes the recorded hour, the GRAP order and where to check them, all from server
+   facts.
+5. **Hinglish Interpret (AI on only).** On Household, "Describe your day" sends a redacted
+   Hinglish sentence to the model and shows a proposal to confirm. It needs a key with
+   `ENABLE_PAID_AI` set to `true` and consent ticked. With AI off (the default) Interpret still
+   finds the clock times locally and offers them on the next step, but makes no proposal.
+
+## Known limits
+
+- **Reviews pending:** no clinician has reviewed the emergency copy and no native speaker the
+  Hindi.
+- **One archived day:** station readings are the recorded CPCB/DPCC hours for Anand Vihar on
+  12 Nov 2026, replayed by time of day. Nothing is a reading from today; the live station feed
+  needs an OpenAQ key. Other localities say "no station data" rather than borrow a far station.
+- **CAMS is a model:** the regional value is an estimate for the wider area, labelled as one,
+  and never used to rank times.
+- **AI off by default:** the four AI tasks ran live once (8 calls); Explain and the Hindi notice
+  fell back to the checked template ([`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)).
+- **Not deployed, not pushed;** the manual screen-reader pass is still to do.
 
 Hawa Saathi helps a caregiver in Delhi plan a day around smog. A first visit opens a blank
 four-step household setup (or an example household, labelled as one). The family says where they
@@ -34,7 +70,8 @@ the number to call; leaving Help needs an explicit "Yes".
 |---|---|---|
 | ![Today with the greeting, station hero, plan and receipts](docs/screenshots/final/example-today-1280.png) | ![Help with the red emergency hero, call button and the leave-help question](docs/screenshots/final/help-exit-question-360.png) | ![Household step 1 with nothing selected and the example option](docs/screenshots/final/profile-1280.png) |
 
-Every route at 360 and 1280 px, the example and a family's own household, and the dark theme are
+Every route at 360 and 1280 px in English and Hindi (replay clock pinned at 13:05), the example
+and a family's own household, the exit question and the dark theme are
 in [`docs/screenshots/final/`](docs/screenshots/final/). Earlier rounds:
 [`before/`](docs/screenshots/before/) and [`after/`](docs/screenshots/after/); the reference
 service's public flows: [`reference/`](docs/screenshots/reference/). The parity work is described
@@ -108,7 +145,7 @@ make demo
 ```
 
 Then open `http://127.0.0.1:8000/#/profile`. Targets: `bootstrap`, `check`, `demo`, `bench`,
-`live-smoke` (plus `e2e`, `lighthouse`, `fixtures`).
+`live-smoke` (plus `e2e`, `lighthouse`, `lighthouse-flow`, `bench-doc`, `fixtures`).
 
 ## 5. Configuration
 
@@ -187,22 +224,22 @@ as before.
 ## 8. Testing and the six judging parameters
 
 `make check` runs every functional gate offline. These are the latest real local results
-(26 Nov 2026, after the F1–F9 safety and language round):
+(28 Nov 2026, after the round-4 fixes in [`docs/FIXES_ROUND4.md`](docs/FIXES_ROUND4.md)):
 
 | Parameter | What runs | Latest result |
 |---|---|---|
-| Code quality | ruff, ruff format, mypy --strict, tsc, ESLint (`react/no-danger`), Prettier, `check_repo.py` (docstrings, JSDoc, source IDs, risk map of 93 IDs, no work markers, UI fixtures in sync) | all clean |
-| Security | pip-audit, npm audit, size/origin/MIME/rate/injection/privacy tests, header assertions, no `Server` header, HSTS behind HTTPS, `/v1/status` returns names only (no key), hazards in a pasted notice screened, safety gate before the rate limiter (an emergency is never answered with 429), secret pattern scan of tree and history | pip-audit: no known vulnerabilities; npm audit: 0; gitleaks 8.30.1: no leaks in all 12 commits or in the 210 files to be committed |
-| Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, bundle gate, `tools/bench.py` | initial JS 83.2 KiB gzip (budget 200); lazy chunks 19.8 KiB, including the Hindi dictionary (13 KiB, fetched only when Hindi is chosen); fonts 87.1 KiB woff2; Lighthouse performance 92–94, CLS ≤ 0.001; timings below |
-| Testing | pytest + Hypothesis, coverage gates (calculators, safety, llm, api), Vitest + RTL + jest-axe, Playwright E01 + layout + real-browser axe, `check_archive.py` | pytest 374 passed; Vitest 136 passed; Playwright 8 passed; coverage total 91 %, calculators 94 %, safety 96 %, llm 89 %, api 93 % |
-| Accessibility | jest-axe in jsdom, axe-core 4.12.1 in Chrome via Playwright (6 routes incl. the example plan, at 360 and 1280 px), contrast script, Lighthouse ≥ 95 | axe 0 serious/critical in jsdom and in Chrome; Lighthouse accessibility 100 (5 runs; Lighthouse drops the `#` route, so it audits the first-visit page); A11 renders every screen in Hindi and finds no English outside `lang="en"`; manual screen-reader check pending |
+| Code quality | ruff, ruff format, mypy --strict, tsc, ESLint (`react/no-danger`), Prettier, `check_repo.py` (docstrings including nested functions, JSDoc, source IDs, risk map of 118 IDs, no work markers, UI fixtures in sync) | all clean |
+| Security | pip-audit, npm audit, bandit, size/origin/MIME/rate/injection/privacy tests, header assertions, no `Server` header, HSTS behind HTTPS, `/v1/status` returns names only (no key), hazards in a pasted notice screened, safety gate before the rate limiter (an emergency is never answered with 429), secret pattern scan of tree and history | pip-audit: no known vulnerabilities; npm audit: 0; bandit: no issues; gitleaks 8.30.1: no leaks in all 51 commits or in the 226 files to be committed (one reviewed false positive in `.gitleaksignore`) |
+| Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, daily AI call cap, bundle gate, `tools/bench.py` | initial JS 88.0 KiB gzip (budget 200); lazy chunks 21.2 KiB across 6 chunks, including the Hindi dictionary (fetched only when Hindi is chosen); fonts 87.1 KiB woff2; Lighthouse user flow: first-visit performance 92; loading the example plan shows CLS 0.174 and uncompressed responses (34 KiB) ([`docs/LIGHTHOUSE.md`](docs/LIGHTHOUSE.md)); timings below |
+| Testing | pytest + Hypothesis, coverage gates (calculators, safety, llm, api), Vitest + RTL + jest-axe, Playwright E01 + layout + real-browser axe, `check_archive.py` | pytest 595 passed; Vitest 336 passed; Playwright 11 passed; coverage total 92 %, calculators 94 %, safety 98 %, llm 90 %, api 94 % |
+| Accessibility | jest-axe in jsdom, axe-core 4.12.1 in Chrome via Playwright (every route in English and in Hindi, Help in both language states, the fire emergency in English, English + Hindi and Hindi, at 360 and 1280 px), contrast script, Lighthouse user flow | axe 0 serious/critical in jsdom and in Chrome; Lighthouse accessibility 100 on the first visit and on Today, Ask, RWA and Help with the example plan loaded; A11 renders every screen in Hindi and finds no English outside `lang="en"`; manual screen-reader check pending |
 | Problem alignment | §2 table; E01 walks onboarding → example household → every receipt → notice → hazard in Ask → emergency → confirmed exit → offline return | E01 passed; a family's own entries are labelled "Your entry" and change the receipts |
 
-Test counts per file: `test_safety.py` 95, `test_ai.py` 74, `test_data.py` 59,
-`test_calculators.py` 36, `test_hazards.py` 34, `test_api.py` 28, `test_planner.py` 22,
-`test_parity.py` 18, `test_tooling.py` 8; `safety.test.ts` 77, `App.test.tsx` 31,
-`timeparse.test.ts` 15, `components.test.tsx` 9, `DayChart.test.tsx` 4; Playwright
-`layout.spec.ts` 4, `safety.spec.ts` 2, `main.spec.ts` 1, `axe.spec.ts` 1.
+Test counts per file: `test_hazards.py` 170, `test_safety.py` 143, `test_ai.py` 99,
+`test_data.py` 59, `test_calculators.py` 36, `test_api.py` 32, `test_planner.py` 22,
+`test_parity.py` 21, `test_tooling.py` 13; `safety.test.ts` 254, `App.test.tsx` 50,
+`timeparse.test.ts` 15, `components.test.tsx` 11, `DayChart.test.tsx` 6; Playwright
+`layout.spec.ts` 6, `axe.spec.ts` 2, `safety.spec.ts` 2, `main.spec.ts` 1.
 
 <!-- bench:start (written by `make bench-doc`; do not edit by hand) -->
 Measured 2026-11-28, Windows 11, Python 3.12.14 with `python tools/bench.py`: in-process ASGI,
@@ -225,8 +262,8 @@ yet because the repository has no remote.
 
 - **Safety gate:** [`app/safety/gate.py`](app/safety/gate.py), mirrored in
   [`web/src/safety.ts`](web/src/safety.ts). It runs first on both client and server, and both
-  runtimes share `data/safety.json` with its 75 test vectors (English, Hindi and transliterated,
-  including spelling variants and either word order).
+  runtimes share `data/safety.json` with its 123 test vectors (English, Hindi and
+  transliterated, including spelling variants, either word order, negations and past events).
 - **Emergency help:**
   - Fumes and indoor combustion get fresh air, call 112 from outside, and stay out.
   - Fire or a home filling with smoke: get everyone out and call 112 (Delhi Fire Service
