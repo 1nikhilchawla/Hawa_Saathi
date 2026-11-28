@@ -84,11 +84,12 @@ pitfalls. Every row is also a vector in `data/safety.json`, so both runtimes run
 ## Found this round, not fixed
 
 - **Layout shift when the example plan loads:** CLS 0.174 in the Lighthouse timespan (3 shifts).
-  The first-visit page itself is stable.
-- **No text compression:** about 34 KiB of responses could be gzipped.
+  The first-visit page itself is stable. *Fixed in round 4b (PERF-01): 0.001.*
+- **No text compression:** about 34 KiB of responses could be gzipped. *Fixed in round 4b (PERF-02).*
 - **`REPLAY_CLOCK` also picks the CAMS hour.** It is a demo pin; [`DEPLOY.md`](DEPLOY.md) says to
   leave it empty in production.
 - `docs/screenshots/final/sources-hi-360.png` is 532 KB, the only tracked file over 500 KB.
+  *Fixed in round 4b (HYG-01).*
 
 ## Left for you
 
@@ -97,9 +98,61 @@ pitfalls. Every row is also a vector in `data/safety.json`, so both runtimes run
 - **API key and spend cap:** set a monthly limit in the Anthropic console, put the key in the host's
   secret store, then set `ENABLE_PAID_AI=true`. More live calls are needed to fix the Explain
   (`phrase_off_focus`) and Hindi notice (`message_script`) template fallbacks and to take the
-  AI-on screenshots.
+  AI-on screenshots. *Done in round 4b (AI-01, AI-02), except the AI notice capture.*
 - **Deploy:** build the image once ([`DEPLOY.md`](DEPLOY.md) step 1), deploy, then run the
   post-deploy checks; the README gets a URL only after they pass.
 - **Screen-reader check:** NVDA or TalkBack over onboarding, emergency exit and Sources.
 - **Reviews:** native-speaker review of the Hindi, clinical review of the emergency copy.
 - **Optional:** an OpenAQ key for the live station feed.
+
+# Round 4b (28 Nov 2026)
+
+Same rules: one ID per commit, failing test first, no test, validator or gate weakened, no push,
+the key never printed. Live calls for this round: **8 of 8** (the G-1 limit, read as this
+round's budget): 6 for AI-01, 2 for AI-02.
+
+| ID | Status | Commit | Tests | Evidence |
+|---|---|---|---|---|
+| AI-01 Explain and the Hindi notice live | done | `3ce256b`, `f22a2f9` | 20 in `test_ai.py` (`test_ai01_*`): a fake model that follows the instructions using only the request passes every explain focus and the notice, in English and Hindi; prompt examples pass the validator; each task sends its own output cap | [`AI_LIVE_CHECK.md`](AI_LIVE_CHECK.md) run 3: **6 of 6 calls `mode: model`** (profile, explain EN and HI, ask, notice EN and HI). Before → after: explain `phrase_off_focus` → model, Hindi notice `message_script` → model. Causes: explain offered phrases outside the focus and never named each phrase's citations or placeholders; the notice never said Hindi means Devanagari only (GRAP, CAQM, NCR). No validator changed |
+| AI-02 AI-on evidence | done, no notice capture | `35f2c25` | — | 2 real calls through the UI on a server capped at 2: Interpret returned "Fixed: pickup · Can move: errand" (README tour step 5 verified) and Ask showed "AI-written from 3 checked sources"; `ai-interpret-*` and `ai-ask-*` at 1280 and 360 px. **The AI notice was not captured: the budget ran out** |
+| DEPLOY-01 Docker image in CI | done, runs after push | `048dfa9` | `test_deploy01_ci_builds_runs_and_probes_the_image_without_pushing` (+ the two §9 tests) | new `docker` job: checkout pinned by SHA, `contents: read`, no login or push; builds, runs with `PORT=8080`, then `/healthz` 200, `/v1/status` parses as JSON, `/docs` 404, no `Server` header. Not run here: no Docker daemon |
+| PERF-01 CLS | done | `f7a3d62` | 2 Playwright (`perf.spec.ts`, layout-shift `PerformanceObserver`, Lighthouse's own throttling and scripted click) | the station card above the loading skeletons grew when its reading arrived (one 0.168 shift); while the plan loads only the skeletons show now, and the header line keeps its height. Test: 0.180 (failing) → **0.0016** at 412 px, 0.0003 at 1280 px. Lighthouse timespan CLS 0.174 → **0.001** |
+| PERF-02 gzip | done | `5a08ccd` | `test_perf02_json_and_static_text_are_gzipped_and_every_header_is_kept` | `GZipMiddleware` inside `Controls` (floor `gzip_min_bytes` 1024 B): JS, HTML and `/v1/plan` gzipped with CSP, HSTS, `x-cache`, cookie and no-`Server` unchanged; woff2, png and small replies untouched (`.woff2` now served as `font/woff2` on Windows). Lighthouse: first visit **92 → 99**, timespan 33 of 33 performance audits passed |
+| DATA-01 ranking oracles | done | `5badcbb` | `test_data01_check_archive_asserts_the_ranking_oracles` | `tools/check_archive.py` searches the windows itself and asserts best `("12:00", 94.0)` and, only after 14:00, `("14:00", 105.5)`; a changed noon reading makes it fail |
+| DOC-01 30 Oct direction | done | `a101743` | `test_doc01_…`, plus the ALIGN-01/02 notice tests and the A-series Vitest check on the new wording | the signed 17 Nov order from caqm.nic.in (the edudel link had expired; SHA-256 `b1bfbe5f…c1ce`), para 5: the 30 Oct order stays in force for 5–20 Nov, restricting dust-generating demolition and outdoor construction across NCR barring exempted projects, and offices in Delhi and nearby districts to up to 50 % of staff in person. The order strip and the notice say so in English and Hindi; both sources cite the PDF by paragraph; the 30 Oct order itself is marked unread |
+| HYG-01 housekeeping | done | `c97ad7c` | `test_hyg01_no_tracked_file_is_over_the_size_limit` | `.claude/` ignored (`.gitignore:25`), 0 tracked files; `git log -p -- .env.example` (5 commits): **0** key-prefix matches, no non-empty key line; `sources-hi-360.png` 532,105 → 73,599 bytes (viewport height, legible); no tracked file over 500 KiB |
+
+Changed tests, none weakened: D03 now takes the order's check date from the data (the 17 Nov
+order was re-checked on 28 Nov) and keeps its fresh-vs-stale assertions; the scoped-direction
+expectations follow the new, more specific wording.
+
+## Round 4b gates (28 Nov 2026, local)
+
+| Gate | Result |
+|---|---|
+| `make check` | passed: ruff, format, mypy --strict, `check_archive.py`, pytest **623 passed**, coverage total 92 % (calculators 94, safety 98, llm 90, api 94), `check_repo.py --require-complete` 0 problems (33 round-4 IDs), web build, tsc, ESLint, Prettier, Vitest **336 passed**, bundle (initial JS 88.3 KiB gzip), contrast |
+| `tools/check_archive.py` | now asserts both ranking oracles itself: best 12:00–12:30 at 94.0; only after 14:00, 14:00–14:30 at 105.5 (plus the 119.5 → 105.5 example) |
+| Playwright (installed Chrome) | **13 passed**: E01, S08, no Server header, 6 layout, 2 axe, 2 CLS (0.0016 at 412 px, 0.0003 at 1280 px) |
+| Safety matrix (audit 32 + 6, §2.5, pitfalls) | **66 of 66**: 0 misses, 0 false 112 screens |
+| Live AI | 4 of 4 tasks `mode: model` (6 calls), plus 2 AI-on captures; 8 of 8 calls used |
+| Lighthouse user flow | first visit 99 / 100 / 100 / 100; timespan CLS 0.001, 33 of 33 performance audits; snapshots 100 accessibility ([`LIGHTHOUSE.md`](LIGHTHOUSE.md)) |
+| Secrets | gitleaks 8.30.1: no leaks in 66 commits |
+| Docker | job added to CI; it first runs after the push (no Docker daemon here) |
+
+## Found in round 4b, not fixed
+
+- `lastProvider.at` uses the AI service's clock, so with `REPLAY_CLOCK` pinned it shows the pinned
+  time. `REPLAY_CLOCK` is for demos and stays empty in production ([`DEPLOY.md`](DEPLOY.md)).
+- The `edu.revoke` source (Delhi Directorate of Education circular) still links to the expired
+  edudel.nic.in URL.
+
+## Left for you after round 4b
+
+- **Push:** [`PUSH.md`](../PUSH.md) steps 1–6. The first CI run is also the first real Docker build
+  (`docker` job).
+- **AI notice capture:** one more live call (notice, AI on) if you want that screenshot.
+- **Reviews:** native-speaker review of the Hindi, including the new 30 Oct direction line, and
+  clinical review of the emergency copy.
+- **Deploy and screen-reader check:** as above; the key goes into the host's secret store with a
+  spend cap first.
+- **Optional:** a fresh link for the `edu.revoke` circular; an OpenAQ key.
