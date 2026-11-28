@@ -128,7 +128,7 @@ for (const c of chapters) {
     ];
     // Steps reveal in order across the card (the narration runs on past it), each with its arrow.
     const nodes = steps.map(([h, sub], i) => {
-      const at = r3(c.abs + 0.6 + (i * (c.card - 2.2)) / (steps.length - 1));
+      const at = r3(c.abs + 0.6 + (i * (c.card - 2.5)) / (steps.length - 1));
       tw.push(`tl.fromTo('#pipe-${i}', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, ${at});`);
       if (i > 0) tw.push(`tl.fromTo('#pipe-a${i}', { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' }, ${r3(at - 0.15)});`);
       return `${i > 0 ? `<div id="pipe-a${i}" class="pipe-arrow">→</div>` : ''}<div id="pipe-${i}" class="pipe-node"><div class="pipe-h">${esc(h)}</div><div class="pipe-s">${esc(sub)}</div></div>`;
@@ -323,7 +323,7 @@ const credits = [
 html.push(`<div id="outro" class="clip" data-start="${OUTRO_AT}" data-duration="${r3(ov.outro_seconds)}" data-track-index="9" style="position:absolute;inset:0;z-index:${z + 100};background:var(--bg)"><div class="outro-in" id="outro-in"><div id="o-name" class="o-name">Hawa Saathi</div><div id="o-line" class="o-line">${esc(outroLine.caption.replace(/^Hawa Saathi.s*/, ''))}</div><div id="o-cred" class="o-cred">${credits.map((c) => `<div>${esc(c)}</div>`).join('')}</div></div></div>`);
 tw.push(`tl.fromTo('#o-name', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' }, ${r3(OUTRO_AT + 0.15)});`);
 tw.push(`tl.fromTo('#o-line', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' }, ${r3(OUTRO_AT + 0.6)});`);
-tw.push(`tl.fromTo('#o-cred', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' }, ${r3(OUTRO_AT + 0.8)});`);
+tw.push(`tl.fromTo('#o-cred', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' }, ${r3(OUTRO_AT + 0.5)});`);
 audio.push(`<audio id="music-outro" class="clip" data-start="${r3(OUTRO_AT - 0.3)}" data-duration="${r3(ov.outro_seconds + 0.3)}" data-track-index="10" data-volume="0.16" data-fade-in="0.6" data-fade-out="1.4" data-media-start="20" src="assets/music/${MUSIC}"></audio>`);
 
 // GSAP applies a fromTo's from-values when it is authored; only the earliest tween per target may

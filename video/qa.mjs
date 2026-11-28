@@ -44,11 +44,11 @@ const chapterStart = (id) => chapters.find((c) => c.id === id).abs;
 
 // ---------------------------------------------------------------- the 11 checks, with frames
 const items = [
-  ['Walkthrough', 'Starts with onboarding ("Set up your household first")', at('ch1a:onboarding', 1.0)],
+  ['Walkthrough', 'Starts with onboarding ("Set up your household first")', chapterStart('ch1') + 1.75],
   ['Walkthrough', 'Natural flow through every core feature (coverage table below)', at('ch2:best', 2.0)],
   ['Live testing', 'Inputs typed on screen, never pre-filled (routine A mid-typing)', at('ch1a:type_a', 5.0)],
   ['Live testing', 'Test values readable: label with the typed value', mid(clipWin('lab-3'))],
-  ['Live testing', 'Pause before submit: typed question held before Ask', at('ch4:ask1_type', 3.8)],
+  ['Live testing', 'Pause before submit: routine A typed, consent ticked, held before Interpret', at('ch1a:interpret_a', -0.4)],
   ['Live testing', 'Success and edge/error cases: out of scope abstains, emergency line kept', at('ch4:oos', 1.0)],
   ['GenAI in action', 'Where AI is used: the pipeline card', chapterStart('ch4') + 5.6],
   ['GenAI in action', 'Prompt in → response out: redacted routine A and its validated reply', mid(clipWin('trace-0'))],

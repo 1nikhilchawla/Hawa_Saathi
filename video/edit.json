@@ -2,7 +2,7 @@
   "note": "Edit decisions. Each narration line (video/script.md, in order) starts at an anchor: 'clip:marker' from the recorder's events, 'title' (chapter start; the chapter card is an overlay on live video) or 'card' (Ch4 pipeline card), plus an offset in seconds; null follows the previous line. When the voice runs long the video freezes just before the anchor. Idle runs (no new screencast frame for 0.4 s or more) are cut to idle_keep seconds, except inside 'pauses' (the hold before a submit, typed input on screen). 'cuts' remove raw [from, to] seconds of navigation only: never typing or a result. 'holds' freeze a result [marker, after, seconds] so it can be read. Typing and results are never sped up.",
   "idle_keep": 0.5,
   "title_card": 0,
-  "min_gap": 0.3,
+  "min_gap": 0.28,
   "max_gap": 2.4,
   "cuts": {
     "ch1a": [
@@ -85,12 +85,26 @@
       [
         4.7,
         5.8
+      ],
+      [
+        15.7,
+        17.3
       ]
     ],
     "ch7": [
       [
         17,
         18.1
+      ]
+    ],
+    "ch1a": [
+      [
+        32.6,
+        34.3
+      ],
+      [
+        53.1,
+        54.7
       ]
     ]
   },
@@ -102,7 +116,13 @@
         "ch1a",
         "ch1b"
       ],
-      "holds": [],
+      "holds": [
+        [
+          "ch1a:onboarding",
+          0,
+          1
+        ]
+      ],
       "lines": [
         [
           "title",
@@ -230,7 +250,7 @@
       "clips": [
         "ch4"
       ],
-      "card": 6.5,
+      "card": 5.5,
       "holds": [
         [
           "ch4:explain",
@@ -316,5 +336,5 @@
       ]
     }
   ],
-  "tail": 0.4
+  "tail": 0.3
 }

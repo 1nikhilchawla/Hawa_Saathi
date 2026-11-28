@@ -1,6 +1,6 @@
 {
   "note": "Overlays for the master (video/build_master.mjs). Anchors are recorder markers ('clip:label'); times in seconds after them. A zoom 'region' is in 1080p app pixels; zooms stop at the chapter's next marker unless through_next. Test labels sit top-centre over the app's header bar. Label text quotes video/inputs.json (what the recorder typed); traces render the real files in video/raw/trace; numbers elsewhere come from video/facts.json.",
-  "outro_seconds": 5.5,
+  "outro_seconds": 4.8,
   "intro_captions": [
     {
       "from": 0.4,
