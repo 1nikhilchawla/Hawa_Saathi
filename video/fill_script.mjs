@@ -68,7 +68,11 @@ for (const block of script.split(/^## /m).slice(1)) {
     .join(' ');
   const spoken = fill(template, filters).replaceAll('"', '');
   const caption = fill(template, captionFilters);
-  chapters.push({ id: id.trim(), chip: chip?.trim(), title: title?.trim(), spoken, caption, words: spoken.split(/\s+/).length });
+  const lines = rest
+    .filter((l) => l.startsWith('> '))
+    .map((l) => l.slice(2).trim())
+    .map((l) => ({ spoken: fill(l, filters).replaceAll('"', ''), caption: fill(l, captionFilters) }));
+  chapters.push({ id: id.trim(), chip: chip?.trim(), title: title?.trim(), spoken, caption, lines, words: spoken.split(/\s+/).length });
 }
 mkdirSync(join(ROOT, 'video/raw'), { recursive: true });
 writeFileSync(join(ROOT, 'video/raw/narration.json'), JSON.stringify(chapters, null, 1));

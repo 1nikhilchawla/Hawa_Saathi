@@ -1,0 +1,314 @@
+{
+  "note": "Edit decisions. Each narration line (video/script.md, in order) starts at an anchor: 'clip:marker' from the recorder's events, 'title' (chapter start; the chapter card is an overlay on live video) or 'card' (Ch4 pipeline card), plus an offset in seconds; null follows the previous line. When the voice runs long the video freezes just before the anchor. Idle runs (no new screencast frame for 0.4 s or more) are cut to idle_keep seconds, except inside 'pauses' (the hold before a submit, typed input on screen). 'cuts' remove raw [from, to] seconds of navigation only: never typing or a result. 'holds' freeze a result [marker, after, seconds] so it can be read. Typing and results are never sped up.",
+  "idle_keep": 0.5,
+  "title_card": 0,
+  "min_gap": 0.3,
+  "max_gap": 2.4,
+  "cuts": {
+    "ch1a": [
+      [
+        11.7,
+        18.2
+      ],
+      [
+        44.5,
+        46.1
+      ]
+    ],
+    "ch1b": [
+      [
+        0,
+        2
+      ],
+      [
+        5.2,
+        22
+      ]
+    ],
+    "ch3": [
+      [
+        10.9,
+        19
+      ],
+      [
+        33.8,
+        41.3
+      ]
+    ],
+    "ch4": [
+      [
+        0,
+        2.8
+      ],
+      [
+        15.5,
+        44.9
+      ],
+      [
+        50.5,
+        56
+      ]
+    ],
+    "ch5": [
+      [
+        22.3,
+        31.8
+      ]
+    ],
+    "ch7": [
+      [
+        0,
+        12.9
+      ]
+    ]
+  },
+  "pauses": {
+    "ch2": [
+      [
+        26.8,
+        28.4
+      ]
+    ],
+    "ch3": [
+      [
+        4.2,
+        6
+      ]
+    ],
+    "ch4": [
+      [
+        7.1,
+        8.7
+      ]
+    ],
+    "ch5": [
+      [
+        4.7,
+        5.8
+      ]
+    ],
+    "ch7": [
+      [
+        17,
+        18.1
+      ]
+    ]
+  },
+  "chapters": [
+    {
+      "id": "ch1",
+      "chip": "1/7 · Set up your household",
+      "clips": [
+        "ch1a",
+        "ch1b"
+      ],
+      "holds": [],
+      "lines": [
+        [
+          "title",
+          0.3
+        ],
+        [
+          "ch1a:safety",
+          -0.2
+        ],
+        [
+          "ch1a:type_a",
+          0
+        ],
+        [
+          null,
+          0
+        ],
+        [
+          null,
+          0
+        ],
+        [
+          "ch1a:proposal_a",
+          0.3
+        ],
+        [
+          "ch1a:proposal_a",
+          0.6
+        ],
+        [
+          "ch1a:type_b",
+          0.3
+        ],
+        [
+          "ch1a:interpret_b",
+          -0.8
+        ],
+        [
+          "ch1a:proposal_b",
+          0.2
+        ],
+        [
+          "ch1b:times",
+          0
+        ]
+      ]
+    },
+    {
+      "id": "ch2",
+      "chip": "2/7 · Your plan and its impact",
+      "clips": [
+        "ch2"
+      ],
+      "holds": [
+        [
+          "ch2:source",
+          0.3,
+          1.8
+        ]
+      ],
+      "lines": [
+        [
+          "title",
+          0.4
+        ],
+        [
+          "ch2:receipts",
+          0
+        ],
+        [
+          "ch2:how",
+          0
+        ],
+        [
+          "ch2:gap",
+          -0.6
+        ],
+        [
+          "ch2:more",
+          0
+        ],
+        [
+          null,
+          0
+        ],
+        [
+          "ch2:cadr",
+          -0.3
+        ]
+      ]
+    },
+    {
+      "id": "ch3",
+      "chip": "3/7 · Live edge cases",
+      "clips": [
+        "ch3"
+      ],
+      "holds": [],
+      "lines": [
+        [
+          "ch3:only_after",
+          -0.5
+        ],
+        [
+          "ch3:after",
+          -0.8
+        ],
+        [
+          "ch3:mode_blank",
+          0.5
+        ],
+        [
+          "ch3:dwarka_pick",
+          -0.2
+        ],
+        [
+          "ch3:no_station",
+          0.2
+        ]
+      ]
+    },
+    {
+      "id": "ch4",
+      "chip": "4/7 · GenAI in action",
+      "clips": [
+        "ch4"
+      ],
+      "card": 4,
+      "holds": [],
+      "lines": [
+        [
+          "card",
+          0.2
+        ],
+        [
+          "ch4:ask1",
+          -1.5
+        ],
+        [
+          "ch4:explain",
+          -0.4
+        ],
+        [
+          "ch4:oos_type",
+          2.2
+        ],
+        [
+          "ch4:oos",
+          -0.3
+        ]
+      ]
+    },
+    {
+      "id": "ch5",
+      "chip": "5/7 · Safety first",
+      "clips": [
+        "ch5"
+      ],
+      "holds": [],
+      "lines": [
+        [
+          "title",
+          0.4
+        ],
+        [
+          "ch5:fire_type",
+          0
+        ],
+        [
+          "ch5:emergency",
+          -0.5
+        ]
+      ]
+    },
+    {
+      "id": "ch6",
+      "chip": "6/7 · For communities",
+      "clips": [
+        "ch6"
+      ],
+      "holds": [],
+      "lines": [
+        [
+          "title",
+          0.4
+        ],
+        [
+          "ch6:notice",
+          0
+        ]
+      ]
+    },
+    {
+      "id": "ch7",
+      "chip": "7/7 · Tested and accessible",
+      "clips": [
+        "ch7"
+      ],
+      "holds": [],
+      "lines": [
+        [
+          "title",
+          0.3
+        ]
+      ]
+    }
+  ],
+  "tail": 0.4
+}

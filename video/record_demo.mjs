@@ -21,6 +21,10 @@ const A = input.household_a;
 // DRY=1: consent stays unticked, so every AI path answers from templates (no provider call) — a
 // free rehearsal of every selector, move and clip export before a paid take.
 const DRY = process.env.DRY === '1';
+// ONLY=ch3: re-record just the edge-case chapter (it makes no AI call); household A is set up off
+// camera first, the same way video/capture_facts.mjs does.
+const ONLY = process.env.ONLY ?? '';
+const facts = JSON.parse(readFileSync(join(ROOT, 'video/facts.json'), 'utf-8'));
 
 const problems = [];
 const aiCalls = [];
@@ -146,7 +150,7 @@ async function stableBox(locator) {
   }
   return last;
 }
-async function moveTo(locator) {
+async function moveTo(locator, dx = null) {
   await locator.waitFor({ state: 'visible' });
   await locator.scrollIntoViewIfNeeded();
   await hold(150);
@@ -157,7 +161,8 @@ async function moveTo(locator) {
     await hold(350);
     box = await stableBox(locator);
   }
-  const to = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  // dx: aim this many CSS px from the left edge instead of the centre (a time input's hour field).
+  const to = { x: dx === null ? box.x + box.width / 2 : box.x + dx, y: box.y + box.height / 2 };
   const from = { ...cursorAt };
   const steps = 24;
   for (let i = 1; i <= steps; i += 1) {
@@ -167,8 +172,8 @@ async function moveTo(locator) {
   }
   Object.assign(cursorAt, to);
 }
-async function click(locator, pause = 250) {
-  await moveTo(locator);
+async function click(locator, pause = 250, dx = null) {
+  await moveTo(locator, dx);
   await hold(pause);
   if (process.env.DEBUG_CLICKS) {
     const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.outerHTML.slice(0, 90), [cursorAt.x, cursorAt.y]);
@@ -185,6 +190,18 @@ async function typeInto(locator, text, { clear = false } = {}) {
     await page.keyboard.press('Backspace');
   }
   await locator.pressSequentially(text, { delay: 80 });
+}
+async function typeTime(locator, hhmm) {
+  // Click the hour field: a click on the centre of a narrow time input lands on the minutes and
+  // the typed hour is lost (take 2 filmed "--:00" for "Only after"). Then check what the app holds.
+  await click(locator, 250, 22);
+  await locator.pressSequentially(hhmm.replace(':', ''), { delay: 80 });
+  const value = await locator.inputValue();
+  if (value !== hhmm) throw new Error(`time input holds "${value}", expected "${hhmm}"`);
+}
+async function expectText(locator, text, what) {
+  const got = await locator.innerText();
+  if (!got.includes(text)) throw new Error(`${what}: expected "${text}" on screen, got "${got.slice(0, 160)}"`);
 }
 async function choose(locator, value) {
   await moveTo(locator);
@@ -226,6 +243,95 @@ async function aiClick(locator, path) {
 }
 
 // ---------------------------------------------------------------- chapters
+const hero = page.getByRole('region', { name: 'Your best move today' });
+
+// Ch 3: live edge cases, from household A's plan at the top of Today.
+async function chapter3() {
+  await startClip('ch3');
+  await mark('before', hero.locator('h2').first());
+  await hold(1500);
+  await mark('only_after', page.getByLabel('Only after'));
+  await typeTime(page.getByLabel('Only after'), input.edge_cases.only_after);
+  await hold(1300);
+  await click(button('Apply'));
+  await page.waitForLoadState('networkidle');
+  await hold(400);
+  await expectText(hero.locator('h2').first(), facts.after_14.after_window, 'only after');
+  await scrollToEl(hero.locator('h2').first(), 130);
+  await mark('after', hero.locator('h2').first());
+  await hold(2500);
+  async function backToEvents(change) {
+    await click(page.getByRole('link', { name: 'Household' }).first());
+    await page.getByLabel('Locality').waitFor();
+    if (change.locality) await change.locality();
+    for (let i = 0; i < 3; i += 1) {
+      await click(button('Continue'), 120);
+      await hold(350);
+    }
+    if (change.events) await change.events();
+    await hold(1200);
+    await click(button('Build my plan'));
+    await hero.waitFor();
+    await page.waitForLoadState('networkidle');
+    await hold(400);
+  }
+  await backToEvents({
+    events: async () => {
+      await mark('mode_blank', page.getByLabel('How do you go?'));
+      await choose(page.getByLabel('How do you go?'), input.edge_cases.travel_mode);
+    },
+  });
+  const release = page.getByRole('article', { name: 'Pollution you release' }).first();
+  await expectText(release, facts.no_travel_mode.line, 'travel mode blank');
+  await scrollToEl(release);
+  await mark('not_entered', release);
+  await hold(2500);
+  await backToEvents({
+    locality: async () => {
+      await mark('dwarka_pick', page.getByLabel('Locality'));
+      await choose(page.getByLabel('Locality'), input.edge_cases.far_locality);
+      await hold(800);
+    },
+  });
+  await page.evaluate(() => window.scrollTo({ top: 0 }));
+  await hold(300);
+  await expectText(hero, facts.dwarka.no_station, 'Dwarka');
+  await mark('no_station', hero);
+  await hold(3000);
+  await stopClip();
+}
+
+if (ONLY === 'ch3') {
+  // Off camera: household A, typed the way the facts capture does (consent unticked: no AI call).
+  await page.goto(`${BASE}/#/profile`);
+  await page.getByRole('heading', { level: 1 }).first().waitFor();
+  await page.getByLabel('Locality').selectOption(A.locality);
+  await button('Continue').click();
+  await page.getByLabel('Nothing is burning indoors').check();
+  await button('Continue').click();
+  await page.getByLabel('Cooking fuel in use').selectOption(A.fuel);
+  await page.getByLabel('Rooms').selectOption(A.rooms);
+  await page.getByLabel('What is fixed and what can move?').fill(A.routine_a);
+  await button('Continue').click();
+  await page.getByLabel('Usual start').fill(A.errand_start);
+  await page.getByLabel('How long (minutes)').first().fill(A.errand_minutes);
+  await page.getByLabel('It can move between').fill(A.errand_from);
+  await page.getByLabel('and', { exact: true }).fill(A.errand_to);
+  await page.getByLabel('How do you go?').selectOption(A.errand_mode);
+  await page.getByLabel('Starts at').fill(A.pickup_start);
+  await page.getByLabel('How long (minutes)').nth(1).fill(A.pickup_minutes);
+  await button('Build my plan').click();
+  await hero.waitFor();
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => window.scrollTo({ top: 0 }));
+  await hold(800);
+  await chapter3();
+  const report = { only: 'ch3', provider_calls_traced: traceCount(), ai_responses: aiCalls.map((c) => `${c.url} ${c.mode}`), problems };
+  writeFileSync(join(RAW, 'take-report-ch3.json'), JSON.stringify(report, null, 1));
+  console.log(JSON.stringify(report, null, 1));
+  await browser.close();
+  process.exit(problems.length ? 1 : 0);
+}
 rmSync(TRACE, { recursive: true, force: true });
 await page.goto(`${BASE}/#/today`);
 await page.getByRole('heading', { level: 1 }).first().waitFor();
@@ -297,15 +403,14 @@ await hold(1200);
 await click(button(`Use ${A.errand_start} as the errand start`));
 await hold(600);
 await typeInto(page.getByLabel('How long (minutes)').first(), A.errand_minutes, { clear: true });
-await typeInto(page.getByLabel('It can move between'), A.errand_from.replace(':', ''));
-await typeInto(page.getByLabel('and', { exact: true }), A.errand_to.replace(':', ''));
+await typeTime(page.getByLabel('It can move between'), A.errand_from);
+await typeTime(page.getByLabel('and', { exact: true }), A.errand_to);
 await mark('mode', page.getByLabel('How do you go?'));
 await choose(page.getByLabel('How do you go?'), A.errand_mode);
 await click(button(`Use ${A.pickup_start} for the pickup`));
 await typeInto(page.getByLabel('How long (minutes)').nth(1), A.pickup_minutes, { clear: true });
 await hold(1300);
 await click(button('Build my plan'));
-const hero = page.getByRole('region', { name: 'Your best move today' });
 await hero.waitFor();
 await page.waitForLoadState('networkidle');
 await page.evaluate(() => window.scrollTo({ top: 0 }));
@@ -352,52 +457,7 @@ await stopClip();
 // Ch 3: live edge cases.
 await page.evaluate(() => window.scrollTo({ top: 0 }));
 await hold(400);
-await startClip('ch3');
-await mark('only_after', page.getByLabel('Only after'));
-await typeInto(page.getByLabel('Only after'), input.edge_cases.only_after.replace(':', ''));
-await hold(1300);
-await click(button('Apply'));
-await page.waitForLoadState('networkidle');
-await hold(400);
-await mark('after', hero.locator('h2').first());
-await hold(2500);
-async function backToEvents(change) {
-  await click(page.getByRole('link', { name: 'Household' }).first());
-  await page.getByLabel('Locality').waitFor();
-  if (change.locality) await change.locality();
-  for (let i = 0; i < 3; i += 1) {
-    await click(button('Continue'), 120);
-    await hold(350);
-  }
-  if (change.events) await change.events();
-  await hold(1200);
-  await click(button('Build my plan'));
-  await hero.waitFor();
-  await page.waitForLoadState('networkidle');
-  await hold(400);
-}
-await backToEvents({
-  events: async () => {
-    await mark('mode_blank', page.getByLabel('How do you go?'));
-    await choose(page.getByLabel('How do you go?'), input.edge_cases.travel_mode);
-  },
-});
-const release = page.getByRole('article', { name: 'Pollution you release' }).first();
-await scrollToEl(release);
-await mark('not_entered', release);
-await hold(2500);
-await backToEvents({
-  locality: async () => {
-    await mark('dwarka_pick', page.getByLabel('Locality'));
-    await choose(page.getByLabel('Locality'), input.edge_cases.far_locality);
-    await hold(800);
-  },
-});
-await page.evaluate(() => window.scrollTo({ top: 0 }));
-await hold(300);
-await mark('no_station', hero);
-await hold(3000);
-await stopClip();
+await chapter3();
 
 // Off camera: back to household A (Anand Vihar, walking, no time limit).
 await page.getByRole('link', { name: 'Household' }).first().click();
