@@ -97,3 +97,38 @@ jobs:
         run: make web-build
       - name: Lighthouse (accessibility >= 95)
         run: cd web && npx --yes @lhci/cli@0.15.1 autorun
+
+  docker:
+    name: Docker image builds and runs (no push)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build the image
+        run: docker build -t hawa-saathi:ci .
+      - name: Run it as the host would, on PORT=8080
+        run: >-
+          docker run -d --name hawa -p 8080:8080 -e PORT=8080 -e APP_ENV=production
+          -e SESSION_HMAC_KEY="$(openssl rand -hex 32)" hawa-saathi:ci
+      - name: Wait for /healthz
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/healthz; then exit 0; fi
+            sleep 2
+          done
+          docker logs hawa
+          exit 1
+      - name: Probe the running image
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz)" = 200
+          curl -fsS http://127.0.0.1:8080/v1/status | python3 -c "import json, sys; json.load(sys.stdin)"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/docs)" = 404
+          if curl -s -D - -o /dev/null http://127.0.0.1:8080/healthz | grep -qi '^server:'; then
+            echo "The image sends a Server header"
+            exit 1
+          fi
+          docker inspect --format '{{.Config.User}}' hawa-saathi:ci
+      - name: Stop the container
+        if: always()
+        run: docker rm -f hawa || true

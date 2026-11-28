@@ -417,3 +417,28 @@ def test_c02_push_step_6_fills_the_readme_badge_placeholder() -> None:
     for placeholder in replaced:
         assert placeholder in readme, placeholder
     assert "<OWNER>/<REPO>" in replaced
+
+
+def test_deploy01_ci_builds_runs_and_probes_the_image_without_pushing() -> None:
+    """Round 4b: CI builds the image, runs it on PORT=8080 and probes it; nothing is pushed."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    match = re.search(r"^  docker:\n(.*?)(?=^  [\w-]+:\n|\Z)", text, re.MULTILINE | re.DOTALL)
+    assert match, "no docker job"
+    job = match.group(1)
+    assert "runs-on: ubuntu-latest" in job
+    assert re.search(r"permissions:\n\s+contents: read", job)
+    assert "docker build" in job
+    assert "-e PORT=8080" in job
+    assert "-p 8080:8080" in job
+    probes = {
+        "/healthz returns 200": "/healthz",
+        "/v1/status is JSON": "json.load",
+        "/docs returns 404": "/docs",
+        "no Server header": "^server:",
+    }
+    for what, needle in probes.items():
+        assert needle in job, what
+    assert "404" in job
+    assert "= 200" in job
+    for forbidden in ("docker push", "docker login", "packages: write", "id-token"):
+        assert forbidden not in job, forbidden

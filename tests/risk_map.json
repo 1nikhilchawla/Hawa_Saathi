@@ -266,7 +266,8 @@
     "DEPLOY-01": {
       "tests": [
         "tests/test_tooling.py::test_deploy01_image_runs_uvicorn_as_non_root_on_port_with_a_healthcheck",
-        "tests/test_tooling.py::test_deploy02_deploy_doc_names_the_env_and_the_post_deploy_checks"
+        "tests/test_tooling.py::test_deploy02_deploy_doc_names_the_env_and_the_post_deploy_checks",
+        "tests/test_tooling.py::test_deploy01_ci_builds_runs_and_probes_the_image_without_pushing"
       ]
     },
     "E01": {
