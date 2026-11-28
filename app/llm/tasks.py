@@ -8,6 +8,7 @@ number: the model only picks IDs and writes a placeholder-only `message`.
 from __future__ import annotations
 
 import asyncio
+import copy
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -54,7 +55,7 @@ from app.planner import build_plan, match_station
 from app.retrieval.index import corpus, faq_disposition, faq_match, retrieve, topics
 from app.safety.gate import assess_safety, help_lines
 
-PROMPT_VERSION = "prompt-2026-11-22.1"
+PROMPT_VERSION = "prompt-2026-11-28.1"
 # Phrases whose numbers the family-facing message must carry (zero states live in the clauses).
 HEADLINE_PHRASES = frozenset({"compare_contact", "trip_saved", "meal_compare", "size_room"})
 ALIASES: Mapping[str, str] = {
@@ -67,6 +68,22 @@ ALIASES: Mapping[str, str] = {
     "obs_live": "obs.live",
     "cams_model": "cams.model",
 }
+
+
+def narrowed_schema(task: Task, enums: Mapping[str, Sequence[str]]) -> dict[str, Any]:
+    """The task's output schema with some enums cut down to what this one request offers.
+
+    The validators stay as they are; the narrower schema only stops the model from choosing an
+    ID the validators would reject anyway. An empty list leaves that enum unchanged.
+    """
+    out = copy.deepcopy(v.schema(task.value))
+    for field_name, values in enums.items():
+        if not values:
+            continue
+        node = out["properties"][field_name]
+        node.get("items", node)["enum"] = list(values)
+    return out
+
 
 # ---------------------------------------------------------------- request bodies
 
@@ -255,8 +272,13 @@ class AIService:
         partition: str,
         on_candidate: Callable[[dict[str, Any]], AIResult],
         fallback: Callable[[str], AIResult],
+        schema: dict[str, Any] | None = None,
     ) -> AIResult:
-        """Cache lookup, budget, one provider attempt, validation via `on_candidate`."""
+        """Cache lookup, budget, one provider attempt, validation via `on_candidate`.
+
+        `schema` narrows the task's output schema to this request (default: the full schema).
+        """
+        output_schema = schema if schema is not None else v.schema(task.value)
 
         async def compute() -> AIResult:
             """Run the provider once within the daily budget and validate its candidate."""
@@ -265,7 +287,7 @@ class AIService:
             async with self.semaphore:
                 self.dispatches += 1
                 candidate = await self.provider.generate(
-                    task, system_prompt(task), payload, v.schema(task.value)
+                    task, system_prompt(task), payload, output_schema
                 )
             if not candidate.ok or candidate.data is None:
                 failure = candidate.reason or "provider_failed"
@@ -376,16 +398,33 @@ class AIService:
         blocked = self._remote_allowed(body.consent)
         if blocked is not None:
             return fallback(blocked)
+        # AI-01: offer only the phrases of the requested focus (the live model picked emissions
+        # phrases for a time focus: `phrase_off_focus`), with each phrase's citations and the
+        # placeholders its message must carry, so every validator rule is answerable.
+        in_focus = v.EXPLAIN_FOCUS[body.focus]
+        offered = sorted(info.available & in_focus)
+        cited = {p: sorted(info.citation_map[p]) for p in offered}
         payload = {
             "focus_requested": body.focus,
-            "available_phrases": sorted(info.available),
-            "signalled_phrases": sorted(info.required),
+            "available_phrases": offered,
+            "signalled_phrases": sorted(info.required & in_focus),
+            "phrase_citations": cited,
+            "message_placeholders": {
+                p: sorted(info.phrase_placeholders[p]) for p in offered if p in HEADLINE_PHRASES
+            },
             "states": info.states,
             "fixed_events": list(plan.fixed_events),
             "language": language,
             "placeholders": sorted(info.placeholders),
-            "citation_aliases": sorted({c for cs in info.citation_map.values() for c in cs}),
         }
+        schema = narrowed_schema(
+            Task.EXPLAIN,
+            {
+                "focus": [body.focus],
+                "phrases": offered,
+                "citations": sorted({c for cs in cited.values() for c in cs}),
+            },
+        )
 
         def accept(data: dict[str, Any]) -> AIResult:
             """Validate a model candidate; any rule broken falls back to the template."""
@@ -412,7 +451,7 @@ class AIService:
                 **self._versions(),
             }
         )
-        return await self._call(Task.EXPLAIN, payload, key, partition, accept, fallback)
+        return await self._call(Task.EXPLAIN, payload, key, partition, accept, fallback, schema)
 
     # ---------------------------------------------------------- (c) ask
 
@@ -629,12 +668,25 @@ class AIService:
         blocked = self._remote_allowed(body.consent)
         if blocked is not None:
             return fallback(blocked)
+        # AI-01: each fact names the placeholders its clause needs in the message, and the schema
+        # offers only the clauses and facts supplied for this notice.
         payload = {
             "mode": "archive" if facts.replay else "latest",
-            "facts": [{"alias": f, "clause": c} for c, f in facts.available.items()],
+            "facts": [
+                {
+                    "alias": f,
+                    "clause": c,
+                    "placeholders": sorted(facts.clause_placeholders[c]),
+                }
+                for c, f in facts.available.items()
+            ],
             "language": language,
             "placeholders": sorted(facts.placeholders),
         }
+        schema = narrowed_schema(
+            Task.NOTICE,
+            {"clauses": list(facts.available), "facts": list(facts.available.values())},
+        )
 
         def accept(data: dict[str, Any]) -> AIResult:
             """Validate a model candidate; any rule broken falls back to the template."""
@@ -659,4 +711,4 @@ class AIService:
                 **self._versions(),
             }
         )
-        return await self._call(Task.NOTICE, payload, key, "public", accept, fallback)
+        return await self._call(Task.NOTICE, payload, key, "public", accept, fallback, schema)

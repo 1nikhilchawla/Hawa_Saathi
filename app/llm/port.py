@@ -53,9 +53,17 @@ SUFFIX: dict[Task, str] = {
         "Choose the explanation focus the family requested. Select clauses in a helpful order. "
         "Lead with what fits the fixed event. Explain exposure and emissions separately when both "
         "exist. Choose the unchanged or unknown clause when signalled. End with the available "
-        "limitation. Cite only the evidence aliases supporting your chosen clauses. Also write "
-        "`message`: one to three short sentences for this family in the selected language, using "
-        "only the placeholders supplied."
+        "limitation. Cite only the evidence aliases supporting your chosen clauses. "
+        "available_phrases already fit focus_requested: set `focus` to it, choose phrases only "
+        "from that list, keep every signalled phrase and end with limitation. `citations` are "
+        "exactly the aliases phrase_citations lists for your phrases. Also write `message`: one to "
+        "three short sentences for this family in the selected language. Put in it, as {name}, "
+        "every placeholder message_placeholders lists for your phrases, and no other. Use no "
+        "digits, links or URLs. When language is hi, write only Devanagari letters, with no Latin "
+        "letters even in abbreviations; when language is en, use English letters only. "
+        "Example (en): “Keep the fixed event as it is and do the errand at {best_window}: "
+        "{errand_delta} less outdoor contact.” Example (hi): “तय काम वैसा ही रखें और बाहर का काम "
+        "{best_window} पर करें: बाहर की हवा से {errand_delta} कम संपर्क।”"
     ),
     Task.ASK: (
         "Answer the question by selecting permitted claim clauses entailed by the supplied "
@@ -68,9 +76,20 @@ SUFFIX: dict[Task, str] = {
         "Draft a public resident-association notice by choosing a suitable headline, tone and "
         "order of available clauses. Include the historical label for replay, the date-scoped "
         "order if supplied, one feasible public action, and where residents can verify it. Cite "
-        "only fact aliases given to you. Do not imply a closure or blame households. Also write "
-        "`message`: a short notice for residents in the selected language, using only the "
-        "placeholders supplied."
+        "only fact aliases given to you. Do not imply a closure or blame households. In archive "
+        "mode put replay_label first. `facts` are exactly the aliases of your clauses. Always "
+        "include free_action and verify_notice; include scoped_direction whenever you include "
+        "order_asof and it is supplied, and station_distance with local_pm whenever it is "
+        "supplied. Also write `message`: a short notice for residents in the selected language. "
+        "Put in it, as {name}, every placeholder the supplied facts list for your clauses, and no "
+        "other. Use no digits, links or URLs. When language is hi, write only Devanagari letters, "
+        "with no Latin letters or Roman numerals: write GRAP as ग्रैप, CAQM as सीएक्यूएम, RWA as "
+        "आरडब्ल्यूए and NCR as एनसीआर. When language is en, use English letters only. "
+        "Example (en): “On the recorded day the station logged {local_pm} for {pm_period}. Read "
+        "the order of {order_date} and the direction of {scoped_date} ({scoped_window}), and "
+        "please burn nothing indoors.” Example (hi): “दर्ज दिन स्टेशन पर {pm_period} के लिए "
+        "{local_pm} दर्ज हुआ। {order_date} का आदेश और {scoped_date} की दिशा ({scoped_window}) "
+        "पढ़ें, और घर के अंदर कुछ भी न जलाएँ।”"
     ),
 }
 
@@ -201,7 +220,7 @@ class AnthropicProvider(_HttpProvider):
         }
         body = {
             "model": self.model,
-            "max_tokens": registry().int("max_output_tokens"),
+            "max_tokens": registry().int(f"max_output_tokens_{task.value}"),
             "system": system,
             "messages": [{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}],
             # Small JSON clause selections need no reasoning. Haiku 5.5 thinks by default and
@@ -244,7 +263,7 @@ class XAIProvider(_HttpProvider):
         headers = {"authorization": f"Bearer {self._key}", "content-type": "application/json"}
         body = {
             "model": self.model,
-            "max_tokens": registry().int("max_output_tokens"),
+            "max_tokens": registry().int(f"max_output_tokens_{task.value}"),
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},

@@ -2,11 +2,11 @@
 
 Paid, so it is opt-in: it runs only with `--yes-paid-calls` and a provider key in `.env` (checked
 by length, never printed). It builds the real `AIService` with `make_provider` and the repo's caps
-(`max_output_tokens`, `llm_deadline`, `daily_llm_calls`), sends one request per task (profile,
-explain, ask, notice) with a fresh cache, and stops after `MAX_CALLS`. It writes
-`docs/AI_LIVE_CHECK.md`: HTTP status, model, mode, reason, latency, tokens and the validator
-outcome per task. No key, header or personal text is written anywhere; the inputs are fixed
-example sentences.
+(per-task output caps, `llm_deadline`, `daily_llm_calls`), sends one request per row (profile,
+explain in English and Hindi, ask, notice in English and Hindi) with a fresh cache, and stops
+after `MAX_CALLS`. It prints a markdown table for `docs/AI_LIVE_CHECK.md` (HTTP status, model,
+mode, reason, latency, tokens and the validator outcome per row); the history there is kept.
+No key, header or personal text is written anywhere; the inputs are fixed example sentences.
 
 Usage: uv run python tools/ai_live_check.py --yes-paid-calls
 """
@@ -36,8 +36,7 @@ from app.llm.tasks import AIService, AskBody, ExplainBody, NoticeBody, ProfileBo
 from app.models import Consent, SafetyFlags  # noqa: E402
 from app.planner import demo_request  # noqa: E402
 
-MAX_CALLS = 4
-OUT = ROOT / "docs" / "AI_LIVE_CHECK.md"
+MAX_CALLS = 6
 YES = Consent(adult_managed=True, allow_remote=True)
 SAFE = SafetyFlags(
     burning_now="none",
@@ -115,6 +114,11 @@ async def run(wanted: set[str]) -> list[dict[str, object]]:
             revision=0,
         )
         explain = ExplainBody(plan_request=demo_request(), focus="time", consent=YES)
+        plan_hi = demo_request()
+        plan_hi = plan_hi.model_copy(
+            update={"context": plan_hi.context.model_copy(update={"language": "hi"})}
+        )
+        explain_hi = ExplainBody(plan_request=plan_hi, focus="time", consent=YES)
         ask = AskBody(
             question=ASK_TEXT,
             language="en",
@@ -124,19 +128,24 @@ async def run(wanted: set[str]) -> list[dict[str, object]]:
             safety=SAFE,
             ventilation="open",
         )
-        notice = NoticeBody(
-            as_of=RECORDED_DAY,
-            locality="anand_vihar",
-            language="hi",
-            consent=YES,
-            safety=SAFE,
-            ventilation="open",
-        )
+        notices = {
+            language: NoticeBody(
+                as_of=RECORDED_DAY,
+                locality="anand_vihar",
+                language=language,
+                consent=YES,
+                safety=SAFE,
+                ventilation="open",
+            )
+            for language in ("en", "hi")
+        }
         runs = [
             ("profile (Hinglish interpret)", service.profile(profile, "live-check-profile")),
-            ("explain", service.explain(explain, "live-check-explain")),
+            ("explain (English)", service.explain(explain, "live-check-explain")),
+            ("explain (Hindi)", service.explain(explain_hi, "live-check-explain-hi")),
             ("ask", service.ask(ask, "live-check-ask")),
-            ("notice (Hindi)", service.notice(notice, "live-check-notice")),
+            ("notice (English)", service.notice(notices["en"], "live-check-notice")),
+            ("notice (Hindi)", service.notice(notices["hi"], "live-check-notice-hi")),
         ]
         for name, pending in runs:
             if name.split()[0] not in wanted:
@@ -177,22 +186,22 @@ async def run(wanted: set[str]) -> list[dict[str, object]]:
 
 
 def write(rows: list[dict[str, object]]) -> None:
-    """Write docs/AI_LIVE_CHECK.md from the recorded rows."""
+    """Print one run's markdown table for docs/AI_LIVE_CHECK.md (the history there is kept)."""
     meta = rows[-1]
+    caps = ", ".join(
+        f"{task} {registry().int(f'max_output_tokens_{task}')}"
+        for task in ("profile", "explain", "ask", "notice")
+    )
     caps = (
-        f"`max_output_tokens` {registry().int('max_output_tokens')}, "
-        f"`llm_deadline` {registry().seconds('llm_deadline')} s, "
+        f"output tokens {caps}; `llm_deadline` {registry().seconds('llm_deadline')} s, "
         f"`daily_llm_calls` {registry().int('daily_llm_calls')}"
     )
     stamp = f"{datetime.now(UTC):%d %b %Y %H:%M} UTC"
     lines = [
-        "# AI live check (round 4, ALIGN-04)",
-        "",
         f"Run on {stamp} with `uv run python tools/ai_live_check.py --yes-paid-calls`: one real",
-        f"call per task through `AIService` → `make_provider` → the {meta['provider']} API,",
+        f"call per row through `AIService` → `make_provider` → the {meta['provider']} API,",
         f"version `{meta['version']}`, model `{meta['requested_model']}`, the repo's caps",
         f"({caps}) and a fresh cache. Provider calls made: **{meta['calls']}**.",
-        "No key, header or personal text is recorded; the inputs are fixed example sentences.",
         "",
         "| Task | HTTP | Model (served) | Mode | Reason | Latency ms | Tokens in / out "
         "| Validator |",
@@ -204,14 +213,16 @@ def write(rows: list[dict[str, object]]) -> None:
             f"| {r['task']} | {r['http']} | `{r['model']}` | {r['mode']} | {r['reason'] or '—'} | "
             f"{r['latency_ms']} | {tokens} | {r['validator']} |"
         )
-    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print("\n".join(lines))
     print(json.dumps(rows, indent=1))
 
 
 def main() -> None:
     """Parse the opt-in flag, run the check and write the report."""
     parser = argparse.ArgumentParser(description="One live call per AI task (paid, opt-in).")
-    parser.add_argument("--yes-paid-calls", action="store_true", help="confirm up to 4 paid calls")
+    parser.add_argument(
+        "--yes-paid-calls", action="store_true", help=f"confirm up to {MAX_CALLS} paid calls"
+    )
     parser.add_argument(
         "--tasks", default="profile,explain,ask,notice", help="comma-separated subset"
     )

@@ -1002,3 +1002,143 @@ def test_q03_the_shared_transport_declares_its_hooks_as_abstract_methods() -> No
         assert transport.__abstractmethods__ == frozenset()
     source = (ROOT / "app" / "llm" / "port.py").read_text(encoding="utf-8")
     assert "NotImplementedError" not in source
+
+
+# ---------------------------------------------------------------- AI-01 (round 4b)
+# The live check fell back on explain (`phrase_off_focus`) and the Hindi notice
+# (`message_script`). A request must carry everything a model needs to pass the validators,
+# so a fake model that follows the instructions using only the request it receives must pass.
+
+HINDI_WORD = "योजना"
+
+
+def obedient(build: Any) -> tuple[AIService, list[dict[str, Any]]]:
+    """A service whose fake Anthropic model answers each request with `build(payload, schema)`."""
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        payload = json.loads(body["messages"][0]["content"])
+        schema = body["output_config"]["format"]["schema"]
+        seen.append({"payload": payload, "schema": schema, "body": body})
+        candidate = build(payload, schema)
+        assert v.check_schema(candidate, schema) == []  # the answer fits the request's schema
+        return httpx.Response(200, json=envelope("anthropic", "ok", candidate))
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    impl = AnthropicProvider(client, "test-key", "m")
+    noon = datetime(2026, 11, 12, 7, 35, tzinfo=UTC)
+    svc = AIService(
+        impl, AICache(secret=b"k" * 32), today=lambda: date(2026, 11, 22), clock=lambda: noon
+    )
+    return svc, seen
+
+
+def obedient_message(language: str, placeholders: list[str]) -> str:
+    """A message in the requested script that holds exactly the required placeholders."""
+    word = HINDI_WORD if language == "hi" else "Plan"
+    end = "।" if language == "hi" else "."
+    return f"{word}: " + " ".join(f"{{{n}}}" for n in placeholders) + end
+
+
+def obedient_explain(payload: dict[str, Any], schema: dict[str, Any]) -> dict[str, Any]:
+    """Follow the explain instructions using only the request."""
+    offered = payload["available_phrases"]
+    phrases = [p for p in offered if p != "limitation"] + ["limitation"]
+    needed = sorted({n for p in phrases for n in payload["message_placeholders"].get(p, [])})
+    return {
+        "focus": payload["focus_requested"],
+        "phrases": phrases,
+        "style": "short",
+        "citations": sorted({c for p in phrases for c in payload["phrase_citations"][p]}),
+        "message": obedient_message(payload["language"], needed),
+    }
+
+
+def obedient_notice(payload: dict[str, Any], schema: dict[str, Any]) -> dict[str, Any]:
+    """Follow the notice instructions using only the request: every supplied fact, in order."""
+    facts = payload["facts"]
+    needed = sorted({n for f in facts for n in f["placeholders"]})
+    return {
+        "audience": "rwa",
+        "headline": schema["properties"]["headline"]["enum"][0],
+        "clauses": [f["clause"] for f in facts],
+        "facts": [f["alias"] for f in facts],
+        "tone": "neighbourly",
+        "message": obedient_message(payload["language"], needed),
+    }
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+@pytest.mark.parametrize("focus", sorted(v.EXPLAIN_FOCUS))
+async def test_ai01_an_obedient_model_passes_explain_for_every_focus_and_language(
+    focus: str, language: str
+) -> None:
+    request = demo_request()
+    request = request.model_copy(
+        update={"context": request.context.model_copy(update={"language": language})}
+    )
+    svc, seen = obedient(obedient_explain)
+    result = await svc.explain(explain_body(focus, request=request), "s1")
+    assert (result.mode, result.reason) == ("model", None)
+    payload, schema = seen[0]["payload"], seen[0]["schema"]
+    # Only phrases of the requested focus are offered, by the payload and by the schema.
+    assert set(payload["available_phrases"]) <= v.EXPLAIN_FOCUS[focus]
+    assert schema["properties"]["focus"]["enum"] == [focus]
+    assert sorted(schema["properties"]["phrases"]["items"]["enum"]) == sorted(
+        payload["available_phrases"]
+    )
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+@pytest.mark.parametrize("locality", ["anand_vihar", "dwarka_sector_21"])
+async def test_ai01_an_obedient_model_passes_the_notice_in_both_languages(
+    locality: str, language: str
+) -> None:
+    svc, seen = obedient(obedient_notice)
+    body = NoticeBody(
+        as_of=date(2026, 11, 12),
+        locality=locality,
+        language=language,
+        consent=YES,
+        safety=SAFE,
+        ventilation="open",
+    )
+    result = await svc.notice(body, "s1")
+    assert (result.mode, result.reason) == ("model", None)
+    schema = seen[0]["schema"]
+    offered = [f["clause"] for f in seen[0]["payload"]["facts"]]
+    assert schema["properties"]["clauses"]["items"]["enum"] == offered
+
+
+EXAMPLE = re.compile(r"Example \((en|hi)\): “([^”]+)”")
+
+
+@pytest.mark.parametrize("task", [Task.EXPLAIN, Task.NOTICE])
+def test_ai01_prompts_require_devanagari_for_hindi_and_their_examples_pass(task: Task) -> None:
+    prompt = system_prompt(task)
+    assert "Devanagari" in prompt
+    assert "no Latin letters" in prompt
+    examples = dict(EXAMPLE.findall(prompt))
+    assert set(examples) == {"en", "hi"}
+    for language, message in examples.items():
+        names = v.PLACEHOLDER.findall(message)
+        assert v.check_message(message, language, names, names, v.notice_deny()) is None, message
+
+
+@pytest.mark.parametrize(
+    ("task", "cap"), [("profile", 384), ("explain", 640), ("ask", 384), ("notice", 768)]
+)
+async def test_ai01_each_task_sends_its_own_output_cap(task: str, cap: int) -> None:
+    from app.config import registry
+
+    assert registry().int(f"max_output_tokens_{task}") == cap
+    svc, rec = service([])
+    calls = {
+        "profile": lambda: svc.profile(profile_body("School ki chhutti fixed hai"), "s1"),
+        "explain": lambda: svc.explain(explain_body(), "s1"),
+        "ask": lambda: svc.ask(ask_body("Do houseplants clean smoke?", YES), "s1"),
+        "notice": lambda: svc.notice(notice_body(date(2026, 11, 12), YES), "s1"),
+    }
+    await calls[task]()
+    assert json.loads(rec.requests[0].content)["max_tokens"] == cap

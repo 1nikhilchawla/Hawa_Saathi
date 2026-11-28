@@ -116,6 +116,14 @@
         "web/src/components/components.test.tsx::is an assertive alert whose instruction heading takes focus, with a white tel: call button"
       ]
     },
+    "AI-01": {
+      "tests": [
+        "tests/test_ai.py::test_ai01_an_obedient_model_passes_explain_for_every_focus_and_language",
+        "tests/test_ai.py::test_ai01_an_obedient_model_passes_the_notice_in_both_languages",
+        "tests/test_ai.py::test_ai01_each_task_sends_its_own_output_cap",
+        "tests/test_ai.py::test_ai01_prompts_require_devanagari_for_hindi_and_their_examples_pass"
+      ]
+    },
     "ALIGN-01": {
       "tests": [
         "tests/test_ai.py::test_align01_the_30_oct_direction_resolves_only_inside_its_window",

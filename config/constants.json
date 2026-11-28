@@ -1,5 +1,5 @@
 {
-  "version": "constants-2026-11-22.1",
+  "version": "constants-2026-11-28.1",
   "entries": [
     {"name": "tsf_baseline_pm", "value": "8.1", "unit": "g PM2.5/kg fuel", "range": ["3.7", "12.5"], "range_kind": "mean±1 SD clipped at 0", "source_id": "ef.meal", "year": 2021, "applies_to": "traditional solid-fuel stove", "locator": "§3.2"},
     {"name": "tsf_baseline_sd", "value": "4.4", "unit": "g PM2.5/kg fuel", "range": null, "range_kind": "not supplied", "source_id": "ef.meal", "year": 2021, "applies_to": "sensitivity input (reported SD)", "locator": "§3.2"},
@@ -42,7 +42,10 @@
     {"name": "read_rate_ip", "value": "300", "unit": "per min/address", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: other requests from one client address", "locator": null},
     {"name": "llm_concurrency", "value": "2", "unit": "global", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: simultaneous provider calls", "locator": null},
     {"name": "daily_llm_calls", "value": "40", "unit": "per day", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: provider calls per day", "locator": null},
-    {"name": "max_output_tokens", "value": "384", "unit": "tokens", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: provider output tokens per call", "locator": null},
+    {"name": "max_output_tokens_profile", "value": "384", "unit": "tokens", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: provider output tokens per profile call", "locator": null},
+    {"name": "max_output_tokens_explain", "value": "640", "unit": "tokens", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: provider output tokens per explain call (a Devanagari message costs more tokens)", "locator": null},
+    {"name": "max_output_tokens_ask", "value": "384", "unit": "tokens", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: provider output tokens per ask call", "locator": null},
+    {"name": "max_output_tokens_notice", "value": "768", "unit": "tokens", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: provider output tokens per notice call (a Devanagari notice used 270 of 384)", "locator": null},
     {"name": "llm_deadline", "value": "5", "unit": "s", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: one paid attempt", "locator": null},
     {"name": "upstream_deadline", "value": "3", "unit": "s", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: data GET total", "locator": null},
     {"name": "connect_timeout", "value": "1", "unit": "s", "range": null, "range_kind": "not supplied", "source_id": "contract.build", "year": 2026, "applies_to": "max: data GET connect", "locator": null},
