@@ -395,7 +395,7 @@
    },
    {
     "direction": "none",
-    "display": "22 Nov 2026",
+    "display": "28 Nov 2026",
     "evidence_kind": "archived observation",
     "format": "date",
     "id": "order.checked",
@@ -405,7 +405,7 @@
     "source_id": "contract.build",
     "uncertainty": "unc.none",
     "unit": "date",
-    "value": "2026-11-22",
+    "value": "2026-11-28",
     "year": 2026
    },
    {
@@ -540,7 +540,7 @@
     "source_ids": [
      "order.oct30"
     ],
-    "text": "An earlier direction (30 Oct 2026, for 5–20 Nov) also stays in force; read the signed order for what it covers."
+    "text": "The direction of 30 Oct 2026 also stays in force for 5–20 Nov: dust-raising demolition and outdoor construction are restricted across NCR, except exempted projects, and government and private offices in Delhi and nearby districts work with up to half their staff in person."
    },
    {
     "lang": "en",
@@ -717,7 +717,7 @@
     "I",
     "II"
    ],
-   "last_verified": "2026-11-22",
+   "last_verified": "2026-11-28",
    "order_ids": [
     "order.invoke"
    ],
@@ -758,7 +758,7 @@
     },
     {
      "direction": "none",
-     "display": "22 Nov 2026",
+     "display": "28 Nov 2026",
      "evidence_kind": "archived observation",
      "format": "date",
      "id": "order.checked",
@@ -768,7 +768,7 @@
      "source_id": "contract.build",
      "uncertainty": "unc.none",
      "unit": "date",
-     "value": "2026-11-22",
+     "value": "2026-11-28",
      "year": 2026
     },
     {
@@ -1549,7 +1549,7 @@
    },
    {
     "direction": "none",
-    "display": "22 Nov 2026",
+    "display": "28 Nov 2026",
     "evidence_kind": "archived observation",
     "format": "date",
     "id": "order.checked",
@@ -1559,7 +1559,7 @@
     "source_id": "contract.build",
     "uncertainty": "unc.none",
     "unit": "date",
-    "value": "2026-11-22",
+    "value": "2026-11-28",
     "year": 2026
    },
    {
@@ -1718,7 +1718,7 @@
     "I",
     "II"
    ],
-   "last_verified": "2026-11-22",
+   "last_verified": "2026-11-28",
    "order_ids": [
     "order.invoke"
    ],
@@ -1759,7 +1759,7 @@
     },
     {
      "direction": "none",
-     "display": "22 Nov 2026",
+     "display": "28 Nov 2026",
      "evidence_kind": "archived observation",
      "format": "date",
      "id": "order.checked",
@@ -1769,7 +1769,7 @@
      "source_id": "contract.build",
      "uncertainty": "unc.none",
      "unit": "date",
-     "value": "2026-11-22",
+     "value": "2026-11-28",
      "year": 2026
     },
     {
@@ -2838,7 +2838,7 @@
    },
    {
     "direction": "none",
-    "display": "22 Nov 2026",
+    "display": "28 Nov 2026",
     "evidence_kind": "archived observation",
     "format": "date",
     "id": "order.checked",
@@ -2848,7 +2848,7 @@
     "source_id": "contract.build",
     "uncertainty": "unc.none",
     "unit": "date",
-    "value": "2026-11-22",
+    "value": "2026-11-28",
     "year": 2026
    },
    {

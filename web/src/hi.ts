@@ -34,8 +34,8 @@ export const HI: Record<string, string> = {
   'All sources, hashes and missing hours': 'सभी स्रोत, हैश और छूटे घंटे',
   'An adult manages this household profile': 'इस घर की जानकारी एक वयस्क संभालते हैं',
   'An errand that can move': 'बाहर का एक काम जिसका समय बदल सकता है',
-  'An earlier direction ({date}, for {window}) also stays in force; read the signed order for what it covers.':
-    'एक पहले का निर्देश ({date}, {window} के लिए) भी लागू रहता है; यह किस पर लागू है, यह हस्ताक्षरित आदेश में पढ़ें।',
+  'The direction of {date} also stays in force for {window}: dust-raising demolition and outdoor construction are restricted across NCR, except exempted projects, and government and private offices in Delhi and nearby districts work with up to half their staff in person.':
+    '{date} का निर्देश भी {window} तक लागू रहता है: पूरे NCR में धूल उड़ाने वाली तोड़फोड़ और बाहर के निर्माण कार्य पर रोक है (छूट वाली परियोजनाओं को छोड़कर), और दिल्ली व आसपास के ज़िलों में सरकारी और निजी दफ़्तर अधिकतम आधे कर्मचारियों को दफ़्तर बुलाते हैं।',
   'Angithi / charcoal': 'अंगीठी / कोयला',
   'Answer it on Household. Time, exercise and window advice wait until then.':
     'इसका जवाब घर वाले पेज पर दें। तब तक समय, व्यायाम और खिड़की की सलाह रुकी है।',

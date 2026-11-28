@@ -275,6 +275,12 @@
         "tests/test_tooling.py::test_deploy01_ci_builds_runs_and_probes_the_image_without_pushing"
       ]
     },
+    "DOC-01": {
+      "tests": [
+        "tests/test_ai.py::test_doc01_the_retained_direction_is_sourced_to_the_signed_17_nov_order",
+        "tests/test_ai.py::test_align01_the_notice_names_the_retained_direction_inside_its_window"
+      ]
+    },
     "E01": {
       "tests": [
         "web/e2e/main.spec.ts::E01 onboarding, example household, receipts, constraint, pin, swaps, RWA, emergency exit and offline return"

@@ -247,8 +247,8 @@
         "scoped_date",
         "scoped_window"
       ],
-      "en": "An earlier direction ({scoped_date}, for {scoped_window}) also stays in force; read the signed order for what it covers.",
-      "hi": "एक पहले का निर्देश ({scoped_date}, {scoped_window} के लिए) भी लागू रहता है; यह किस पर लागू है, यह हस्ताक्षरित आदेश में पढ़ें।"
+      "en": "The direction of {scoped_date} also stays in force for {scoped_window}: dust-raising demolition and outdoor construction are restricted across NCR, except exempted projects, and government and private offices in Delhi and nearby districts work with up to half their staff in person.",
+      "hi": "{scoped_date} का निर्देश भी {scoped_window} तक लागू रहता है: पूरे NCR में धूल उड़ाने वाली तोड़फोड़ और बाहर के निर्माण कार्य पर रोक है (छूट वाली परियोजनाओं को छोड़कर), और दिल्ली व आसपास के ज़िलों में सरकारी और निजी दफ़्तर अधिकतम आधे कर्मचारियों को दफ़्तर बुलाते हैं।"
     },
     "local_pm": {
       "fact": "pm_f",

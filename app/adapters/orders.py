@@ -69,8 +69,8 @@ SCOPED_DIRECTION = "scoped_direction"
 def _scoped_slots(events: Iterable[OrderEvent]) -> tuple[Slot, ...]:
     """Date slots for a time-bounded direction in force on the day (e.g. the 30 Oct direction).
 
-    Only its issue date and window are shown: the build has not read its contents, so the line
-    points to the signed order instead of describing what it covers.
+    The slots carry its issue date and window. What it covers (construction and office
+    attendance) is copy taken from para 5 of the signed 17 Nov 2026 order, cited by its source.
     """
     slots: list[Slot] = []
     for event in events:

@@ -548,12 +548,14 @@ def test_r27_stage_is_never_inferred_from_aqi() -> None:
 
 
 def test_d03_latest_mode_needs_a_check_within_24_hours() -> None:
-    noon = datetime(2026, 11, 22, 12, tzinfo=UTC)
-    fresh = resolve_order("delhi_ncr", date(2026, 11, 22), now=noon)
-    stale = resolve_order("delhi_ncr", date(2026, 11, 24), now=noon + timedelta(days=2))
+    # The latest order's own check date (the 17 Nov order was re-read on 28 Nov 2026, DOC-01).
+    checked = max(o.checked_at for o in load_orders() if o.jurisdiction == "delhi_ncr")
+    noon = datetime(checked.year, checked.month, checked.day, 12, tzinfo=UTC)
+    fresh = resolve_order("delhi_ncr", checked, now=noon)
+    stale = resolve_order("delhi_ncr", checked + timedelta(days=2), now=noon + timedelta(days=2))
     assert fresh.verified_recently is True
     assert stale.verified_recently is False
-    assert stale.last_verified == date(2026, 11, 22)
+    assert stale.last_verified == checked
 
 
 def test_r27_fixture_orders_keep_jurisdictions_apart() -> None:

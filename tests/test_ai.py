@@ -13,7 +13,7 @@ import pytest
 
 from app.adapters.archive import load_archive
 from app.conditions import replay_hour
-from app.config import DEFAULT_ANTHROPIC_VERSION, ROOT, load_settings
+from app.config import DEFAULT_ANTHROPIC_VERSION, ROOT, load_json, load_settings
 from app.llm import validate as v
 from app.llm.cache import AICache
 from app.llm.port import (
@@ -524,9 +524,12 @@ def test_f8_a_model_notice_cannot_drop_the_station_distance() -> None:
     assert v.check_notice(lonely, facts, True) == "distance_without_reading"
 
 
+# DOC-01: the two measures as para 5 of the signed 17 Nov 2026 CAQM order states them.
 SCOPED_LINE = (
-    "An earlier direction (30 Oct 2026, for 5–20 Nov) also stays in force; "
-    "read the signed order for what it covers."
+    "The direction of 30 Oct 2026 also stays in force for 5–20 Nov: dust-raising demolition "
+    "and outdoor construction are restricted across NCR, except exempted projects, and "
+    "government and private offices in Delhi and nearby districts work with up to half "
+    "their staff in person."
 )
 
 
@@ -1142,3 +1145,13 @@ async def test_ai01_each_task_sends_its_own_output_cap(task: str, cap: int) -> N
     }
     await calls[task]()
     assert json.loads(rec.requests[0].content)["max_tokens"] == cap
+
+
+def test_doc01_the_retained_direction_is_sourced_to_the_signed_17_nov_order() -> None:
+    """DOC-01: both orders cite the caqm.nic.in PDF read on 28 Nov 2026, by paragraph."""
+    sources = {s["id"]: s for s in load_json("sources.json")["sources"]}
+    for sid in ("order.revoke", "order.oct30"):
+        assert sources[sid]["url"].startswith("https://caqm.nic.in/FileUploadDomain/"), sid
+        assert sources[sid]["retrieved_on"] == "2026-11-28", sid
+        assert "para 5" in sources[sid]["locator"], sid
+    assert "not read" in sources["order.oct30"]["locator"]  # the 30 Oct order itself

@@ -738,7 +738,7 @@ function OrderStrip({ plan, onOpen }: { plan: Plan; onOpen: Opener }) {
       {scopedDate && scopedWindow ? (
         <p className="order-strip__scoped">
           <Tx
-            text="An earlier direction ({date}, for {window}) also stays in force; read the signed order for what it covers."
+            text="The direction of {date} also stays in force for {window}: dust-raising demolition and outdoor construction are restricted across NCR, except exempted projects, and government and private offices in Delhi and nearby districts work with up to half their staff in person."
             parts={{ date: <SlotValue slot={scopedDate} />, window: <SlotValue slot={scopedWindow} /> }}
           />{' '}
           <SourcePill id={scopedDate.source_id} onOpen={onOpen} />

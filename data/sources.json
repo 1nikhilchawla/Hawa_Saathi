@@ -139,11 +139,11 @@
     },
     {
       "id": "order.revoke",
-      "publisher": "Commission for Air Quality Management (CAQM), enclosed in Delhi Directorate of Education circular",
+      "publisher": "Commission for Air Quality Management (CAQM)",
       "year": 2026,
-      "url": "https://edudel.nic.in/mis/misadmin/frmCircular_pdf_File.aspx?id=01000000C12CD5E97758543229288BFF4F21FD3AE4C16B2967E0E43FBF163EBC595C2C37C9B7AF4F5F70B31011E2F562FCC9CA38",
-      "locator": "GRAP order issued 2026-11-17 revoking Stage III; paragraphs 5–7 retain the 30 Oct direction",
-      "retrieved_on": null,
+      "url": "https://caqm.nic.in/FileUploadDomain/WebsiteDocument/GRAP/GRAP%20Orders/b91570de-8cc1-4735-8879-28f2bc1550f2.pdf",
+      "locator": "GRAP order dated 2026-11-17 revoking Stage III (signed PDF on caqm.nic.in, read 2026-11-28): para 5 keeps the 30 Oct order in force for 5–20 Nov, para 6 keeps sites under specific closure orders shut, para 7 keeps Stages I and II invoked",
+      "retrieved_on": "2026-11-28",
       "jurisdiction": "delhi_ncr"
     },
     {
@@ -159,9 +159,9 @@
       "id": "order.oct30",
       "publisher": "Commission for Air Quality Management (CAQM)",
       "year": 2026,
-      "url": "https://edudel.nic.in/mis/misadmin/frmCircular_pdf_File.aspx?id=01000000C12CD5E97758543229288BFF4F21FD3AE4C16B2967E0E43FBF163EBC595C2C37C9B7AF4F5F70B31011E2F562FCC9CA38",
-      "locator": "direction of 2026-10-30 (5–20 Nov), as retained by paragraphs 5–7 of the 17 Nov order; details not read",
-      "retrieved_on": null,
+      "url": "https://caqm.nic.in/FileUploadDomain/WebsiteDocument/GRAP/GRAP%20Orders/b91570de-8cc1-4735-8879-28f2bc1550f2.pdf",
+      "locator": "direction of 2026-10-30 for 5–20 Nov as described in para 5 of the signed CAQM order of 2026-11-17: dust-generating demolition and outdoor construction restricted in all NCR barring exempted projects, and government and private offices in Delhi and nearby districts with up to 50% of staff attending physically (its paras 6(i) and 6(ii)); the 30 Oct order itself was not read",
+      "retrieved_on": "2026-11-28",
       "jurisdiction": "delhi_ncr"
     },
     {
