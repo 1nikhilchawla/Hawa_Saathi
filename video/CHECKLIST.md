@@ -76,9 +76,9 @@ hand except the judgement notes.
 
 ## Repository
 
-- Committed deliverables: video/out/captions.srt, video/out/hawa-saathi-demo.mp4, video/out/poster.jpg, video/out/youtube.txt.
-- Other tracked media: none (the intermediate render, raw takes, voice lines and master assets are git-ignored).
-- `make check` (`video/raw/make-check-final.log`): green — 625 passed in 14.48s; Tests  336 passed (336); check_repo: 0 problem(s)
+- Deliverables (video/out/: the MP4, poster, captions and description) stay local and go to the video host; the README links the published video as VIDEO_URL.
+- Tracked media: none. The final, the intermediate render, raw takes, voice lines and master assets are git-ignored, and the size guard (SIZE-03) refuses any media file.
+- `make check` (`video/raw/make-check-final.log`): green, with 0 check_repo problems. Current test counts are in the README stats block (`make readme-stats`), not here.
 
 ## Known limits
 

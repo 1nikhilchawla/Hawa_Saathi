@@ -899,6 +899,12 @@
         "tests/test_tooling.py::test_size03_the_size_guard_has_no_exemptions",
         "tests/test_tooling.py::test_size03_ci_fails_when_the_packed_history_is_over_its_limit"
       ]
+    },
+    "FINAL-DOC-02": {
+      "tests": [
+        "tests/test_tooling.py::test_doc02_the_readme_counts_are_generated_and_a_stale_count_fails",
+        "tests/test_tooling.py::test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead"
+      ]
     }
   }
 }

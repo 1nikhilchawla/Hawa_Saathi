@@ -9,7 +9,11 @@ Checks, without network access:
     every risk and acceptance ID);
   * no TODO/FIXME/XXX markers in authored files;
   * `web/src/fixtures/server.json` equals what the server produces today (`--write-fixtures`
-    regenerates it), so UI tests never run on hand-made numbers.
+    regenerates it), so UI tests never run on hand-made numbers;
+  * DOC-02: the README stats block equals the collected pytest/Vitest/Playwright and risk-map
+    counts (`--write-readme-stats`, i.e. `make readme-stats`, rewrites it), no count is written
+    by hand elsewhere in the README or in video/CHECKLIST.md, every relative README link
+    resolves, and the README opens with LIVE_URL and VIDEO_URL.
 
 Exit status 0 when all checks pass; otherwise prints each failure and exits 1.
 """
@@ -20,10 +24,14 @@ import argparse
 import ast
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT_FILES = {ROOT / "tools" / "check_archive.py", ROOT / "docs" / "SPEC.md"}
@@ -65,7 +73,7 @@ ROUND4_IDS = [
     "VIDEO-01",
 ]
 # Final-audit findings (reports/EVALUATION_FINAL.md), prefixed because round 4 reused some IDs.
-FINAL_IDS = ["FINAL-SIZE-01", "FINAL-SIZE-02", "FINAL-SIZE-03"]
+FINAL_IDS = ["FINAL-SIZE-01", "FINAL-SIZE-02", "FINAL-SIZE-03", "FINAL-DOC-02"]
 REQUIRED_IDS = (
     [f"R{i:02d}" for i in range(1, 37)]
     + [f"D0{i}" for i in range(1, 4)]
@@ -193,8 +201,8 @@ def check_sources() -> list[str]:
     return [f"{where}: unknown source_id {sid}" for where, sid in refs if sid not in known]
 
 
-def _collected_pytest_ids() -> set[str]:
-    """Return node IDs that pytest actually collects."""
+def _pytest_collect_output() -> str:
+    """The `pytest --collect-only -q` listing (one node ID per line)."""
     result = subprocess.run(
         [
             sys.executable,
@@ -212,7 +220,13 @@ def _collected_pytest_ids() -> set[str]:
         text=True,
         check=False,
     )
-    ids = {line.strip().replace("\\", "/") for line in result.stdout.splitlines() if "::" in line}
+    return result.stdout
+
+
+def _collected_pytest_ids() -> set[str]:
+    """Return node IDs that pytest actually collects."""
+    lines = _pytest_collect_output().splitlines()
+    ids = {line.strip().replace("\\", "/") for line in lines if "::" in line}
     return {i.split("[")[0] for i in ids} | ids
 
 
@@ -362,15 +376,218 @@ def check_fixtures() -> list[str]:
     return []
 
 
+# ---------------------------------------------------------------- DOC-02 README accuracy
+
+STATS_START = "<!-- stats:start (written by `make readme-stats`; do not edit by hand) -->"
+STATS_END = "<!-- stats:end -->"
+VIDEO_PENDING = "not published yet"
+README_LINK = re.compile(r"\]\(([^)\s]+)\)")
+README_AUTOLINK = re.compile(r"<(https?://[^>\s]+)>")
+HAND_COUNT = re.compile(r"\b(?:pytest|Vitest|Playwright) \d+\b|\brisk map of \d+\b")
+CHECKLIST_COUNT = re.compile(r"\b\d+ passed\b")
+VIDEO_HOST = re.compile(r"https://(?:www\.)?(?:youtube\.com|youtu\.be|drive\.google\.com)/\S+")
+MEDIA_SUFFIXES = (".mp4", ".mov", ".webm", ".wav", ".mp3", ".mkv")
+
+
+class Counts(TypedDict):
+    """Tests per file for each suite, and the number of risk-map IDs."""
+
+    pytest: dict[str, int]
+    vitest: dict[str, int]
+    playwright: dict[str, int]
+    risk_ids: int
+
+
+def count_pytest(collected: str) -> dict[str, int]:
+    """Collected pytest items per test file, from `pytest --collect-only -q` output."""
+    files = [
+        line.strip().replace("\\", "/").split("::")[0].rsplit("/", 1)[-1]
+        for line in collected.splitlines()
+        if "::" in line
+    ]
+    return dict(Counter(files))
+
+
+def count_vitest(report: dict[str, object]) -> dict[str, int]:
+    """Vitest tests per file, from its JSON reporter (`.each` cases counted one by one)."""
+    results = report["testResults"]
+    if not isinstance(results, list):
+        raise TypeError("the Vitest JSON report has no testResults list")
+    return {
+        str(r["name"]).replace("\\", "/").rsplit("/", 1)[-1]: len(r["assertionResults"])
+        for r in results
+    }
+
+
+def count_playwright(listing: str) -> dict[str, int]:
+    """Playwright tests per spec file, from `playwright test --list` output."""
+    line = re.compile(r"^\s+(?:\[[^\]]+\] › )?([\w.-]+\.spec\.ts):\d+:\d+ › ", re.MULTILINE)
+    return dict(Counter(line.findall(listing)))
+
+
+def _node_tool(*args: str) -> str:
+    """Run a Node tool from web/node_modules (fixed arguments only) and return its stdout."""
+    node = shutil.which("node")
+    if node is None:
+        raise RuntimeError("node is not on PATH (needed to count Vitest and Playwright tests)")
+    result = subprocess.run(  # noqa: S603
+        [node, *args],
+        cwd=ROOT / "web",
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    return result.stdout
+
+
+def collect_counts() -> Counts:
+    """Count every suite the way it runs: pytest collection, a Vitest run, a Playwright list."""
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder) / "vitest.json"
+        vitest = "node_modules/vitest/vitest.mjs"
+        _node_tool(vitest, "run", "--reporter=json", f"--outputFile={out}")
+        report = json.loads(out.read_text(encoding="utf-8"))
+    listing = _node_tool("node_modules/@playwright/test/cli.js", "test", "--list")
+    risk = json.loads((ROOT / "tests" / "risk_map.json").read_text(encoding="utf-8"))
+    return {
+        "pytest": count_pytest(_pytest_collect_output()),
+        "vitest": count_vitest(report),
+        "playwright": count_playwright(listing),
+        "risk_ids": len(risk["map"]),
+    }
+
+
+def stats_block(counts: Counts, day: str) -> str:
+    """The README stats block body: totals, then one row per test file."""
+    suites = (("pytest", "collected"), ("Vitest", "run"), ("Playwright", "listed"))
+    pytest_total, vitest_total, playwright_total = (
+        f"**{name} {sum(counts[name.lower()].values())}** {how}"  # type: ignore[literal-required]
+        for name, how in suites
+    )
+    rows = [
+        f"| {name} | `{file}` | {n} |"
+        for name, _how in suites
+        for file, n in sorted(
+            counts[name.lower()].items(),  # type: ignore[literal-required]
+            key=lambda item: (-item[1], item[0]),
+        )
+    ]
+    return (
+        f"Counted on {day} by `make readme-stats`: {pytest_total}, {vitest_total},\n"
+        f"{playwright_total}; the risk map in [`tests/risk_map.json`](tests/risk_map.json)"
+        f" holds **{counts['risk_ids']} IDs**.\n\n"
+        "| Suite | File | Tests |\n|---|---|---:|\n" + "\n".join(rows) + "\n"
+    )
+
+
+def write_readme_stats(counts: Counts, day: str) -> None:
+    """Rewrite only the marked stats block of the README."""
+    path = ROOT / "README.md"
+    text = path.read_text(encoding="utf-8")
+    head, rest = text.split(STATS_START + "\n", 1)
+    _old, tail = rest.split(STATS_END, 1)
+    block = stats_block(counts, day)
+    path.write_text(
+        f"{head}{STATS_START}\n{block}{STATS_END}{tail}", encoding="utf-8", newline="\n"
+    )
+
+
+def check_readme_stats(counts: Counts | None = None) -> list[str]:
+    """The stats block matches the collected counts; no count is written by hand elsewhere."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    if STATS_START + "\n" not in text or STATS_END not in text:
+        return ["README.md: no stats block (add the markers, then run `make readme-stats`)"]
+    current = text.split(STATS_START + "\n", 1)[1].split(STATS_END, 1)[0]
+    day = re.search(r"^Counted on (\d{4}-\d{2}-\d{2}) ", current)
+    problems = []
+    if day is None or stats_block(counts or collect_counts(), day.group(1)) != current:
+        problems.append(
+            "README.md: the stats block disagrees with the collected counts "
+            "(run `make readme-stats`)"
+        )
+    inside = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if line in (STATS_START, STATS_END):
+            inside = line == STATS_START
+            continue
+        for match in [] if inside else HAND_COUNT.finditer(line):
+            problems.append(
+                f"README.md:{number}: hand-written test count outside the stats block: "
+                f"{match.group(0)}"
+            )
+    checklist = ROOT / "video" / "CHECKLIST.md"
+    lines = checklist.read_text(encoding="utf-8").splitlines() if checklist.exists() else []
+    for number, line in enumerate(lines, 1):
+        for match in CHECKLIST_COUNT.finditer(line):
+            problems.append(
+                f"video/CHECKLIST.md:{number}: test count (keep counts in the README stats "
+                f"block): {match.group(0)}"
+            )
+    return problems
+
+
+def _heading_slug(heading: str) -> str:
+    """GitHub's anchor for a heading: lower case, punctuation dropped, spaces to hyphens."""
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+
+
+def check_readme_links() -> list[str]:
+    """Every relative README link resolves offline: files exist and anchors name a heading."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    headings = {_heading_slug(h) for h in re.findall(r"^#+\s+(.+)$", text, re.MULTILINE)}
+    problems = []
+    for target in dict.fromkeys(README_LINK.findall(text)):
+        if target.startswith(("http://", "https://", "mailto:")):
+            continue
+        if target.startswith("#"):
+            if target[1:] not in headings:
+                problems.append(f"README.md: no heading for {target}")
+        elif not (ROOT / target.split("#")[0]).exists():
+            problems.append(f"README.md: broken link {target.split('#')[0]}")
+    return problems
+
+
+def external_readme_links() -> list[str]:
+    """The README's web links, for a manual 2xx check (no network access here)."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    links = [t for t in README_LINK.findall(text) if t.startswith(("http://", "https://"))]
+    return sorted(set(links) | set(README_AUTOLINK.findall(text)))
+
+
+def check_readme_urls() -> list[str]:
+    """The README opens with LIVE_URL and VIDEO_URL and links no video file."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    top = text.splitlines()[:8]
+    live = next((line for line in top if line.startswith("**LIVE_URL:**")), "")
+    video = next((line for line in top if line.startswith("**VIDEO_URL:**")), "")
+    problems = []
+    if not README_AUTOLINK.search(live) or "https://" not in live:
+        problems.append("README.md: LIVE_URL (an https link) must open the README")
+    if not (VIDEO_HOST.search(video) or VIDEO_PENDING in video):
+        problems.append(
+            "README.md: VIDEO_URL must be an unlisted YouTube or Drive link, or say "
+            f'"{VIDEO_PENDING}"'
+        )
+    for target in dict.fromkeys(README_LINK.findall(text)):
+        if target.split("#")[0].split("?")[0].lower().endswith(MEDIA_SUFFIXES):
+            problems.append(f"README.md: links a video file in the repository: {target}")
+    return problems
+
+
 def main() -> int:
     """Run every check and print a summary."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-complete", action="store_true")
     parser.add_argument("--write-fixtures", action="store_true")
+    parser.add_argument("--write-readme-stats", action="store_true")
     args = parser.parse_args()
     if args.write_fixtures:
         FIXTURE.parent.mkdir(parents=True, exist_ok=True)
         FIXTURE.write_text(server_fixtures(), encoding="utf-8", newline="\n")
+    counts = collect_counts()
+    if args.write_readme_stats:
+        write_readme_stats(counts, datetime.now(UTC).astimezone().date().isoformat())
     problems = (
         check_docstrings()
         + check_nested_docstrings()
@@ -379,6 +596,9 @@ def main() -> int:
         + check_risk_map(args.require_complete)
         + check_markers()
         + check_fixtures()
+        + check_readme_stats(counts)
+        + check_readme_links()
+        + check_readme_urls()
     )
     for problem in problems:
         print(problem)

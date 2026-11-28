@@ -612,3 +612,105 @@ def test_size03_ci_fails_when_the_packed_history_is_over_its_limit() -> None:
     assert check_pack_size.main(report.replace("size-pack: 785", "size-pack: 7813")) == 1
     with pytest.raises(ValueError, match="size-pack"):
         check_pack_size.pack_bytes("count: 0\n")
+
+
+def test_doc02_the_readme_counts_are_generated_and_a_stale_count_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DOC-02: `make readme-stats` writes the test and risk-map counts into a dated README block;
+    `check_repo` fails when the block disagrees with the collected counts, when a count is
+    written by hand outside it, or when video/CHECKLIST.md carries a test count."""
+    from tools import check_repo
+
+    collected = (
+        "tests/test_a.py::test_one\ntests/test_a.py::test_two[x]\ntests/test_b.py::t\n\n3 tests"
+    )
+    assert check_repo.count_pytest(collected) == {"test_a.py": 2, "test_b.py": 1}
+    run = {"testResults": [{"name": "E:/r/web/src/a.test.ts", "assertionResults": [{}, {}]}]}
+    assert check_repo.count_vitest(run) == {"a.test.ts": 2}
+    listing = (
+        "Listing tests:\n  axe.spec.ts:55:1 › every route\n  layout.spec.ts:16:1 › no scroll\n"
+        "  layout.spec.ts:30:1 › chart fits\nTotal: 3 tests in 2 files\n"
+    )
+    assert check_repo.count_playwright(listing) == {"axe.spec.ts": 1, "layout.spec.ts": 2}
+    counts: check_repo.Counts = {
+        "pytest": {"test_a.py": 2, "test_b.py": 1},
+        "vitest": {"a.test.ts": 2},
+        "playwright": {"axe.spec.ts": 1, "layout.spec.ts": 2},
+        "risk_ids": 7,
+    }
+    block = check_repo.stats_block(counts, "2026-11-28")
+    for claim in (
+        "2026-11-28",
+        "pytest 3",
+        "Vitest 2",
+        "Playwright 3",
+        "7 IDs",
+        "| `test_a.py` | 2 |",
+    ):
+        assert claim in block, claim
+
+    shipped = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert check_repo.STATS_START in shipped
+    assert re.search(r"^readme-stats:", (ROOT / "Makefile").read_text(encoding="utf-8"), re.M)
+    monkeypatch.setattr(check_repo, "ROOT", tmp_path)
+    readme = tmp_path / "README.md"
+    readme.write_text(f"intro\n{check_repo.STATS_START}\nold\n{check_repo.STATS_END}\n", "utf-8")
+    (tmp_path / "video").mkdir()
+    checklist = tmp_path / "video" / "CHECKLIST.md"
+    checklist.write_text("- `make check`: green\n", encoding="utf-8")
+    assert check_repo.check_readme_stats(counts) == [
+        "README.md: the stats block disagrees with the collected counts (run `make readme-stats`)"
+    ]
+    check_repo.write_readme_stats(counts, "2026-11-28")
+    assert readme.read_bytes() == (
+        f"intro\n{check_repo.STATS_START}\n{block}{check_repo.STATS_END}\n".encode()
+    )
+    assert check_repo.check_readme_stats(counts) == []
+    assert check_repo.check_readme_stats({**counts, "risk_ids": 8}) != []
+    readme.write_text(readme.read_text(encoding="utf-8") + "| Testing | pytest 623 passed |\n")
+    line = len(readme.read_text(encoding="utf-8").splitlines())
+    assert check_repo.check_readme_stats(counts) == [
+        f"README.md:{line}: hand-written test count outside the stats block: pytest 623"
+    ]
+    readme.write_text(
+        readme.read_text(encoding="utf-8").replace("| Testing | pytest 623 passed |\n", "")
+    )
+    checklist.write_text("- `make check`: green — 625 passed in 14.48s\n", encoding="utf-8")
+    assert check_repo.check_readme_stats(counts) == [
+        "video/CHECKLIST.md:1: test count (keep counts in the README stats block): 625 passed"
+    ]
+
+
+def test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DOC-02: every relative README link resolves offline (files and in-page headings), the
+    README opens with LIVE_URL and VIDEO_URL, and no link points at an MP4 in the repository."""
+    from tools import check_repo
+
+    assert check_repo.check_readme_links() == []
+    assert check_repo.check_readme_urls() == []
+    external = check_repo.external_readme_links()
+    assert "https://hawa-saathi.antideploy.app" in external
+    assert all(url.startswith("https://") for url in external)
+
+    monkeypatch.setattr(check_repo, "ROOT", tmp_path)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "ok.md").write_text("ok\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text(
+        "# Demo\n\n**LIVE_URL:** <https://demo.example.app>\n"
+        "**VIDEO_URL:** [GitHub](video/out/demo.mp4)\n\n## Set it up\n\n"
+        "[ok](docs/ok.md#top) [gone](docs/gone.md) [up](#set-it-up) [lost](#nowhere)\n",
+        encoding="utf-8",
+    )
+    assert check_repo.check_readme_links() == [
+        "README.md: broken link video/out/demo.mp4",
+        "README.md: broken link docs/gone.md",
+        "README.md: no heading for #nowhere",
+    ]
+    assert check_repo.check_readme_urls() == [
+        "README.md: VIDEO_URL must be an unlisted YouTube or Drive link, or say "
+        f'"{check_repo.VIDEO_PENDING}"',
+        "README.md: links a video file in the repository: video/out/demo.mp4",
+    ]

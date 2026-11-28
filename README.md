@@ -1,10 +1,14 @@
 # Hawa Saathi
 
+**LIVE_URL:** <https://hawa-saathi.antideploy.app>
+
+**VIDEO_URL:** not published yet. The 3:44 demo goes on unlisted YouTube; this line then carries its link.
+
 | | |
 |---|---|
-| **Live app** | <https://hawa-saathi.antideploy.app> on Antideploy, built from the [`Dockerfile`](Dockerfile), AI off (answers use checked templates). Checked on 28 Nov 2026: `/healthz`, `/v1/status`, the recorded-day flow (example household → 12:00–12:30), the emergency flow (help first, **Not sure** keeps it on) and the security headers. How it was deployed: [`docs/DEPLOY.md`](docs/DEPLOY.md). [`render.yaml`](render.yaml) still describes a Render deploy. |
+| **Live app** | LIVE_URL above, on Antideploy, built from the [`Dockerfile`](Dockerfile), AI off (answers use checked templates). Checked on 28 Nov 2026: `/healthz`, `/v1/status`, the recorded-day flow (example household → 12:00–12:30), the emergency flow (help first, **Not sure** keeps it on) and the security headers. How it was deployed: [`docs/DEPLOY.md`](docs/DEPLOY.md). [`render.yaml`](render.yaml) still describes a Render deploy. |
 | **Repository** | [github.com/1nikhilchawla/Hawa_Saathi](https://github.com/1nikhilchawla/Hawa_Saathi) |
-| **Demo video** | [`video/out/hawa-saathi-demo.mp4`](video/out/hawa-saathi-demo.mp4) (3:44): a 20 s motion-graphics intro, then the app recorded live on localhost with every input typed on screen. Description and chapters: [`video/out/youtube.txt`](video/out/youtube.txt); captions: [`video/out/captions.srt`](video/out/captions.srt); QA: [`video/CHECKLIST.md`](video/CHECKLIST.md). |
+| **Demo video** | VIDEO_URL above (3:44): a 20 s motion-graphics intro, then the app recorded live on localhost with every input typed on screen. The MP4, its description, chapters and captions are published with the video, not kept in Git (the repository stays under its size limit). QA: [`video/CHECKLIST.md`](video/CHECKLIST.md). |
 | **CI** | [![check](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml/badge.svg)](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. Its first run starts with the first push; the badge shows the real result. |
 | **Data** | Recorded CPCB/DPCC station readings for Anand Vihar on **12 Nov 2026** (23 of 24 hours; 11:00–12:00 missing, kept as a gap). **Live station feed not connected** (no OpenAQ key). The CAMS regional model is fetched live without a key and shown only as a labelled estimate; it never ranks times without a fresh station reading. |
 | **AI** | **Off by default — answers use checked templates.** Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). Live checks (16 calls in total, [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)): on 28 Nov 2026 Interpret, Ask, Explain (English and Hindi) and the RWA notice (English and Hindi) all returned model output that passed the server's validators. AI-on screens: [Interpret](docs/screenshots/ai-interpret-1280.webp), [Ask](docs/screenshots/ai-ask-1280.webp). `GET /v1/status` reports the mode and the last provider outcome. |
@@ -238,18 +242,41 @@ as before.
 
 | Parameter | What runs | Latest result |
 |---|---|---|
-| Code quality | ruff, ruff format, mypy --strict, tsc, ESLint (`react/no-danger`), Prettier, `check_repo.py` (docstrings including nested functions, JSDoc, source IDs, risk map of 118 IDs, no work markers, UI fixtures in sync) | all clean |
+| Code quality | ruff, ruff format, mypy --strict, tsc, ESLint (`react/no-danger`), Prettier, `check_repo.py` (docstrings including nested functions, JSDoc, source IDs, a complete risk map, no work markers, UI fixtures in sync, README counts and links) | all clean |
 | Security | pip-audit, npm audit, bandit, size/origin/MIME/rate/injection/privacy tests, header assertions, no `Server` header, HSTS behind HTTPS, `/v1/status` returns names only (no key), hazards in a pasted notice screened, safety gate before the rate limiter (an emergency is never answered with 429), secret pattern scan of tree and history | pip-audit: no known vulnerabilities; npm audit: 0; bandit: no issues; gitleaks 8.30.1: no leaks in the full history or in the files to be committed (one reviewed false positive in `.gitleaksignore`) |
 | Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, daily AI call cap, bundle gate, `tools/bench.py` | initial JS 88.0 KiB gzip (budget 200); lazy chunks 21.2 KiB across 6 chunks, including the Hindi dictionary (fetched only when Hindi is chosen); fonts 87.1 KiB woff2; Lighthouse user flow: first-visit performance 99 (92 before gzip); loading the example plan: CLS 0.001 (was 0.174) and every performance audit passed ([`docs/LIGHTHOUSE.md`](docs/LIGHTHOUSE.md)); JSON, HTML, JS and CSS over 1 KiB are gzipped; timings below |
-| Testing | pytest + Hypothesis, coverage gates (calculators, safety, llm, api), Vitest + RTL + jest-axe, Playwright E01 + layout + real-browser axe, `check_archive.py` | pytest 623 passed; Vitest 336 passed; Playwright 13 passed (including CLS < 0.1 while the example plan loads); coverage total 92 %, calculators 94 %, safety 98 %, llm 90 %, api 94 % |
+| Testing | pytest + Hypothesis, coverage gates (calculators, safety, llm, api), Vitest + RTL + jest-axe, Playwright E01 + layout + real-browser axe, `check_archive.py` | every pytest and Vitest test passes in `make check`; Playwright (including CLS < 0.1 while the example plan loads) runs in `make e2e` and CI; counts in the generated block below; coverage total 92 %, calculators 94 %, safety 98 %, llm 90 %, api 94 % |
 | Accessibility | jest-axe in jsdom, axe-core 4.12.1 in Chrome via Playwright (every route in English and in Hindi, Help in both language states, the fire emergency in English, English + Hindi and Hindi, at 360 and 1280 px), contrast script, Lighthouse user flow | axe 0 serious/critical in jsdom and in Chrome; Lighthouse accessibility 100 on the first visit and on Today, Ask, RWA and Help with the example plan loaded; A11 renders every screen in Hindi and finds no English outside `lang="en"`; manual screen-reader check pending |
 | Problem alignment | §2 table; E01 walks onboarding → example household → every receipt → notice → hazard in Ask → emergency → confirmed exit → offline return | E01 passed; a family's own entries are labelled "Your entry" and change the receipts |
 
-Test counts per file: `test_hazards.py` 170, `test_safety.py` 143, `test_ai.py` 120,
-`test_data.py` 59, `test_calculators.py` 36, `test_api.py` 33, `test_planner.py` 22,
-`test_parity.py` 21, `test_tooling.py` 19; `safety.test.ts` 254, `App.test.tsx` 50,
-`timeparse.test.ts` 15, `components.test.tsx` 11, `DayChart.test.tsx` 6; Playwright
-`layout.spec.ts` 6, `axe.spec.ts` 2, `perf.spec.ts` 2, `safety.spec.ts` 2, `main.spec.ts` 1.
+Test counts (generated; `make check` fails when they drift from the suites):
+
+<!-- stats:start (written by `make readme-stats`; do not edit by hand) -->
+Counted on 2026-11-28 by `make readme-stats`: **pytest 631** collected, **Vitest 336** run,
+**Playwright 13** listed; the risk map in [`tests/risk_map.json`](tests/risk_map.json) holds **131 IDs**.
+
+| Suite | File | Tests |
+|---|---|---:|
+| pytest | `test_hazards.py` | 170 |
+| pytest | `test_safety.py` | 143 |
+| pytest | `test_ai.py` | 122 |
+| pytest | `test_data.py` | 59 |
+| pytest | `test_calculators.py` | 36 |
+| pytest | `test_api.py` | 34 |
+| pytest | `test_tooling.py` | 24 |
+| pytest | `test_planner.py` | 22 |
+| pytest | `test_parity.py` | 21 |
+| Vitest | `safety.test.ts` | 254 |
+| Vitest | `App.test.tsx` | 50 |
+| Vitest | `timeparse.test.ts` | 15 |
+| Vitest | `components.test.tsx` | 11 |
+| Vitest | `DayChart.test.tsx` | 6 |
+| Playwright | `layout.spec.ts` | 6 |
+| Playwright | `axe.spec.ts` | 2 |
+| Playwright | `perf.spec.ts` | 2 |
+| Playwright | `safety.spec.ts` | 2 |
+| Playwright | `main.spec.ts` | 1 |
+<!-- stats:end -->
 
 <!-- bench:start (written by `make bench-doc`; do not edit by hand) -->
 Measured 2026-11-28, Windows 11, Python 3.12.14 with `python tools/bench.py`: in-process ASGI,

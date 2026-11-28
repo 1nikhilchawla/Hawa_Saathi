@@ -12,7 +12,7 @@ NPX ?= npx
 endif
 
 .PHONY: bootstrap check lint typecheck test coverage-gates repo-check web-check web-build \
-	e2e lighthouse demo bench bench-doc live-smoke fixtures
+	e2e lighthouse demo bench bench-doc live-smoke fixtures readme-stats
 
 bootstrap:
 	$(UV) sync --frozen --all-groups
@@ -63,6 +63,10 @@ lighthouse-flow: web-build
 
 fixtures:
 	$(UV) run python tools/check_repo.py --write-fixtures
+
+# DOC-02: rewrite the README stats block from the collected test and risk-map counts.
+readme-stats:
+	$(UV) run python tools/check_repo.py --write-readme-stats
 
 # Serves the built app; builds web/dist first only when it is missing (a deploy image ships it
 # prebuilt and has no Node). After editing web/src, run `make web-build` before `make demo`.
