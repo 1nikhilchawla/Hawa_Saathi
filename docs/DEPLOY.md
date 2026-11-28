@@ -50,6 +50,26 @@ Blueprint for one Docker web service with health check `/healthz`.
    generates `SESSION_HMAC_KEY` and stores it as a secret.
 4. Apply, wait for the deploy to turn green, and copy the `https://<service>.onrender.com` URL.
 
+**Antideploy (live at <https://hawa-saathi.antideploy.app>).** Deployed on 28 Nov 2026 by following
+<https://antideploy.com/agent.md>; the application id is in [`.antideploy.json`](../.antideploy.json)
+and the account token stays in `~/.antideploy/config.json`, outside the repository.
+
+1. The variables in §3 below were written once with `PUT /api/v1/secrets` (body `{"env": {…}}`),
+   with `SESSION_HMAC_KEY` generated on the machine and never printed. `PORT` is set by the host.
+2. The upload is the Git-tracked tree without the demo video (the platform caps an upload at
+   28 MiB), so `.env` and other ignored files can never be sent:
+
+   ```bash
+   git ls-files | grep -v '^video/out/' > /tmp/files.txt && tar -czf /tmp/deploy.tgz -T /tmp/files.txt
+   curl -X POST "https://antideploy.com/api/v1/deploy?applicationId=$APP_ID" \
+     -H "Authorization: Bearer $TOKEN" -F "archive=@/tmp/deploy.tgz"
+   ```
+
+3. The platform builds the [`Dockerfile`](../Dockerfile) and serves it on its HTTPS proxy. That
+   proxy hands the app an internal `Host`, so the same-origin check also accepts the address in
+   `X-Forwarded-Host` when `TRUST_PROXY_HEADERS=true` (without it every browser POST was a 403).
+4. Watch `GET /api/v1/deployments/<taskId>` until `succeeded`, then run §4 against the live URL.
+
 **Any other Docker host.** Run the same image behind the host's HTTPS proxy, pass the variables
 below through the platform's secret store (never a file in the repository), and let the host set
 `PORT`.

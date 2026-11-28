@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Live app** | Not deployed yet. [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile) are ready; [`PUSH.md`](PUSH.md) has the exact push and deploy steps. This line changes to the verified HTTPS URL only after `/healthz`, `/v1/status`, the recorded-day flow, the emergency flow and the headers are checked on it. |
+| **Live app** | <https://hawa-saathi.antideploy.app> on Antideploy, built from the [`Dockerfile`](Dockerfile), AI off (answers use checked templates). Checked on 28 Nov 2026: `/healthz`, `/v1/status`, the recorded-day flow (example household → 12:00–12:30), the emergency flow (help first, **Not sure** keeps it on) and the security headers. How it was deployed: [`docs/DEPLOY.md`](docs/DEPLOY.md). [`render.yaml`](render.yaml) still describes a Render deploy. |
 | **Repository** | [github.com/1nikhilchawla/Hawa_Saathi](https://github.com/1nikhilchawla/Hawa_Saathi) |
 | **Demo video** | [`video/out/hawa-saathi-demo.mp4`](video/out/hawa-saathi-demo.mp4) (3:44): a 20 s motion-graphics intro, then the app recorded live on localhost with every input typed on screen. Description and chapters: [`video/out/youtube.txt`](video/out/youtube.txt); captions: [`video/out/captions.srt`](video/out/captions.srt); QA: [`video/CHECKLIST.md`](video/CHECKLIST.md). |
 | **CI** | [![check](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml/badge.svg)](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. Its first run starts with the first push; the badge shows the real result. |
@@ -58,7 +58,7 @@ Run `make demo` and open `http://127.0.0.1:8000/#/profile`.
   (Explain and the notice in English and Hindi) returned validated model output
   ([`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)). There is no AI-on capture of the notice:
   the call budget ran out.
-- **Not deployed** (the code is on GitHub, not hosted yet); the manual screen-reader pass is still to do.
+- **Deployed with AI off** at <https://hawa-saathi.antideploy.app>; the manual screen-reader pass is still to do.
 
 Hawa Saathi helps a caregiver in Delhi plan a day around smog. A first visit opens a blank
 four-step household setup (or an example household, labelled as one). The family says where they
