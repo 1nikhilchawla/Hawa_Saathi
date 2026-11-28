@@ -80,6 +80,7 @@ FINAL_IDS = [
     "FINAL-DOC-02",
     "FINAL-A11Y-03",
     "FINAL-AI-03",
+    "FINAL-REL-01",
 ]
 REQUIRED_IDS = (
     [f"R{i:02d}" for i in range(1, 37)]

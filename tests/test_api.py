@@ -100,7 +100,7 @@ def plan_body(**profile_changes) -> dict:
 async def test_a06_security_headers_and_session_cookie(stack) -> None:
     client, _, _ = stack
     response = await client.get("/healthz")
-    assert response.json() == {"status": "ok", "build": "0.2.0"}
+    assert response.json() == {"status": "ok", "build": "0.2.1"}  # REL-01
     assert response.headers["content-security-policy"] == CSP
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["referrer-policy"] == "no-referrer"

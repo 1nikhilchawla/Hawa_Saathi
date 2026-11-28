@@ -117,7 +117,7 @@ $base = 'https://<service>.onrender.com'
 Invoke-RestMethod "$base/healthz"
 ```
 
-Expect `status ok` and `build 0.2.0`.
+Expect `status ok` and `build 0.2.1`.
 
 ```powershell
 Invoke-RestMethod "$base/v1/status"

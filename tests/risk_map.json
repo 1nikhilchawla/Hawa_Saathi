@@ -919,6 +919,12 @@
       "tests": [
         "tests/test_tooling.py::test_ai03_the_readme_ai_row_states_the_live_ai_status_with_its_date"
       ]
+    },
+    "FINAL-REL-01": {
+      "tests": [
+        "tests/test_tooling.py::test_rel01_one_build_version_everywhere_and_a_changelog_entry_for_it",
+        "tests/test_api.py::test_a06_security_headers_and_session_cookie"
+      ]
     }
   }
 }

@@ -96,7 +96,7 @@ sees too.
 Run on the HTTPS URL after PUSH.md step 7. None of these has been run yet, because nothing is
 deployed.
 
-- [ ] `GET /healthz` → `{"status":"ok","build":"0.2.0"}`
+- [ ] `GET /healthz` → `{"status":"ok","build":"0.2.1"}`
 - [ ] `GET /v1/status` → `providerEnabled:false`, `mode:"template"`
 - [ ] Headers on `/healthz`: Strict-Transport-Security `max-age=31536000; includeSubDomains`, CSP, nosniff, `Referrer-Policy: no-referrer`, Permissions-Policy
 - [ ] `/v1/replay` best window `12:00–12:30`

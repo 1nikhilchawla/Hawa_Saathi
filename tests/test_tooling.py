@@ -701,6 +701,33 @@ def test_doc02_the_readme_counts_are_generated_and_a_stale_count_fails(
     ]
 
 
+def test_rel01_one_build_version_everywhere_and_a_changelog_entry_for_it() -> None:
+    """REL-01: the server build (/healthz), pyproject, uv.lock, the web package and its lockfile
+    all say 0.2.1, and CHANGELOG.md has a dated entry for it naming the size cleanup, the header
+    fix and the README stats."""
+    import tomllib
+
+    from app import BUILD_VERSION
+
+    assert BUILD_VERSION == "0.2.1"
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert pyproject["project"]["version"] == BUILD_VERSION
+    lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+    (own,) = [p for p in lock["package"] if p["name"] == pyproject["project"]["name"]]
+    assert own["version"] == BUILD_VERSION
+    web = json.loads((ROOT / "web" / "package.json").read_text(encoding="utf-8"))
+    web_lock = json.loads((ROOT / "web" / "package-lock.json").read_text(encoding="utf-8"))
+    assert web["version"] == web_lock["version"] == web_lock["packages"][""]["version"]
+    assert web["version"] == BUILD_VERSION
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    entry = re.search(
+        r"^## 0\.2\.1 \(\d{4}-\d{2}-\d{2}\)\n(.*?)(?=^## |\Z)", changelog, re.M | re.S
+    )
+    assert entry, "no dated 0.2.1 entry"
+    for topic in ("size", "320 px", "readme-stats"):
+        assert topic in entry.group(1), topic
+
+
 def test_ai03_the_readme_ai_row_states_the_live_ai_status_with_its_date() -> None:
     """AI-03: the README's AI row says whether AI is on at LIVE_URL, from a dated
     `GET /v1/status`; with AI off it quotes `providerEnabled: false` and claims no live model
