@@ -117,7 +117,10 @@ const ocrHits = ocr.filter((o) => RISK.test(o.text)).map((o) => ({ frame: o.file
 
 // ---------------------------------------------------------------- tracked media
 const tracked = execFileSync('git', ['ls-files'], { cwd: ROOT }).toString().split('\n');
-const media = tracked.filter((f) => /\.(mp4|mov|webm|wav|mp3|ogg|m4a|aac)$/i.test(f) || /^video\/(out|raw|master\/assets)\//.test(f) || /^brag-output/.test(f));
+// The delivered video, poster, captions and description are committed on purpose; nothing else is.
+const DELIVERED = new Set(['video/out/hawa-saathi-demo.mp4', 'video/out/poster.jpg', 'video/out/captions.srt', 'video/out/youtube.txt']);
+const delivered = tracked.filter((f) => DELIVERED.has(f));
+const media = tracked.filter((f) => !DELIVERED.has(f) && (/\.(mp4|mov|webm|wav|mp3|ogg|m4a|aac)$/i.test(f) || /^video\/(out|raw|master\/assets)\//.test(f) || /^brag-output/.test(f)));
 
 const qa = {
   duration_s: report.duration_s,
@@ -219,7 +222,8 @@ ${qa.coverage.map((c) => `| ${c.what} | ${mmss(c.t)} |`).join('\n')}
 
 ## Repository
 
-- Tracked media: ${media.length === 0 ? 'none' : `**${media.join(', ')}**`} (renders, raw takes, audio and master assets are git-ignored).
+- Committed deliverables: ${delivered.length ? delivered.join(', ') : 'none yet'}.
+- Other tracked media: ${media.length === 0 ? 'none' : `**${media.join(', ')}**`} (the intermediate render, raw takes, voice lines and master assets are git-ignored).
 - \`make check\` (\`video/raw/make-check-final.log\`): ${makeCheck}
 
 ## Known limits

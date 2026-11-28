@@ -409,14 +409,17 @@ def test_deploy02_deploy_doc_names_the_env_and_the_post_deploy_checks() -> None:
 
 
 def test_c02_push_step_6_fills_the_readme_badge_placeholder() -> None:
-    """PUSH.md step 6 replaces exactly the placeholder the README badge carries."""
+    """PUSH.md step 6 replaces exactly the placeholder the README badge carries, or already did."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     push = (ROOT / "PUSH.md").read_text(encoding="utf-8")
     replaced = re.findall(r"\.Replace\('([^']+)'", push)
     assert replaced
-    for placeholder in replaced:
-        assert placeholder in readme, placeholder
     assert "<OWNER>/<REPO>" in replaced
+    # After step 6 the badge names a real owner/repository instead of the placeholder.
+    badge = r"github\.com/[\w.-]+/[\w.-]+/actions/workflows/check\.yml/badge\.svg"
+    filled = re.search(badge, readme)
+    for placeholder in replaced:
+        assert placeholder in readme or filled, placeholder
 
 
 def test_deploy01_ci_builds_runs_and_probes_the_image_without_pushing() -> None:
@@ -460,7 +463,11 @@ def test_data01_check_archive_asserts_the_ranking_oracles(monkeypatch) -> None:
 
 
 def test_hyg01_no_tracked_file_is_over_the_size_limit() -> None:
-    """HYG-01: every committed file stays under `max_tracked_file_bytes` (500 KiB)."""
+    """HYG-01: every committed file stays under `max_tracked_file_bytes` (500 KiB).
+
+    The one exception is the delivered demo video, committed on purpose at the owner's request;
+    it keeps its own cap under GitHub's 50 MB warning size.
+    """
     import shutil
     import subprocess
 
@@ -479,5 +486,9 @@ def test_hyg01_no_tracked_file_is_over_the_size_limit() -> None:
     ).stdout.decode("utf-8")
     paths = [p for p in listed.split("\0") if p]
     assert len(paths) > 100
-    too_big = [p for p in paths if (ROOT / p).is_file() and (ROOT / p).stat().st_size > limit]
+    video = "video/out/hawa-saathi-demo.mp4"
+    sizes = {p: (ROOT / p).stat().st_size for p in paths if (ROOT / p).is_file()}
+    too_big = [p for p, size in sizes.items() if p != video and size > limit]
     assert too_big == []
+    if video in sizes:
+        assert sizes[video] < 50 * 1000 * 1000

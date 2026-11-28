@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Live app** | Not deployed yet. [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile) are ready; [`PUSH.md`](PUSH.md) has the exact push and deploy steps. This line changes to the verified HTTPS URL only after `/healthz`, `/v1/status`, the recorded-day flow, the emergency flow and the headers are checked on it. |
-| **Repository** | Not pushed yet (no remote). See [`PUSH.md`](PUSH.md). |
-<!-- After the first push, replace <OWNER>/<REPO> in the badge below with the GitHub owner and repository name. -->
-| **CI** | [![check](https://github.com/<OWNER>/<REPO>/actions/workflows/check.yml/badge.svg)](https://github.com/<OWNER>/<REPO>/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. **It has not run yet**: the repository has no remote. The badge shows the real result once the owner pushes (PUSH.md step 6). |
+| **Repository** | [github.com/1nikhilchawla/Hawa_Saathi](https://github.com/1nikhilchawla/Hawa_Saathi) |
+| **Demo video** | [`video/out/hawa-saathi-demo.mp4`](video/out/hawa-saathi-demo.mp4) (3:44): a 20 s motion-graphics intro, then the app recorded live on localhost with every input typed on screen. Description and chapters: [`video/out/youtube.txt`](video/out/youtube.txt); captions: [`video/out/captions.srt`](video/out/captions.srt); QA: [`video/CHECKLIST.md`](video/CHECKLIST.md). |
+| **CI** | [![check](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml/badge.svg)](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. Its first run starts with the first push; the badge shows the real result. |
 | **Data** | Recorded CPCB/DPCC station readings for Anand Vihar on **12 Nov 2026** (23 of 24 hours; 11:00–12:00 missing, kept as a gap). **Live station feed not connected** (no OpenAQ key). The CAMS regional model is fetched live without a key and shown only as a labelled estimate; it never ranks times without a fresh station reading. |
 | **AI** | **Off by default — answers use checked templates.** Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). Live checks (16 calls in total, [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)): on 28 Nov 2026 Interpret, Ask, Explain (English and Hindi) and the RWA notice (English and Hindi) all returned model output that passed the server's validators. AI-on screens: [Interpret](docs/screenshots/final/ai-interpret-1280.png), [Ask](docs/screenshots/final/ai-ask-1280.png). `GET /v1/status` reports the mode and the last provider outcome. |
 | **Reviews pending** | Emergency copy (clinical) and Hindi text (native speaker). |
@@ -58,7 +58,7 @@ Run `make demo` and open `http://127.0.0.1:8000/#/profile`.
   (Explain and the notice in English and Hindi) returned validated model output
   ([`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)). There is no AI-on capture of the notice:
   the call budget ran out.
-- **Not deployed, not pushed;** the manual screen-reader pass is still to do.
+- **Not deployed** (the code is on GitHub, not hosted yet); the manual screen-reader pass is still to do.
 
 Hawa Saathi helps a caregiver in Delhi plan a day around smog. A first visit opens a blank
 four-step household setup (or an example household, labelled as one). The family says where they
@@ -261,8 +261,8 @@ n = 20 per cohort. Cohorts that would reach the network are mocked.
 | latest plan | mocked upstreams | 11.19 | 15.20 |
 <!-- bench:end -->
 
-CI (`.github/workflows/check.yml`) defines the same jobs with SHA-pinned actions. It has not run
-yet because the repository has no remote.
+CI (`.github/workflows/check.yml`) defines the same jobs with SHA-pinned actions. Its first run
+starts with the first push to GitHub; the badge at the top shows the result.
 
 ## 9. Safety and accessibility
 

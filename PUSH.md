@@ -1,8 +1,10 @@
 # Push and deploy
 
 Exact commands, in order, for Windows PowerShell from the repository root (`E:\PromptWar`).
-Nothing here has been run against GitHub or Render yet; a URL counts as working only after
-step 8 passes on it.
+On 28 Nov 2026 steps 1–3 and 6 were run and the code was pushed to the existing repository
+<https://github.com/1nikhilchawla/Hawa_Saathi> with `git remote add origin` and
+`git push -u origin main` in place of step 4's `gh repo create`. Render (steps 7–9) has not been
+run; a URL counts as working only after step 8 passes on it.
 
 ## 1. Gates
 

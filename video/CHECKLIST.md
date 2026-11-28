@@ -76,8 +76,9 @@ hand except the judgement notes.
 
 ## Repository
 
-- Tracked media: none (renders, raw takes, audio and master assets are git-ignored).
-- `make check` (`video/raw/make-check-final.log`): green — 625 passed in 13.37s; Tests  336 passed (336); check_repo: 0 problem(s)
+- Committed deliverables: video/out/captions.srt, video/out/hawa-saathi-demo.mp4, video/out/poster.jpg, video/out/youtube.txt.
+- Other tracked media: none (the intermediate render, raw takes, voice lines and master assets are git-ignored).
+- `make check` (`video/raw/make-check-final.log`): green — 625 passed in 14.48s; Tests  336 passed (336); check_repo: 0 problem(s)
 
 ## Known limits
 

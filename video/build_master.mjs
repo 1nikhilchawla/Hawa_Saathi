@@ -446,6 +446,7 @@ const yt = [
   `AI: ${modelName(facts.model)} — numbers come from deterministic calculators, never the model`,
   'Data: CPCB/DPCC via EnviroCatalysts; CAMS via Open-Meteo',
   'Music: ende.app — Happy Beats / Business Moves (CC BY 4.0) · SFX: Kenney · Video built with /brag + Hyperframes',
+  ...(ov.repo_url ? ['', `Code, tests and docs: ${ov.repo_url}`] : []),
   '',
 ];
 writeFileSync(join(OUT, 'youtube.txt'), yt.join('\n'));
