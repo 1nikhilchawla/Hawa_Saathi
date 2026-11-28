@@ -1,0 +1,4 @@
+# Reviewed gitleaks findings that are not secrets (format: commit:file:rule:line).
+# README.md line 10 at fdf6c02 quoted the setting `ENABLE_PAID_AI=true`; the generic-api-key
+# rule read the setting name as a key. The line now says "set to `true`".
+fdf6c02aa25822551372646c9668ef2ba75696fd:README.md:generic-api-key:10
