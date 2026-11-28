@@ -456,6 +456,18 @@ def test_sec01_forwarded_address_is_used_only_behind_a_trusted_proxy() -> None:
     assert asgi(settings(TRUST_PROXY_HEADERS="true"))._address(scope) == "203.0.113.9"
 
 
+def test_sec01_forwarded_host_is_same_origin_only_behind_a_trusted_proxy() -> None:
+    """Behind the host's proxy, Host can be an internal name; X-Forwarded-Host is the public one."""
+    scope = {
+        "headers": [(b"host", b"10.0.0.7:8000"), (b"x-forwarded-host", b"hawa.example.app, proxy")]
+    }
+    public = "https://hawa.example.app"
+    assert public not in asgi(settings(PUBLIC_HTTPS="true"))._allowed_origins(scope)
+    trusted = asgi(settings(PUBLIC_HTTPS="true", TRUST_PROXY_HEADERS="true"))
+    assert public in trusted._allowed_origins(scope)
+    assert "https://proxy" not in trusted._allowed_origins(scope)
+
+
 async def test_sec04_unknown_or_malformed_api_paths_are_404_not_503(stack) -> None:
     client, _upstream, _inner = stack
     for path in ("/v1/sources/http:/example.com/x", "/v1/no-such-route", "/v1/sources/a/b"):

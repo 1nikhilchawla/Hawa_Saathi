@@ -141,9 +141,15 @@ class Controls:
         return str(client[0]) if client else "unknown"
 
     def _allowed_origins(self, scope: Scope) -> set[str]:
-        host = header(scope, b"host") or ""
+        hosts = [header(scope, b"host") or ""]
+        if self.settings.trust_proxy:
+            # Behind the host's proxy, Host can be an internal name; the proxy reports the address
+            # the browser used in X-Forwarded-Host (first value). A cross-site page cannot set it.
+            forwarded = header(scope, b"x-forwarded-host")
+            if forwarded:
+                hosts.append(forwarded.split(",")[0].strip())
         scheme = "https" if self.settings.https else scope.get("scheme", "http")
-        origins = {f"{scheme}://{host}"}
+        origins = {f"{scheme}://{host}" for host in hosts}
         if self.settings.allowed_origin and self.settings.app_env != "production":
             origins.add(self.settings.allowed_origin)
         return origins
