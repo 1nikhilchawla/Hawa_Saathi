@@ -64,10 +64,16 @@ if (reference) {
     await page.getByRole('heading', { level: 2, name: 'Example household' }).waitFor();
     await shot(page, dir, `example-household-${width}`);
     // F4: the same plan in Hindi (English kept only where marked lang="en").
-    await page.getByRole('button', { name: 'हिं' }).click();
+    await page.getByRole('button', { name: 'हिं', exact: true }).click();
     await page.goto(`${BASE}/#/today`);
     await page.getByRole('article', { name: 'आपकी साँस की हवा' }).waitFor();
     await shot(page, dir, `example-today-hi-${width}`);
+    // V-3: every other route in Hindi, with the example plan still loaded (same document).
+    for (const route of ['profile', 'ask', 'rwa', 'help', 'sources']) {
+      await page.goto(`${BASE}/#/${route}`);
+      await page.getByRole('heading', { level: 1 }).first().waitFor();
+      await shot(page, dir, `${route}-hi-${width}`);
+    }
     await page.close();
     // A family's own household (Karkarduma), entered through the blank setup.
     page = await fresh(context, `${BASE}/#/profile`);
