@@ -41,9 +41,9 @@ results carry the pauses. Ch 0 (the /brag intro) keeps its own voiceover in its 
 
 ## Ch5 · 5/7 · Safety first · 2:40–3:05
 
-> Safety beats everything. Ghar mein aag lagi hai: routine advice stops, Call 112 takes focus, and no AI call is made.
-> A school fire drill is not an emergency, so no false alarm.
-> And leaving help needs a clear yes; not sure keeps it on.
+> Safety beats everything, without crying wolf. A school fire drill is not an emergency, so no false alarm.
+> But ghar mein aag lagi hai: routine advice stops, Call {help_number} takes focus, and no AI call is made.
+> Leaving help needs a clear yes; not sure keeps it on.
 
 ## Ch6 · 6/7 · For communities · 3:05–3:20
 
