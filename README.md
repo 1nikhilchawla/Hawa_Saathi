@@ -246,14 +246,14 @@ as before.
 | Security | pip-audit, npm audit, bandit, size/origin/MIME/rate/injection/privacy tests, header assertions, no `Server` header, HSTS behind HTTPS, `/v1/status` returns names only (no key), hazards in a pasted notice screened, safety gate before the rate limiter (an emergency is never answered with 429), secret pattern scan of tree and history | pip-audit: no known vulnerabilities; npm audit: 0; bandit: no issues; gitleaks 8.30.1: no leaks in the full history or in the files to be committed (one reviewed false positive in `.gitleaksignore`) |
 | Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, daily AI call cap, bundle gate, `tools/bench.py` | initial JS 88.0 KiB gzip (budget 200); lazy chunks 21.2 KiB across 6 chunks, including the Hindi dictionary (fetched only when Hindi is chosen); fonts 87.1 KiB woff2; Lighthouse user flow: first-visit performance 99 (92 before gzip); loading the example plan: CLS 0.001 (was 0.174) and every performance audit passed ([`docs/LIGHTHOUSE.md`](docs/LIGHTHOUSE.md)); JSON, HTML, JS and CSS over 1 KiB are gzipped; timings below |
 | Testing | pytest + Hypothesis, coverage gates (calculators, safety, llm, api), Vitest + RTL + jest-axe, Playwright E01 + layout + real-browser axe, `check_archive.py` | every pytest and Vitest test passes in `make check`; Playwright (including CLS < 0.1 while the example plan loads) runs in `make e2e` and CI; counts in the generated block below; coverage total 92 %, calculators 94 %, safety 98 %, llm 90 %, api 94 % |
-| Accessibility | jest-axe in jsdom, axe-core 4.12.1 in Chrome via Playwright (every route in English and in Hindi, Help in both language states, the fire emergency in English, English + Hindi and Hindi, at 360 and 1280 px), contrast script, Lighthouse user flow | axe 0 serious/critical in jsdom and in Chrome; Lighthouse accessibility 100 on the first visit and on Today, Ask, RWA and Help with the example plan loaded; A11 renders every screen in Hindi and finds no English outside `lang="en"`; manual screen-reader check pending |
+| Accessibility | jest-axe in jsdom, axe-core 4.12.1 in Chrome via Playwright (every route in English and in Hindi, Help in both language states, the fire emergency in English, English + Hindi and Hindi, at 320, 360 and 1280 px), a 320 px header check (wordmark, EN/हिं and Get help as 44 px targets, no sideways scroll), contrast script, Lighthouse user flow | axe 0 serious/critical in jsdom and in Chrome; Lighthouse accessibility 100 on the first visit and on Today, Ask, RWA and Help with the example plan loaded; A11 renders every screen in Hindi and finds no English outside `lang="en"`; manual screen-reader check pending |
 | Problem alignment | §2 table; E01 walks onboarding → example household → every receipt → notice → hazard in Ask → emergency → confirmed exit → offline return | E01 passed; a family's own entries are labelled "Your entry" and change the receipts |
 
 Test counts (generated; `make check` fails when they drift from the suites):
 
 <!-- stats:start (written by `make readme-stats`; do not edit by hand) -->
 Counted on 2026-11-28 by `make readme-stats`: **pytest 631** collected, **Vitest 336** run,
-**Playwright 13** listed; the risk map in [`tests/risk_map.json`](tests/risk_map.json) holds **131 IDs**.
+**Playwright 15** listed; the risk map in [`tests/risk_map.json`](tests/risk_map.json) holds **132 IDs**.
 
 | Suite | File | Tests |
 |---|---|---:|
@@ -271,8 +271,8 @@ Counted on 2026-11-28 by `make readme-stats`: **pytest 631** collected, **Vitest
 | Vitest | `timeparse.test.ts` | 15 |
 | Vitest | `components.test.tsx` | 11 |
 | Vitest | `DayChart.test.tsx` | 6 |
-| Playwright | `layout.spec.ts` | 6 |
-| Playwright | `axe.spec.ts` | 2 |
+| Playwright | `layout.spec.ts` | 7 |
+| Playwright | `axe.spec.ts` | 3 |
 | Playwright | `perf.spec.ts` | 2 |
 | Playwright | `safety.spec.ts` | 2 |
 | Playwright | `main.spec.ts` | 1 |

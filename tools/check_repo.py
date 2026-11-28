@@ -73,7 +73,7 @@ ROUND4_IDS = [
     "VIDEO-01",
 ]
 # Final-audit findings (reports/EVALUATION_FINAL.md), prefixed because round 4 reused some IDs.
-FINAL_IDS = ["FINAL-SIZE-01", "FINAL-SIZE-02", "FINAL-SIZE-03", "FINAL-DOC-02"]
+FINAL_IDS = ["FINAL-SIZE-01", "FINAL-SIZE-02", "FINAL-SIZE-03", "FINAL-DOC-02", "FINAL-A11Y-03"]
 REQUIRED_IDS = (
     [f"R{i:02d}" for i in range(1, 37)]
     + [f"D0{i}" for i in range(1, 4)]

@@ -333,7 +333,7 @@
     },
     "L01": {
       "tests": [
-        "web/e2e/layout.spec.ts::no horizontal page scroll on any route at 360px, 768px and 1280px"
+        "web/e2e/layout.spec.ts::no horizontal page scroll on any route at 320px, 360px, 768px and 1280px"
       ],
       "manual": null
     },
@@ -357,7 +357,7 @@
     },
     "L05": {
       "tests": [
-        "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 360px and 1280px"
+        "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 320px, 360px and 1280px"
       ],
       "manual": null
     },
@@ -675,9 +675,9 @@
         "web/e2e/layout.spec.ts::tab order follows the visual order of the shell",
         "web/e2e/layout.spec.ts::the bottom tab bar is visible on a 360px phone and hidden on desktop",
         "web/src/App.test.tsx::household steps move focus to the step heading",
-        "web/e2e/layout.spec.ts::no horizontal page scroll on any route at 360px, 768px and 1280px",
+        "web/e2e/layout.spec.ts::no horizontal page scroll on any route at 320px, 360px, 768px and 1280px",
         "web/e2e/layout.spec.ts::the Help call button text has at least 4.5:1 contrast and a visible focus ring",
-        "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 360px and 1280px"
+        "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 320px, 360px and 1280px"
       ],
       "manual": "R30 keyboard, zoom and teach-back"
     },
@@ -904,6 +904,14 @@
       "tests": [
         "tests/test_tooling.py::test_doc02_the_readme_counts_are_generated_and_a_stale_count_fails",
         "tests/test_tooling.py::test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead"
+      ]
+    },
+    "FINAL-A11Y-03": {
+      "tests": [
+        "web/e2e/layout.spec.ts::A11Y-03: at 320px every route fits in English and Hindi, with the wordmark, EN/हिं and Get help as 44px targets",
+        "web/e2e/layout.spec.ts::no horizontal page scroll on any route at 320px, 360px, 768px and 1280px",
+        "web/e2e/axe.spec.ts::every route has no serious or critical axe finding at 320px, 360px and 1280px",
+        "web/e2e/axe.spec.ts::A11Y-03: at 320px every route in Hindi, the emergency screen and both Help language states pass axe"
       ]
     }
   }

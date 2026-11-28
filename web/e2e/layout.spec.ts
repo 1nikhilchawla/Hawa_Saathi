@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const ROUTES = ['profile', 'today', 'ask', 'rwa', 'help', 'sources'];
 
@@ -13,9 +13,9 @@ function contrast(a: string, b: string): number {
   return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
 }
 
-test('no horizontal page scroll on any route at 360px, 768px and 1280px', async ({ page }) => {
-  test.setTimeout(120_000);
-  for (const width of [360, 768, 1280]) {
+test('no horizontal page scroll on any route at 320px, 360px, 768px and 1280px', async ({ page }) => {
+  test.setTimeout(150_000);
+  for (const width of [320, 360, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     for (const route of ROUTES) {
       await page.goto(`/#/${route}`);
@@ -30,6 +30,64 @@ test('no horizontal page scroll on any route at 360px, 768px and 1280px', async 
       expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(0);
     }
   }
+});
+
+/** Problems with the top bar at the current width: each control inside the viewport, unclipped,
+ * at least 44 px each way, the wordmark text shown, and no sideways page scroll. */
+async function headerProblems(page: Page, where: string): Promise<string[]> {
+  return page.evaluate((label) => {
+    const problems: string[] = [];
+    const viewport = document.documentElement.clientWidth;
+    const controls: [string, Element | null][] = [
+      ['wordmark', document.querySelector('.topbar .brand')],
+      ['EN', document.querySelector('.topbar .lang button[lang="en"]')],
+      ['हिं', document.querySelector('.topbar .lang button[lang="hi"]')],
+      ['Get help', document.querySelector('.topbar a[href="#/help"]')],
+    ];
+    for (const [name, el] of controls) {
+      if (!(el instanceof HTMLElement) || el.offsetWidth === 0) {
+        problems.push(`${label}: ${name} is not shown`);
+        continue;
+      }
+      const box = el.getBoundingClientRect();
+      if (box.left < 0 || box.right > viewport) {
+        problems.push(`${label}: ${name} spans ${Math.round(box.left)}–${Math.round(box.right)} of ${viewport}px`);
+      }
+      if (box.width < 44 || box.height < 44) {
+        problems.push(`${label}: ${name} is ${Math.round(box.width)}×${Math.round(box.height)}px`);
+      }
+      if (el.scrollWidth > el.clientWidth) problems.push(`${label}: ${name} is clipped`);
+    }
+    const wordmark = document.querySelector('.topbar .brand__name');
+    if (!(wordmark instanceof HTMLElement) || wordmark.offsetWidth === 0) problems.push(`${label}: no wordmark text`);
+    const sideways = document.documentElement.scrollWidth - viewport;
+    if (sideways > 0) problems.push(`${label}: the page scrolls sideways by ${sideways}px`);
+    return problems;
+  }, where);
+}
+
+test('A11Y-03: at 320px every route fits in English and Hindi, with the wordmark, EN/हिं and Get help as 44px targets', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 320, height: 640 });
+  const problems: string[] = [];
+  for (const lang of ['en', 'hi'] as const) {
+    await page.goto('/#/today');
+    await page.reload();
+    await page.getByRole('button', { name: 'Try an example household' }).click();
+    await expect(page.getByRole('article', { name: 'Air you breathe' })).toBeVisible();
+    if (lang === 'hi') {
+      // The language lives in memory only, so the routes below are reached in the same document.
+      await page.getByRole('button', { name: 'हिं', exact: true }).click();
+      await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+    }
+    for (const route of ROUTES) {
+      await page.goto(`/#/${route}`);
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      problems.push(...(await headerProblems(page, `${lang} ${route}`)));
+    }
+  }
+  expect(problems).toEqual([]);
 });
 
 test('the bottom tab bar is visible on a 360px phone and hidden on desktop', async ({ page }) => {

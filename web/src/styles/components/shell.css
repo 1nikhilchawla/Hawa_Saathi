@@ -21,6 +21,7 @@
 .brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: var(--s2);
   font-weight: 750;
   font-size: 1.125rem;
@@ -74,7 +75,7 @@
   overflow: hidden;
 }
 .lang button {
-  min-height: 36px;
+  min-height: 44px;
   min-width: 44px;
   padding: 0 var(--s3);
   border: 0;
@@ -230,6 +231,26 @@
   }
   .topbar .btn--danger {
     padding: 0 var(--s2);
+  }
+}
+@media (max-width: 359px) {
+  /* A11Y-03: at 320 px the wordmark, both language buttons and Get help (all 44 px targets) share
+     one line: tighter spacing, an auto margin instead of the spacer, and no decorative phone icon. */
+  .topbar__inner {
+    gap: var(--s1);
+    padding: 0 var(--s2);
+  }
+  .brand {
+    gap: var(--s1);
+  }
+  .topbar__spacer {
+    display: none;
+  }
+  .topbar .lang {
+    margin-left: auto;
+  }
+  .topbar .btn--danger svg {
+    display: none;
   }
 }
 .tabnav__household {
