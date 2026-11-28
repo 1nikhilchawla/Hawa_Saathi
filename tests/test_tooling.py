@@ -346,9 +346,9 @@ def test_q04_the_readme_bench_table_is_written_by_the_bench_tool(tmp_path: Path)
     readme = tmp_path / "README.md"
     readme.write_text(f"before\n{bench.START}\nold\n{bench.END}\nafter\n", encoding="utf-8")
     bench.write_readme(rows, stamp, readme)
-    assert readme.read_text(encoding="utf-8") == (
-        f"before\n{bench.START}\n{block}{bench.END}\nafter\n"
-    )
+    assert readme.read_bytes() == (
+        f"before\n{bench.START}\n{block}{bench.END}\nafter\n".encode()
+    )  # LF on every platform, like the rest of the tree (.gitattributes eol=lf)
     shipped = (ROOT / "README.md").read_text(encoding="utf-8")
     current = shipped.split(bench.START + "\n", 1)[1].split(bench.END, 1)[0]
     parsed = bench.parse_block(current)

@@ -144,7 +144,8 @@ def write_readme(rows: list[dict[str, object]], stamp: str, path: Path = README)
         raise ValueError(f"{path.name} needs exactly one {START!r} and one {END!r}")
     head, rest = text.split(START + "\n", 1)
     tail = rest.split(END, 1)[1]
-    path.write_text(head + START + "\n" + markdown_block(rows, stamp) + END + tail, "utf-8")
+    out = head + START + "\n" + markdown_block(rows, stamp) + END + tail
+    path.write_text(out, encoding="utf-8", newline="\n")
 
 
 def run_stamp() -> str:
