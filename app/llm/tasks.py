@@ -12,6 +12,7 @@ import copy
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import Field
@@ -40,6 +41,7 @@ from app.llm.render import (
     render_message,
     safety_net,
 )
+from app.llm.trace import write_trace
 from app.models import (
     AIResult,
     Consent,
@@ -207,11 +209,15 @@ class AIService:
         today: Callable[[], date] = date.today,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         daily_cap: int | None = None,
+        trace_dir: Path | None = None,
     ) -> None:
         """Bind provider, cache, daily budget, clock and global concurrency limit.
 
         `daily_cap` comes from settings (`DAILY_LLM_CALLS`); without it the registry value holds.
+        `trace_dir` (development only, `AI_TRACE_DIR`) records each provider call's redacted
+        request and validated reply for the demo video; it is off unless set.
         """
+        self.trace_dir = trace_dir
         self.provider = provider
         self.cache = cache
         self.today = today
@@ -292,9 +298,19 @@ class AIService:
             if not candidate.ok or candidate.data is None:
                 failure = candidate.reason or "provider_failed"
                 self._record(None, failure)
-                return fallback(failure)
-            result = on_candidate(candidate.data)
-            self._record(result, None)
+                result = fallback(failure)
+            else:
+                result = on_candidate(candidate.data)
+                self._record(result, None)
+            if self.trace_dir is not None:
+                write_trace(
+                    self.trace_dir,
+                    task.value,
+                    system_prompt(task),
+                    payload,
+                    candidate.data if candidate.ok else None,
+                    result,
+                )
             return result
 
         result, _hit = await self.cache.get_or_compute(key, partition, compute)

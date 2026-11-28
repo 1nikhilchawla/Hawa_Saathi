@@ -1155,3 +1155,39 @@ def test_doc01_the_retained_direction_is_sourced_to_the_signed_17_nov_order() ->
         assert sources[sid]["retrieved_on"] == "2026-11-28", sid
         assert "para 5" in sources[sid]["locator"], sid
     assert "not read" in sources["order.oct30"]["locator"]  # the 30 Oct order itself
+
+
+# ---------------------------------------------------------------- VIDEO-01 (demo trace panels)
+
+
+def test_video01_ai_trace_is_off_by_default_and_refused_in_production() -> None:
+    import inspect
+
+    assert load_settings({}).ai_trace_dir is None
+    assert inspect.signature(AIService).parameters["trace_dir"].default is None
+    with pytest.raises(RuntimeError, match="AI_TRACE_DIR"):
+        load_settings(
+            {"APP_ENV": "production", "SESSION_HMAC_KEY": "k" * 64, "AI_TRACE_DIR": "trace"}
+        )
+
+
+async def test_video01_ai_trace_holds_the_redacted_request_and_validated_reply_only(
+    tmp_path,
+) -> None:
+    rec = Recorder([(200, envelope("anthropic", "ok", PROFILE_OK))])
+    client = httpx.AsyncClient(transport=httpx.MockTransport(rec))
+    impl = AnthropicProvider(client, "sk-secret-sentinel-0000", "m")
+    svc = AIService(impl, AICache(secret=b"k" * 32), trace_dir=tmp_path)
+    text = "School ki chhutti fixed hai, mera naam Zubeida hai, phone 9876543210"
+    result = await svc.profile(profile_body(text), "s1")
+    assert result.mode == "model"
+    files = sorted(tmp_path.glob("*.json"))
+    assert [f.name for f in files] == ["profile-1.json"]
+    raw = files[0].read_text(encoding="utf-8")
+    trace = json.loads(raw)
+    assert trace["request"]["system"] == system_prompt(Task.PROFILE)
+    assert "[NAME]" in trace["request"]["user"]["description"]
+    assert trace["response"]["fixed"] == PROFILE_OK["fixed"]
+    assert trace["validated"] == {"mode": "model", "reason": None}
+    for secret in ("sk-secret-sentinel-0000", "x-api-key", "Zubeida", "9876543210"):
+        assert secret not in raw

@@ -255,6 +255,7 @@ class Settings:
     anthropic_version: str = DEFAULT_ANTHROPIC_VERSION
     daily_llm_calls: int | None = None
     replay_clock: time | None = None
+    ai_trace_dir: Path | None = None
 
     def provider_key(self) -> str | None:
         """Return the API key for the selected provider, if configured."""
@@ -305,7 +306,21 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         anthropic_version=source.get("ANTHROPIC_VERSION") or DEFAULT_ANTHROPIC_VERSION,
         daily_llm_calls=_daily_cap(source.get("DAILY_LLM_CALLS")),
         replay_clock=_replay_clock(source.get("REPLAY_CLOCK")),
+        ai_trace_dir=_ai_trace_dir(source.get("AI_TRACE_DIR"), app_env),
     )
+
+
+def _ai_trace_dir(raw: str | None, app_env: str) -> Path | None:
+    """Parse AI_TRACE_DIR: a development aid that records redacted AI calls for the demo video.
+
+    Raises:
+        RuntimeError: when set in production, where nothing about a visitor's call is kept.
+    """
+    if raw is None or raw.strip() == "":
+        return None
+    if app_env == "production":
+        raise RuntimeError("AI_TRACE_DIR is a development aid and is refused in production")
+    return Path(raw.strip())
 
 
 def _daily_cap(raw: str | None) -> int | None:

@@ -55,6 +55,7 @@ def create_app(
                 AICache(secret=config.session_hmac_key),
                 clock=lambda: now_for(config.replay_clock, IST),
                 daily_cap=config.daily_llm_calls,
+                trace_dir=config.ai_trace_dir,
             )
             yield
 

@@ -62,6 +62,7 @@ ROUND4_IDS = [
     "DATA-01",
     "DOC-01",
     "HYG-01",
+    "VIDEO-01",
 ]
 REQUIRED_IDS = (
     [f"R{i:02d}" for i in range(1, 37)]

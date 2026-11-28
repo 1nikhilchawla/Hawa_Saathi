@@ -877,6 +877,12 @@
       "tests": [
         "web/e2e/axe.spec.ts::V-2: every route in Hindi, the emergency screen and both Help language states pass axe"
       ]
+    },
+    "VIDEO-01": {
+      "tests": [
+        "tests/test_ai.py::test_video01_ai_trace_is_off_by_default_and_refused_in_production",
+        "tests/test_ai.py::test_video01_ai_trace_holds_the_redacted_request_and_validated_reply_only"
+      ]
     }
   }
 }
