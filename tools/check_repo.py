@@ -12,8 +12,8 @@ Checks, without network access:
     regenerates it), so UI tests never run on hand-made numbers;
   * DOC-02: the README stats block equals the collected pytest/Vitest/Playwright and risk-map
     counts (`--write-readme-stats`, i.e. `make readme-stats`, rewrites it), no count is written
-    by hand elsewhere in the README or in video/CHECKLIST.md, every relative README link
-    resolves, and the README opens with LIVE_URL and VIDEO_URL.
+    by hand elsewhere in the README or in video/CHECKLIST.md, every relative link in the README
+    and docs/*.md resolves, and the README opens with LIVE_URL and VIDEO_URL.
 
 Exit status 0 when all checks pass; otherwise prints each failure and exits 1.
 """
@@ -539,19 +539,37 @@ def _heading_slug(heading: str) -> str:
     return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
-def check_readme_links() -> list[str]:
-    """Every relative README link resolves offline: files exist and anchors name a heading."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    headings = {_heading_slug(h) for h in re.findall(r"^#+\s+(.+)$", text, re.MULTILINE)}
+def _headings(path: Path) -> set[str]:
+    """Anchors of every Markdown heading in `path`."""
+    text = path.read_text(encoding="utf-8")
+    return {_heading_slug(h) for h in re.findall(r"^#+\s+(.+)$", text, re.MULTILINE)}
+
+
+def check_doc_links() -> list[str]:
+    """Every relative link in the README and docs/*.md resolves offline.
+
+    The linked file must exist, and an anchor must name a heading in that page or in the linked
+    Markdown file (GitHub `#L12` line anchors are not checked).
+    """
+    docs = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
     problems = []
-    for target in dict.fromkeys(README_LINK.findall(text)):
-        if target.startswith(("http://", "https://", "mailto:")):
-            continue
-        if target.startswith("#"):
-            if target[1:] not in headings:
-                problems.append(f"README.md: no heading for {target}")
-        elif not (ROOT / target.split("#")[0]).exists():
-            problems.append(f"README.md: broken link {target.split('#')[0]}")
+    for doc in docs:
+        where = doc.relative_to(ROOT).as_posix()
+        for target in dict.fromkeys(README_LINK.findall(doc.read_text(encoding="utf-8"))):
+            if target.startswith(("http://", "https://", "mailto:")):
+                continue
+            path, _, anchor = target.partition("#")
+            linked = doc.parent / path if path else doc
+            line_anchor = re.fullmatch(r"L\d+(-L\d+)?", anchor) is not None
+            if not linked.exists():
+                problems.append(f"{where}: broken link {path}")
+            elif (
+                anchor
+                and linked.suffix == ".md"
+                and not line_anchor
+                and anchor not in _headings(linked)
+            ):
+                problems.append(f"{where}: no heading for {target}")
     return problems
 
 
@@ -604,7 +622,7 @@ def main() -> int:
         + check_markers()
         + check_fixtures()
         + check_readme_stats(counts)
-        + check_readme_links()
+        + check_doc_links()
         + check_readme_urls()
     )
     for problem in problems:

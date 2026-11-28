@@ -723,11 +723,12 @@ def test_ai03_the_readme_ai_row_states_the_live_ai_status_with_its_date() -> Non
 def test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """DOC-02: every relative README link resolves offline (files and in-page headings), the
-    README opens with LIVE_URL and VIDEO_URL, and no link points at an MP4 in the repository."""
+    """DOC-02: every relative link in the README and docs/*.md resolves offline (files, in-page
+    headings and headings in a linked Markdown file), the README opens with LIVE_URL and
+    VIDEO_URL, and no link points at an MP4 in the repository."""
     from tools import check_repo
 
-    assert check_repo.check_readme_links() == []
+    assert check_repo.check_doc_links() == []
     assert check_repo.check_readme_urls() == []
     external = check_repo.external_readme_links()
     assert "https://hawa-saathi.antideploy.app" in external
@@ -735,17 +736,24 @@ def test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead(
 
     monkeypatch.setattr(check_repo, "ROOT", tmp_path)
     (tmp_path / "docs").mkdir()
-    (tmp_path / "docs" / "ok.md").write_text("ok\n", encoding="utf-8")
+    (tmp_path / "docs" / "ok.md").write_text("# Top\n\nok\n", encoding="utf-8")
     (tmp_path / "README.md").write_text(
         "# Demo\n\n**LIVE_URL:** <https://demo.example.app>\n"
         "**VIDEO_URL:** [GitHub](video/out/demo.mp4)\n\n## Set it up\n\n"
         "[ok](docs/ok.md#top) [gone](docs/gone.md) [up](#set-it-up) [lost](#nowhere)\n",
         encoding="utf-8",
     )
-    assert check_repo.check_readme_links() == [
+    (tmp_path / "docs" / "guide.md").write_text(
+        "# Guide\n\n[ok](ok.md) [gone](gone.md) [home](../README.md#set-it-up)\n"
+        "[line](ok.md#L3) [lost](ok.md#nope) [here](#guide)\n",
+        encoding="utf-8",
+    )
+    assert check_repo.check_doc_links() == [
         "README.md: broken link video/out/demo.mp4",
         "README.md: broken link docs/gone.md",
         "README.md: no heading for #nowhere",
+        "docs/guide.md: broken link gone.md",
+        "docs/guide.md: no heading for ok.md#nope",
     ]
     assert check_repo.check_readme_urls() == [
         "README.md: VIDEO_URL must be an unlisted YouTube or Drive link, or say "
