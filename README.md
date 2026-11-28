@@ -7,7 +7,7 @@
 <!-- After the first push, replace <OWNER>/<REPO> in the badge below with the GitHub owner and repository name. -->
 | **CI** | [![check](https://github.com/<OWNER>/<REPO>/actions/workflows/check.yml/badge.svg)](https://github.com/<OWNER>/<REPO>/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. **It has not run yet**: the repository has no remote. The badge shows the real result once the owner pushes (PUSH.md step 6). |
 | **Data** | Recorded CPCB/DPCC station readings for Anand Vihar on **12 Nov 2026** (23 of 24 hours; 11:00–12:00 missing, kept as a gap). **Live station feed not connected** (no OpenAQ key). The CAMS regional model is fetched live without a key and shown only as a labelled estimate; it never ranks times without a fresh station reading. |
-| **AI** | **Off by default — answers use checked templates.** Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). On 27 Nov 2026 the four AI tasks were run live once each (8 calls in total): Interpret and Ask returned validated model output; Explain and the Hindi notice were rejected by the server's validators and showed the checked template ([`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)). `GET /v1/status` reports the mode and the last provider outcome. |
+| **AI** | **Off by default — answers use checked templates.** Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). Live checks (16 calls in total, [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)): on 28 Nov 2026 Interpret, Ask, Explain (English and Hindi) and the RWA notice (English and Hindi) all returned model output that passed the server's validators. AI-on screens: [Interpret](docs/screenshots/final/ai-interpret-1280.png), [Ask](docs/screenshots/final/ai-ask-1280.png). `GET /v1/status` reports the mode and the last provider outcome. |
 | **Reviews pending** | Emergency copy (clinical) and Hindi text (native speaker). |
 
 ```powershell
@@ -38,8 +38,12 @@ Run `make demo` and open `http://127.0.0.1:8000/#/profile`.
    facts.
 5. **Hinglish Interpret (AI on only).** On Household, "Describe your day" sends a redacted
    Hinglish sentence to the model and shows a proposal to confirm. It needs a key with
-   `ENABLE_PAID_AI` set to `true` and consent ticked. With AI off (the default) Interpret still
-   finds the clock times locally and offers them on the next step, but makes no proposal.
+   `ENABLE_PAID_AI` set to `true` and consent ticked. Checked live on 28 Nov 2026: the example
+   "School ki chhutti fixed hai, samaan baad mein" came back as "Fixed: pickup · Can move:
+   errand" with "AI suggestion — confirm"
+   ([`ai-interpret-1280.png`](docs/screenshots/final/ai-interpret-1280.png)). With AI off (the
+   default) Interpret still finds the clock times locally and offers them on the next step, but
+   makes no proposal.
 
 ## Known limits
 
@@ -50,8 +54,10 @@ Run `make demo` and open `http://127.0.0.1:8000/#/profile`.
   needs an OpenAQ key. Other localities say "no station data" rather than borrow a far station.
 - **CAMS is a model:** the regional value is an estimate for the wider area, labelled as one,
   and never used to rank times.
-- **AI off by default:** the four AI tasks ran live once (8 calls); Explain and the Hindi notice
-  fell back to the checked template ([`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)).
+- **AI off by default:** live AI has been checked in 16 calls. On 28 Nov 2026 all four tasks
+  (Explain and the notice in English and Hindi) returned validated model output
+  ([`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)). There is no AI-on capture of the notice:
+  the call budget ran out.
 - **Not deployed, not pushed;** the manual screen-reader pass is still to do.
 
 Hawa Saathi helps a caregiver in Delhi plan a day around smog. A first visit opens a blank
