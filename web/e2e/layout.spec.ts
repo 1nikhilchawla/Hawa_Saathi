@@ -105,7 +105,7 @@ test('U-3: at 360px the wordmark stays visible, the language toggle is whole and
   const toggle = await page.locator('.topbar .lang').evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(toggle).toBeLessThanOrEqual(0);
   const rwa = page.getByRole('navigation', { name: 'Main (mobile)' }).getByRole('link', { name: 'RWA notice' });
-  await expect(rwa).toHaveText('RWA');
+  await expect(rwa).toHaveText('RWA', { useInnerText: true });
   const heights = await page.locator('.bottomnav a').evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height));
   expect(new Set(heights).size).toBe(1);
 });
