@@ -37,6 +37,7 @@ const facts = {
   host: 'localhost',
   model: need(status.model, 'model'),
   provider_enabled: need(status.providerEnabled, 'providerEnabled'),
+  help_number: slot(planA, 'help.number').display,
   ai_badge: 'AI-written from {n} checked sources',
   ai_suggestion_label: 'AI suggestion — confirm',
   hero: {

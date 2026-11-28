@@ -3,6 +3,7 @@
   "host": "localhost",
   "model": "claude-haiku-5-5",
   "provider_enabled": true,
+  "help_number": "112",
   "ai_badge": "AI-written from {n} checked sources",
   "ai_suggestion_label": "AI suggestion — confirm",
   "hero": {
