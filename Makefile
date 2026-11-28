@@ -57,6 +57,10 @@ e2e: web-build
 lighthouse: web-build
 	cd web && $(NPX) --yes @lhci/cli@0.15.1 autorun
 
+# V-1: user flow over the example household (app must be running on BASE, e.g. `make demo`).
+lighthouse-flow: web-build
+	cd web && $(NPX) --yes -p lighthouse@12.8.2 -p puppeteer-core@24.43.1 -c "node scripts/lighthouse-flow.mjs"
+
 fixtures:
 	$(UV) run python tools/check_repo.py --write-fixtures
 
