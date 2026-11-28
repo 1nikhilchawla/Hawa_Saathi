@@ -263,6 +263,11 @@
         "tests/test_data.py::test_d03_latest_mode_needs_a_check_within_24_hours"
       ]
     },
+    "DATA-01": {
+      "tests": [
+        "tests/test_tooling.py::test_data01_check_archive_asserts_the_ranking_oracles"
+      ]
+    },
     "DEPLOY-01": {
       "tests": [
         "tests/test_tooling.py::test_deploy01_image_runs_uvicorn_as_non_root_on_port_with_a_healthcheck",

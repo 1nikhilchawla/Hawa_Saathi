@@ -442,3 +442,18 @@ def test_deploy01_ci_builds_runs_and_probes_the_image_without_pushing() -> None:
     assert "= 200" in job
     for forbidden in ("docker push", "docker login", "packages: write", "id-token"):
         assert forbidden not in job, forbidden
+
+
+def test_data01_check_archive_asserts_the_ranking_oracles(monkeypatch) -> None:
+    """DATA-01: the kit's own oracle finds 12:00 (94.0) and, only after 14:00, 14:00 (105.5)."""
+    from decimal import Decimal
+
+    from tools import check_archive
+
+    _, values = check_archive.build_extract()
+    assert check_archive.best_window(values) == ("12:00", Decimal("94.0"))
+    assert check_archive.best_window(values, after="14:00") == ("14:00", Decimal("105.5"))
+    check_archive.verify_figures(values)  # passes on the real archive
+    worse_noon = {**values, "12:00": values["12:00"] + 100}
+    with pytest.raises(ValueError, match="Ranking"):
+        check_archive.verify_figures(worse_noon)

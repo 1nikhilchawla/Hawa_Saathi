@@ -90,12 +90,52 @@ def build_extract() -> tuple[bytes, dict[str, Decimal]]:
     return buffer.getvalue().encode("utf-8"), values
 
 
+def _minutes(clock: str) -> int:
+    hours, minutes = clock.split(":")
+    return int(hours) * 60 + int(minutes)
+
+
+def best_window(values: dict[str, Decimal], after: str | None = None) -> tuple[str, Decimal]:
+    """Lowest outdoor contact for the example errand, searched here with decimal arithmetic.
+
+    Windows of `window_minutes` start every `window_step` minutes inside the errand's allowed
+    span (data/demo.json); contact is the sum of each hour's reading times the minutes the walk
+    spends in it, over 60. A window touching a missing hour is skipped and ties go to the
+    earliest window. `after` keeps only windows that start at or after that time.
+    """
+    constants = json.loads((ROOT / "config/constants.json").read_text(encoding="utf-8"))
+    setting = {
+        c["name"]: int(c["value"]) for c in constants["entries"] if c["name"].startswith("window_")
+    }
+    length, step = setting["window_minutes"], setting["window_step"]
+    span = json.loads((ROOT / "data/demo.json").read_text(encoding="utf-8"))["allowed_span"]
+    first = max(_minutes(span["start"]), _minutes(after) if after else 0)
+    options: list[tuple[Decimal, int]] = []
+    for begin in range(first, _minutes(span["end"]) - length + 1, step):
+        contact, minute = Decimal(0), begin
+        while minute < begin + length:
+            hour = f"{minute // 60:02d}:00"
+            inside = min(begin + length, (minute // 60 + 1) * 60) - minute
+            if hour not in values:
+                break
+            contact += values[hour] * Decimal(inside) / Decimal(60)
+            minute += inside
+        else:
+            options.append((contact, begin))
+    contact, begin = min(options)
+    return f"{begin // 60:02d}:{begin % 60:02d}", contact
+
+
 def verify_figures(values: dict[str, Decimal]) -> None:
-    """Check four worked examples with independent decimal arithmetic."""
+    """Check four worked examples and both ranking oracles with independent decimal arithmetic."""
     before = values["08:00"] * Decimal("0.5")
     after = values["14:00"] * Decimal("0.5")
     if (before, after, before - after) != (Decimal("119.5"), Decimal("105.5"), Decimal("14.0")):
         raise ValueError("Contact calculation differs from the reference example")
+    if best_window(values) != ("12:00", Decimal("94.0")):
+        raise ValueError("Ranking oracle: the best window is not 12:00 at 94.0")
+    if best_window(values, after="14:00") != ("14:00", Decimal("105.5")):
+        raise ValueError("Ranking oracle: only after 14:00 is not 14:00 at 105.5")
 
     car_factor = Decimal("0.00344")
     trip_bounds = tuple(car_factor * km for km in (4, 6))
@@ -120,6 +160,7 @@ def verify_figures(values: dict[str, Decimal]) -> None:
     if (volume, cadr) != (30, 150):
         raise ValueError("Room-sizing example differs from the reference example")
     print(f"Errand: {before:.1f} vs {after:.1f}; {before - after:.1f} µg·h/m³ less.")
+    print("Ranking: best 12:00–12:30 at 94.0; only after 14:00, 14:00–14:30 at 105.5.")
     print(f"Trip: {displayed[0]:.3f}–{displayed[1]:.3f} g direct tailpipe PM2.5.")
     print(f"Meal: {central:.2f} g; sensitivity {low:.2f}–{high:.2f} g.")
     print(f"Room: {volume:.0f} m³; illustrative operating smoke CADR {cadr:.0f} m³/h.")
