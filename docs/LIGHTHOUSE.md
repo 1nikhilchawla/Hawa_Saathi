@@ -12,7 +12,7 @@ no accessibility or SEO category ("n/a").
 | Step | Performance | Accessibility | Best practices | SEO |
 |---|---:|---:|---:|---:|
 | Household (first visit, navigation) | 92 | 100 | 100 | 100 |
-| Choose the example household (timespan) | 31/35 audits | n/a | 100 | n/a |
+| Choose the example household (timespan) | 32/33 audits | n/a | 100 | n/a |
 | Today (snapshot) | 4/4 audits | 100 | 100 | 100 |
 | Ask (snapshot) | 4/4 audits | 100 | 100 | 100 |
 | RWA (snapshot) | 4/4 audits | 100 | 100 | 100 |
@@ -20,10 +20,7 @@ no accessibility or SEO category ("n/a").
 
 Performance audits not passed:
 
-- Choose the example household (timespan): `cumulative-layout-shift` (Cumulative Layout Shift: 0.174)
-- Choose the example household (timespan): `cls-culprits-insight` (Layout shift culprits)
 - Choose the example household (timespan): `uses-text-compression` (Enable text compression: Est savings of 34 KiB)
-- Choose the example household (timespan): `layout-shifts` (Avoid large layout shifts: 3 layout shifts found)
 
 The full report (all audits per step) is written to `web/.lighthouseci/flow-report.html`,
 which is not committed. Numbers move a little between runs and machines.

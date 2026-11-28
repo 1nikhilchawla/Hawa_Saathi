@@ -81,6 +81,7 @@ await flow.snapshot({ name: 'Help (snapshot)' });
 const result = await flow.createFlowResult();
 mkdirSync(join(root, 'web/.lighthouseci'), { recursive: true });
 writeFileSync(join(root, 'web/.lighthouseci/flow-report.html'), await flow.generateReport());
+writeFileSync(join(root, 'web/.lighthouseci/flow-result.json'), JSON.stringify(result));
 await browser.close();
 
 const first = result.steps[0].lhr;

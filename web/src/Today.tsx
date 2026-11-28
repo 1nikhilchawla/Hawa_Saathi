@@ -232,7 +232,14 @@ function Planned({ state, dispatch, navigate }: ScreenProps) {
       <div className="page-head">
         <h1>{conditions ? t(`greeting_${conditions.greeting}`, lang) : t('navToday', lang)}</h1>
         <p>{tr("Your household's air and routine in {place}", { place })}</p>
-        {plan ? <PlanContext plan={plan} /> : null}
+        {/* PERF-01: the context line keeps its place while the plan loads, so nothing below moves. */}
+        {plan ? (
+          <PlanContext plan={plan} />
+        ) : (
+          <p className="meta" aria-hidden="true">
+            {' '}
+          </p>
+        )}
       </div>
       {state.household === 'example' ? (
         <ExampleBanner
@@ -257,8 +264,10 @@ function Planned({ state, dispatch, navigate }: ScreenProps) {
           {tr('The plan could not be built. Check your inputs on Household.')}
         </Banner>
       ) : null}
-      {/* U-1: the answer leads; until a plan exists, the station reading stays at the top. */}
-      {plan === null ? <StationHero conditions={conditions} place={place} onOpen={open} /> : null}
+      {/* U-1: the answer leads. PERF-01: while the plan loads, only the skeletons hold its place
+          (the station card above them used to grow when its reading arrived and push them down);
+          the station reading shows here only when no plan could be built. */}
+      {plan === null && !loading ? <StationHero conditions={conditions} place={place} onOpen={open} /> : null}
       {loading && plan === null ? (
         <div aria-busy="true">
           <p className="visually-hidden" role="status">

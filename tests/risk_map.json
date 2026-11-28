@@ -456,6 +456,12 @@
       ],
       "manual": null
     },
+    "PERF-01": {
+      "tests": [
+        "web/e2e/perf.spec.ts::PERF-01: example household → Today shifts nothing at 412px (CLS < 0.1)",
+        "web/e2e/perf.spec.ts::PERF-01: example household → Today shifts nothing at 1280px (CLS < 0.1)"
+      ]
+    },
     "Q-3": {
       "tests": [
         "tests/test_ai.py::test_q03_the_shared_transport_declares_its_hooks_as_abstract_methods"
