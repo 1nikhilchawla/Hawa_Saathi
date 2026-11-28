@@ -23,3 +23,9 @@ bench-results.json
 # Local-only folders (audit artefacts, editor settings); never committed.
 reports/
 .claude/
+
+# Demo video: renders, raw takes and audio stay local (tooling in video/ is committed).
+brag-output*/
+video/out/
+video/raw/
+*.wav
