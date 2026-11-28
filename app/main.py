@@ -6,6 +6,7 @@ development origin; production is same-origin.
 
 from __future__ import annotations
 
+import mimetypes
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -16,6 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 
 from app import BUILD_VERSION
 from app.adapters import TTLCache
@@ -97,8 +99,20 @@ def create_app(
         return _error(request, 503, "error.unavailable")
 
     app.include_router(router)
+    # Some platforms' MIME tables (Windows) lack web fonts; without these StaticFiles sends
+    # application/octet-stream, and gzip would recompress an already-compressed font.
+    mimetypes.add_type("font/woff2", ".woff2")
+    mimetypes.add_type("font/woff", ".woff")
     if WEB_DIST.exists():
         app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")
+    # PERF-02: gzip JSON, HTML, JS and CSS over the size floor. Fonts, images and other
+    # compressed types are left alone (Starlette's list covers woff/woff2, png, jpeg, webp, avif,
+    # gif, zip and gzip). It sits inside `Controls`, which adds the security headers afterwards.
+    app.add_middleware(
+        GZipMiddleware,
+        minimum_size=registry().int("gzip_min_bytes"),
+        exclude_content_types=DEFAULT_EXCLUDED_CONTENT_TYPES,
+    )
     if config.allowed_origin and config.app_env == "development":
         app.add_middleware(
             CORSMiddleware,

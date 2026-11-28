@@ -462,6 +462,11 @@
         "web/e2e/perf.spec.ts::PERF-01: example household → Today shifts nothing at 1280px (CLS < 0.1)"
       ]
     },
+    "PERF-02": {
+      "tests": [
+        "tests/test_api.py::test_perf02_json_and_static_text_are_gzipped_and_every_header_is_kept"
+      ]
+    },
     "Q-3": {
       "tests": [
         "tests/test_ai.py::test_q03_the_shared_transport_declares_its_hooks_as_abstract_methods"

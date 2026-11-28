@@ -527,3 +527,49 @@ async def test_eff02_replay_returns_the_request_it_was_built_from(stack) -> None
     assert again.status_code == 200
     best = {s["id"]: s["display"] for s in again.json()["slots"]}.get("window.best")
     assert best == {s["id"]: s["display"] for s in replay["slots"]}.get("window.best")
+
+
+async def test_perf02_json_and_static_text_are_gzipped_and_every_header_is_kept(
+    tmp_path, monkeypatch
+) -> None:
+    """PERF-02: text over the size floor is gzipped; fonts and images are not; headers survive."""
+    import app.main
+
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html>" + "<p>air</p>" * 300, encoding="utf-8")
+    (dist / "assets" / "chunk-abc.js").write_text("console.log('air');" * 200, encoding="utf-8")
+    (dist / "assets" / "font.woff2").write_bytes(b"wOF2" + b"\x00" * 4000)
+    (dist / "assets" / "chart.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 4000)
+    monkeypatch.setattr(app.main, "WEB_DIST", dist)
+    controls = asgi(settings(PUBLIC_HTTPS="true"), transport=httpx.MockTransport(Upstream()))
+    inner = controls.app
+    gz = {"accept-encoding": "gzip"}
+    async with inner.router.lifespan_context(inner):
+        transport = httpx.ASGITransport(app=controls)
+        async with httpx.AsyncClient(transport=transport, base_url="https://testserver") as client:
+
+            async def fresh(method: str, url: str, **kw: object) -> httpx.Response:
+                """One request as a new visitor, so the session cookie is set on every reply."""
+                client.cookies.clear()
+                return await client.request(method, url, headers=gz, **kw)  # type: ignore[arg-type]
+
+            chunk = await fresh("GET", "/assets/chunk-abc.js")
+            page = await fresh("GET", "/")
+            plan = await fresh("POST", "/v1/plan", json=plan_body())
+            where = {"locality": "anand_vihar", "mode": "latest"}
+            conditions = await fresh("GET", "/v1/conditions", params=where)
+            font = await fresh("GET", "/assets/font.woff2")
+            image = await fresh("GET", "/assets/chart.png")
+            health = await fresh("GET", "/healthz")
+    for response in (chunk, page, plan, conditions):
+        assert response.status_code == 200
+        assert response.headers.get("content-encoding") == "gzip", response.request.url
+        assert response.headers["content-security-policy"] == CSP
+        assert response.headers["strict-transport-security"].startswith("max-age=")
+        assert "HttpOnly" in response.headers["set-cookie"]
+        assert "server" not in response.headers
+    assert plan.json()["slots"]  # still valid JSON once decoded
+    assert conditions.headers["x-cache"] == "forecast=miss,observation=miss"
+    for untouched in (font, image, health):  # already compressed, or under the size floor
+        assert "content-encoding" not in untouched.headers, untouched.request.url

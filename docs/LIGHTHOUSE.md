@@ -11,16 +11,12 @@ no accessibility or SEO category ("n/a").
 
 | Step | Performance | Accessibility | Best practices | SEO |
 |---|---:|---:|---:|---:|
-| Household (first visit, navigation) | 92 | 100 | 100 | 100 |
-| Choose the example household (timespan) | 32/33 audits | n/a | 100 | n/a |
+| Household (first visit, navigation) | 99 | 100 | 100 | 100 |
+| Choose the example household (timespan) | 33/33 audits | n/a | 100 | n/a |
 | Today (snapshot) | 4/4 audits | 100 | 100 | 100 |
 | Ask (snapshot) | 4/4 audits | 100 | 100 | 100 |
 | RWA (snapshot) | 4/4 audits | 100 | 100 | 100 |
 | Help (snapshot) | 4/4 audits | 100 | 100 | 100 |
-
-Performance audits not passed:
-
-- Choose the example household (timespan): `uses-text-compression` (Enable text compression: Est savings of 34 KiB)
 
 The full report (all audits per step) is written to `web/.lighthouseci/flow-report.html`,
 which is not committed. Numbers move a little between runs and machines.
