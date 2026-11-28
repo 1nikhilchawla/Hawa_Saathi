@@ -85,7 +85,8 @@ git -c safe.directory=E:/PromptWar commit -am "README: CI badge"; git -c safe.di
 
 1. Sign in at https://dashboard.render.com and choose **New → Blueprint**.
 2. Pick the `hawa-saathi` repository; Render reads [`render.yaml`](render.yaml) (Docker build,
-   start command `make demo`, health check `/healthz`).
+   the image's own uvicorn start command, health check `/healthz`). The image, a local smoke
+   test and the post-deploy checks are in [`docs/DEPLOY.md`](docs/DEPLOY.md).
 3. When asked for `ANTHROPIC_API_KEY` and `OPENAQ_API_KEY`, leave them empty for now and keep
    `ENABLE_PAID_AI=false`. Render generates `SESSION_HMAC_KEY`.
 4. Apply, wait for the deploy to turn green, and copy the service URL
@@ -98,7 +99,6 @@ Environment variables (all set by `render.yaml` except the two keys):
 | `APP_ENV` | `production` | refuses a weak or example session key |
 | `PUBLIC_HTTPS` | `true` | sends `Strict-Transport-Security: max-age=31536000; includeSubDomains` and `Secure` cookies |
 | `TRUST_PROXY_HEADERS` | `true` | rate limits use the client address behind Render's proxy |
-| `DEMO_HOST` | `0.0.0.0` | `make demo` binds to Render's `PORT` |
 | `SESSION_HMAC_KEY` | generated | cache partition key |
 | `ENABLE_PAID_AI` | `false` | no paid model call until you confirm a key and a spend cap |
 | `LLM_PROVIDER`, `MODEL_ID` | `anthropic`, `claude-haiku-5-5` | names only |

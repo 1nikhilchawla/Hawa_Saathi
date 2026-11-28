@@ -250,6 +250,12 @@
         "tests/test_data.py::test_d03_latest_mode_needs_a_check_within_24_hours"
       ]
     },
+    "DEPLOY-01": {
+      "tests": [
+        "tests/test_tooling.py::test_deploy01_image_runs_uvicorn_as_non_root_on_port_with_a_healthcheck",
+        "tests/test_tooling.py::test_deploy02_deploy_doc_names_the_env_and_the_post_deploy_checks"
+      ]
+    },
     "E01": {
       "tests": [
         "web/e2e/main.spec.ts::E01 onboarding, example household, receipts, constraint, pin, swaps, RWA, emergency exit and offline return"

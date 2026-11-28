@@ -355,3 +355,54 @@ def test_q04_the_readme_bench_table_is_written_by_the_bench_tool(tmp_path: Path)
     assert [r["cohort"] for r in parsed[0]] == [name for name, _label in bench.COHORTS]
     assert bench.markdown_block(*parsed) == current
     assert re.search(r"^bench-doc:", (ROOT / "Makefile").read_text(encoding="utf-8"), re.M)
+
+
+def test_deploy01_image_runs_uvicorn_as_non_root_on_port_with_a_healthcheck() -> None:
+    """§9: two stages, uvicorn with no Server header, non-root, PORT from env, a HEALTHCHECK."""
+    text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    stages = re.findall(r"^FROM (\S+)", text, re.MULTILINE)
+    assert len(stages) >= 2
+    assert all(re.search(r":\d+\.\d+\.\d+", s) for s in stages)  # pinned base images
+    build, run = text.split("\nFROM ", 2)[1], text.split("\nFROM ", 2)[2]
+    assert "npm run build" in build
+    assert "--from=web" in run
+    user = re.findall(r"^USER (\S+)", run, re.MULTILINE)
+    assert user
+    assert user[-1] not in ("root", "0")
+    health = re.search(r"^HEALTHCHECK .*$", run, re.MULTILINE)
+    assert health
+    assert "/healthz" in health.group(0)
+    assert "PORT" in health.group(0)
+    cmd = re.search(r"^CMD (.*)$", run, re.MULTILINE)
+    assert cmd
+    for part in ("uvicorn app.main:app", "--no-server-header", "${PORT", "--workers 1"):
+        assert part in cmd.group(1), part
+    assert "make" not in cmd.group(1)
+    assert "uv run" not in cmd.group(1)
+    # Every top-level folder the server reads (app/config.py paths) is in the image.
+    config = (ROOT / "app" / "config.py").read_text(encoding="utf-8")
+    for folder in sorted(set(re.findall(r'ROOT / "(\w+)"', config))):
+        copied = f"COPY {folder}/ {folder}/" in run or (folder == "web" and "web/dist" in run)
+        assert copied, folder
+    blueprint = (ROOT / "render.yaml").read_text(encoding="utf-8")
+    assert "dockerCommand" not in blueprint  # the image's own CMD starts the server
+    assert "healthCheckPath: /healthz" in blueprint
+
+
+def test_deploy02_deploy_doc_names_the_env_and_the_post_deploy_checks() -> None:
+    """docs/DEPLOY.md: commands for one HTTPS host, the env vars and what to check afterwards."""
+    doc = (ROOT / "docs" / "DEPLOY.md").read_text(encoding="utf-8")
+    for needed in (
+        "APP_ENV=production",
+        "PUBLIC_HTTPS=true",
+        "ENABLE_PAID_AI",
+        "DAILY_LLM_CALLS",
+        "secret",
+        "Strict-Transport-Security",
+        "/docs",
+        "404",
+        "Server",
+        "/v1/status",
+        "docker build",
+    ):
+        assert needed in doc, needed
