@@ -32,3 +32,6 @@ video/raw/
 *.wav
 video/master/assets/
 video/master/.hyperframes/
+
+# Reference-service captures (web/scripts/screenshots.mjs --reference) stay local.
+docs/screenshots/reference/

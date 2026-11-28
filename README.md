@@ -7,7 +7,7 @@
 | **Demo video** | [`video/out/hawa-saathi-demo.mp4`](video/out/hawa-saathi-demo.mp4) (3:44): a 20 s motion-graphics intro, then the app recorded live on localhost with every input typed on screen. Description and chapters: [`video/out/youtube.txt`](video/out/youtube.txt); captions: [`video/out/captions.srt`](video/out/captions.srt); QA: [`video/CHECKLIST.md`](video/CHECKLIST.md). |
 | **CI** | [![check](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml/badge.svg)](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. Its first run starts with the first push; the badge shows the real result. |
 | **Data** | Recorded CPCB/DPCC station readings for Anand Vihar on **12 Nov 2026** (23 of 24 hours; 11:00–12:00 missing, kept as a gap). **Live station feed not connected** (no OpenAQ key). The CAMS regional model is fetched live without a key and shown only as a labelled estimate; it never ranks times without a fresh station reading. |
-| **AI** | **Off by default — answers use checked templates.** Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). Live checks (16 calls in total, [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)): on 28 Nov 2026 Interpret, Ask, Explain (English and Hindi) and the RWA notice (English and Hindi) all returned model output that passed the server's validators. AI-on screens: [Interpret](docs/screenshots/final/ai-interpret-1280.png), [Ask](docs/screenshots/final/ai-ask-1280.png). `GET /v1/status` reports the mode and the last provider outcome. |
+| **AI** | **Off by default — answers use checked templates.** Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). Live checks (16 calls in total, [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)): on 28 Nov 2026 Interpret, Ask, Explain (English and Hindi) and the RWA notice (English and Hindi) all returned model output that passed the server's validators. AI-on screens: [Interpret](docs/screenshots/ai-interpret-1280.webp), [Ask](docs/screenshots/ai-ask-1280.webp). `GET /v1/status` reports the mode and the last provider outcome. |
 | **Reviews pending** | Emergency copy (clinical) and Hindi text (native speaker). |
 
 ```powershell
@@ -41,7 +41,7 @@ Run `make demo` and open `http://127.0.0.1:8000/#/profile`.
    `ENABLE_PAID_AI` set to `true` and consent ticked. Checked live on 28 Nov 2026: the example
    "School ki chhutti fixed hai, samaan baad mein" came back as "Fixed: pickup · Can move:
    errand" with "AI suggestion — confirm"
-   ([`ai-interpret-1280.png`](docs/screenshots/final/ai-interpret-1280.png)). With AI off (the
+   ([`ai-interpret-1280.webp`](docs/screenshots/ai-interpret-1280.webp)). With AI off (the
    default) Interpret still finds the clock times locally and offers them on the next step, but
    makes no proposal.
 
@@ -74,14 +74,18 @@ the number to call; leaving Help needs an explicit "Yes".
 
 | Today (example household) | Help with the exit question (360 px) | First visit: blank setup |
 |---|---|---|
-| ![Today with the greeting, station hero, plan and receipts](docs/screenshots/final/example-today-1280.png) | ![Help with the red emergency hero, call button and the leave-help question](docs/screenshots/final/help-exit-question-360.png) | ![Household step 1 with nothing selected and the example option](docs/screenshots/final/profile-1280.png) |
+| ![Today with the greeting, station hero, plan and receipts](docs/screenshots/example-today-1280.webp) | ![Help with the red emergency hero, call button and the leave-help question](docs/screenshots/help-exit-question-360.webp) | ![Household step 1 with nothing selected and the example option](docs/screenshots/profile-1280.webp) |
+| **Today at 360 px** | **Today in Hindi** | **Today, dark theme** |
+| ![The example plan on a phone: best move, both receipts and the hourly chart](docs/screenshots/example-today-360.webp) | ![The example plan in Hindi](docs/screenshots/example-today-hi-1280.webp) | ![The example plan in the dark theme](docs/screenshots/example-today-dark-1280.webp) |
+| **A family's own household (360 px)** | **Ask in Hindi (360 px)** | **RWA notice** |
+| ![Today for a Karkarduma household entered through the blank setup](docs/screenshots/user-today-360.webp) | ![Ask in Hindi with its suggested questions](docs/screenshots/ask-hi-360.webp) | ![The RWA notice form and an example notice](docs/screenshots/rwa-1280.webp) |
+| **Interpret with AI on** | **Ask with AI on** | **Data sources** |
+| ![Describe your day: the AI suggestion waiting for confirmation](docs/screenshots/ai-interpret-1280.webp) | ![An Ask answer written by the model from three checked sources, with its badge](docs/screenshots/ai-ask-1280.webp) | ![Data sources: the station file, its hashes and the missing hour](docs/screenshots/sources-1280.webp) |
 
-Every route at 360 and 1280 px in English and Hindi (replay clock pinned at 13:05), the example
-and a family's own household, the exit question and the dark theme are
-in [`docs/screenshots/final/`](docs/screenshots/final/). Earlier rounds:
-[`before/`](docs/screenshots/before/) and [`after/`](docs/screenshots/after/); the reference
-service's public flows: [`reference/`](docs/screenshots/reference/). The parity work is described
-in [`docs/PARITY.md`](docs/PARITY.md).
+Twelve screens in WebP, captured with the replay clock pinned at 13:05 by
+[`web/scripts/screenshots.mjs`](web/scripts/screenshots.mjs). The two AI-on screens come from the
+live check in [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md). Only these twelve are committed,
+to keep the repository small. The parity work is described in [`docs/PARITY.md`](docs/PARITY.md).
 
 ## 1. Problem and audience
 

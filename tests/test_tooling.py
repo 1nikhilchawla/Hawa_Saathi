@@ -462,30 +462,82 @@ def test_data01_check_archive_asserts_the_ranking_oracles(monkeypatch) -> None:
         check_archive.verify_figures(worse_noon)
 
 
+def git_output(*args: str) -> str:
+    """Output of `git <args>` in the repository root (fixed arguments only, no shell)."""
+    import shutil
+    import subprocess
+
+    git = shutil.which("git")
+    assert git
+    # Fixed arguments only (the repository root); nothing from outside reaches the command.
+    return subprocess.run(  # noqa: S603
+        [git, "-c", f"safe.directory={ROOT.as_posix()}", *args],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+    ).stdout.decode("utf-8")
+
+
+def tracked_sizes() -> dict[str, int]:
+    """Every file `git ls-files` lists that exists on disk, with its size in bytes."""
+    paths = [p for p in git_output("ls-files", "-z").split("\0") if p]
+    assert len(paths) > 100
+    return {p: (ROOT / p).stat().st_size for p in paths if (ROOT / p).is_file()}
+
+
 def test_hyg01_no_tracked_file_is_over_the_size_limit() -> None:
     """HYG-01 / SIZE-01: every committed file stays under `max_tracked_file_bytes` (500 KiB).
 
     No path is exempt. The 35 MB demo video once passed this gate through a path exemption; it
     now lives on a video host and only its link is in the README.
     """
-    import shutil
-    import subprocess
-
     from app.config import registry
 
     limit = registry().int("max_tracked_file_bytes")
     assert limit == 500 * 1024
-    git = shutil.which("git")
-    assert git
-    # Fixed arguments only (the repository root); nothing from outside reaches the command.
-    listed = subprocess.run(  # noqa: S603
-        [git, "-c", f"safe.directory={ROOT.as_posix()}", "ls-files", "-z"],
-        cwd=ROOT,
-        capture_output=True,
-        check=True,
-    ).stdout.decode("utf-8")
-    paths = [p for p in listed.split("\0") if p]
-    assert len(paths) > 100
-    sizes = {p: (ROOT / p).stat().st_size for p in paths if (ROOT / p).is_file()}
-    too_big = [p for p, size in sizes.items() if size > limit]
+    too_big = [p for p, size in tracked_sizes().items() if size > limit]
     assert too_big == []
+
+
+MARKDOWN_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
+MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+
+def markdown_docs() -> list[Path]:
+    """The README and every Markdown file in docs/."""
+    return [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+
+
+def test_size02_screenshots_are_the_readme_set_in_webp_within_budget() -> None:
+    """SIZE-02: docs/screenshots/ holds exactly the images the README shows, all WebP, each at
+    most `max_screenshot_bytes` and together at most `max_screenshots_total_bytes`; no image
+    link and no link into docs/screenshots/ is broken; the capture script writes WebP."""
+    from app.config import registry
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    shown = set(MARKDOWN_IMAGE.findall(readme))
+    sizes = {p: s for p, s in tracked_sizes().items() if p.startswith("docs/screenshots/")}
+    assert sizes, "no screenshots tracked"
+    assert set(sizes) == {s for s in shown if s.startswith("docs/screenshots/")}
+    assert [p for p in sizes if not p.endswith(".webp")] == []
+    each = registry().int("max_screenshot_bytes")
+    total = registry().int("max_screenshots_total_bytes")
+    assert (each, total) == (300_000, 2_000_000)
+    assert {p: s for p, s in sizes.items() if s > each} == {}
+    assert sum(sizes.values()) <= total
+    broken = []
+    for doc in markdown_docs():
+        text = doc.read_text(encoding="utf-8")
+        targets = set(MARKDOWN_IMAGE.findall(text)) | {
+            t for t in MARKDOWN_LINK.findall(text) if "screenshots/" in t
+        }
+        for target in sorted(targets):
+            if target.startswith(("http://", "https://")):
+                continue
+            if not (doc.parent / target.split("#")[0]).exists():
+                broken.append(f"{doc.relative_to(ROOT)}: {target}")
+    assert broken == []
+    script = (ROOT / "web" / "scripts" / "screenshots.mjs").read_text(encoding="utf-8")
+    for needed in ("libwebp", "'-quality', '80'", ".webp", "max_screenshot_bytes"):
+        assert needed in script, needed
+    assert ".png" not in script

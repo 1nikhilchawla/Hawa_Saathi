@@ -2,7 +2,8 @@
 
 The reference service was treated as a black box: its pages were used like a normal visitor,
 `GET /api/status` and `GET /api/conditions` were read once, and four screenshots of its public
-first-visit and example flows are in [`screenshots/reference/`](screenshots/reference/). No source,
+first-visit and example flows were taken with `web/scripts/screenshots.mjs --reference` (not
+committed: the repository keeps only the twelve README screens). No source,
 build file or image was copied. Every behaviour below was rebuilt with local patterns (`/v1`
 API, calculators, safety gate, validators, tokens, components) and has its own tests.
 
@@ -13,7 +14,7 @@ API, calculators, safety gate, validators, tokens, components) and has its own t
 | First visit | Blank "Where is your household?" step 1 of 4; nothing selected | Opened straight into a preset plan | Blank 4-step setup (Where → Safety → Your day → Events); locality "Choose a locality"; Continue locked | P09 `a first visit opens a blank step 1…`; E01; `screenshots/final/profile-360.png` |
 | Safety answer | No default | "Nothing is burning" and ventilation pre-selected; radios `value="on"` | No default; every radio has an explicit `value`; Continue waits for both answers | P10 `no safety answer is pre-selected…`; components `are native, labelled controls` |
 | Example household | "Try an example household"; banner "Example household — replace with yours"; "Enter my details" | Preset was the only household | Same option and banner; "Enter my details" clears every preset (blank request, `origin: user`); read-only example summary | P09 `the example household is labelled…`, `a family's own household carries only their entries…` |
-| Household label | "Example household · Anand Vihar, Delhi" | none | "Example household · …" / "Your household · …" / "No household yet" in the nav | P09 tests; `screenshots/final/example-today-1280.png` |
+| Household label | "Example household · Anand Vihar, Delhi" | none | "Example household · …" / "Your household · …" / "No household yet" in the nav | P09 tests; [`screenshots/example-today-1280.webp`](screenshots/example-today-1280.webp) |
 | Plain labels | "Recorded on…", "Estimate", "Guided wording" | "Historical replay", "Archived observation", "study-based scenario", "simulated", "Known zero", "demo household preset" | "Recorded on 12 Nov 2026", "CPCB/DPCC station · 12 Nov 2026", "Estimate", "Example", "Your entry", "No change", "Example household"; one state chip + one source pill per receipt; exact label, source ID and SHA one tap away ("How we calculated this", source drawer) | P06; `renders both receipts with one plain state chip…`; `the word "Demo" never renders…` |
 | Greeting + station hero | "Good morning", station card 239 µg/m³ 08:00–09:00 IST and status line | none | Time-of-day greeting (registry hours, no name); station hero with the newest recorded hour by this time of day, source pill, and "Showing recorded readings from 12 Nov 2026 · live station feed not connected" (or "CPCB via OpenAQ · updated … ago" when live) | P02 (4 tests); `greets without a name…` |
 | Regional forecast | 24 CAMS values without an OpenAQ key, `rankEligible:false` | Forecast fetched only in Latest mode, never shown | Separate card "Regional model (CAMS) · not a station reading", value + "valid HH:MM–HH:MM IST"; fetched without a key at the locality's coordinates; `rank_eligible` false unless every QA rule passes | P03, P04; `shows the regional model as its own card…` |
@@ -33,7 +34,7 @@ Kept from local, which the reference does less well: the 24-hour SVG chart with 
 missing hour and "Show as table", receipt tiles with "How we calculated this", the cooking range
 bar, the RWA preview, the Help emergency hero, light/dark themes and the CSP/nosniff/referrer/
 permissions headers. All are still covered by their earlier tests (R18, R25, R30, A09, A06,
-L01–L05) and visible in `screenshots/final/`.
+L01–L05) and visible in the README screens ([`screenshots/`](screenshots/)).
 
 ## Safety and language round (F1–F9)
 

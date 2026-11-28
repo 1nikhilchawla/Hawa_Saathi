@@ -2,8 +2,9 @@
 
 Scope: `web/` only. One read-only API addition: `series`, `series_source_id`,
 `series_evidence` and `markers` on the plan response. Calculators, planner, safety rules, AI
-validators, API semantics, copy claims and the CSP are unchanged. Screenshots are in
-`docs/screenshots/before/` and `docs/screenshots/after/` (5 routes × 360/768/1280 px).
+validators, API semantics, copy claims and the CSP are unchanged. The before and after
+screenshots (5 routes × 360/768/1280 px) were removed on 28 Nov 2026 to keep the repository
+under its size limit; the current screens are in the README.
 
 ## Design tokens (`web/src/styles/tokens.css`)
 

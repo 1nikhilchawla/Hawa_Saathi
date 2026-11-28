@@ -47,7 +47,7 @@ reports 0 problems (118 IDs, 27 of them from this round).
 | **§8 Evidence** | | | | |
 | V-1 Lighthouse user flow | done | `29cfefe` | — | [`LIGHTHOUSE.md`](LIGHTHOUSE.md), 28 Nov 2026, Lighthouse 12.8.2 mobile: first visit 92 / 100 / 100 / 100; Today, Ask, RWA and Help snapshots 100 accessibility, best practices and SEO; see "Found this round" |
 | V-2 axe EN/HI | done | `27f8c5e` | 1 Playwright | every route in Hindi, Help with English shown, the fire emergency in EN, EN + HI and HI, at 360 and 1280 px: 0 serious or critical |
-| V-3 screenshots | done, no AI-on states | `12c7861` | — | 33 captures in [`screenshots/final/`](screenshots/final/), EN and HI at 360 and 1280 px, replay clock pinned at 13:05 |
+| V-3 screenshots | done, no AI-on states | `12c7861` | — | 33 captures, EN and HI at 360 and 1280 px, replay clock pinned at 13:05 (since 28 Nov 2026 only the twelve README screens are kept, in WebP, in [`screenshots/`](screenshots/)) |
 | V-4 README | done | `cd42bf2` | — | status table, "Try it in 60 seconds" (each step checked in the app except Hinglish Interpret, which needs AI on), "Known limits", 28 Nov figures |
 | V-5 risk map | done | every commit above | — | 118 IDs, `check_repo.py --require-complete`: 0 problems |
 | **§9 Deploy** | | | | |

@@ -888,6 +888,11 @@
       "tests": [
         "tests/test_tooling.py::test_hyg01_no_tracked_file_is_over_the_size_limit"
       ]
+    },
+    "FINAL-SIZE-02": {
+      "tests": [
+        "tests/test_tooling.py::test_size02_screenshots_are_the_readme_set_in_webp_within_budget"
+      ]
     }
   }
 }
