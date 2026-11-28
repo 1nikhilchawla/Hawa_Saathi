@@ -39,7 +39,6 @@ function compress(clip, keep, cuts = [], pauses = []) {
     let shown = f.d;
     for (const [a, b] of cuts) shown -= Math.max(0, Math.min(r1, b) - Math.max(r0, a));
     shown = Math.max(0, shown);
-    if (shown < f.d && !cutAt.includes(outT) && cuts.some(([a]) => a >= r0 && a < r1)) cutAt.push(+outT.toFixed(3));
     const held = pauses.some(([a, b]) => r0 >= a && r0 < b);
     const idle = f.d >= 0.4 && !held;
     if (shown === 0) runLeft = null;
@@ -48,6 +47,8 @@ function compress(clip, keep, cuts = [], pauses = []) {
     const d = idle && shown > 0 ? Math.min(shown, runLeft) : shown;
     if (idle && shown > 0) runLeft -= d;
     map.push({ r0, r1, o0: outT, d });
+    // Where a cut starts inside this frame, the edit jumps after the part of it that still shows.
+    for (const [a] of cuts) if (a >= r0 && a < r1) cutAt.push(+(outT + Math.min(a - r0, d)).toFixed(3));
     if (d > 0.0005) frames.push({ file: f.file, d });
     rawT += f.d;
     outT += d;
@@ -116,7 +117,7 @@ for (const ch of plan.chapters) {
         // Freeze on what the running line is about: the last frame before a cut that lies between
         // the previous anchor and this one, else the frame just before this anchor.
         const lo = prevAnchor === null ? 0 : at(prevAnchor);
-        const cut = cutsAt.filter((c) => c > lo + 0.1 && c <= at(anchor)).sort((a, b) => b - a)[0];
+        const cut = cutsAt.filter((c) => c >= lo - 0.001 && c <= at(anchor)).sort((a, b) => b - a)[0];
         const t = cut === undefined ? at(anchor) - 0.05 : cut - 0.05;
         freeze(Math.max(0, t), start - target, cut === undefined ? `before ${anchor}` : `before cut to ${anchor}`);
       }

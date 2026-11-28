@@ -230,8 +230,14 @@
       "clips": [
         "ch4"
       ],
-      "card": 4,
-      "holds": [],
+      "card": 6.5,
+      "holds": [
+        [
+          "ch4:explain",
+          0.3,
+          3
+        ]
+      ],
       "lines": [
         [
           "card",

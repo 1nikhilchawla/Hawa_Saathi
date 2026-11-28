@@ -1,0 +1,225 @@
+{
+  "note": "Overlays for the master (video/build_master.mjs). Anchors are recorder markers ('clip:label'); times in seconds after them. A zoom 'region' is in 1080p app pixels; zooms stop at the chapter's next marker unless through_next. Test labels sit top-centre over the app's header bar. Label text quotes video/inputs.json (what the recorder typed); traces render the real files in video/raw/trace; numbers elsewhere come from video/facts.json.",
+  "outro_seconds": 5.5,
+  "intro_captions": [
+    {
+      "from": 0.4,
+      "to": 5.7,
+      "text": "Same errand, different hour: {household_a.delta} less smoke breathed."
+    },
+    {
+      "from": 6.28,
+      "to": 9,
+      "text": "Hawa Saathi starts with your household and your safety,"
+    },
+    {
+      "from": 9.33,
+      "to": 12.05,
+      "text": "then leads with one move and two honest receipts."
+    },
+    {
+      "from": 12.55,
+      "to": 14.71,
+      "text": "If anything is burning, help comes first."
+    },
+    {
+      "from": 15.22,
+      "to": 16.6,
+      "text": "Let's set one up."
+    }
+  ],
+  "zooms": [
+    {
+      "at": "ch2:best",
+      "after": 0.8,
+      "for": 8.6,
+      "scale": 1.5,
+      "region": {
+        "x": 150,
+        "y": 470,
+        "w": 900,
+        "h": 430
+      },
+      "note": "heading and the air receipt"
+    },
+    {
+      "at": "ch2:gap",
+      "after": 0.2,
+      "for": 2.6,
+      "scale": 1.5,
+      "box": "ch2:gap"
+    },
+    {
+      "at": "ch2:cadr",
+      "after": 0.2,
+      "for": 3.2,
+      "scale": 1.6,
+      "box": "ch2:cadr"
+    },
+    {
+      "at": "ch3:after",
+      "after": 0.2,
+      "for": 4,
+      "scale": 1.5,
+      "region": {
+        "x": 150,
+        "y": 150,
+        "w": 900,
+        "h": 430
+      },
+      "note": "re-ranked heading and receipt"
+    },
+    {
+      "at": "ch4:oos",
+      "after": 0.2,
+      "for": 3.4,
+      "scale": 1.5,
+      "region": {
+        "x": 140,
+        "y": 490,
+        "w": 1040,
+        "h": 230
+      },
+      "note": "the abstain card"
+    },
+    {
+      "at": "ch5:drill",
+      "after": 0.2,
+      "for": 2.6,
+      "scale": 1.4,
+      "region": {
+        "x": 140,
+        "y": 200,
+        "w": 1040,
+        "h": 560
+      },
+      "note": "question and its answer"
+    },
+    {
+      "at": "ch6:notice",
+      "after": 0.2,
+      "for": 3.6,
+      "scale": 1.6,
+      "box": "ch6:notice",
+      "through_next": true
+    }
+  ],
+  "labels": [
+    {
+      "at": "ch1a:type_a",
+      "until": "ch1a:interpret_a",
+      "kind": "Test input · routine A",
+      "text": "{household_a.routine_a}",
+      "box": "ch1a:type_a"
+    },
+    {
+      "at": "ch1a:type_b",
+      "until": "ch1a:interpret_b",
+      "kind": "Test input · routine B",
+      "text": "{household_a.routine_b}",
+      "box": "ch1a:type_b"
+    },
+    {
+      "at": "ch2:more",
+      "after": 0.8,
+      "until": "ch2:cadr",
+      "kind": "Test input · room size",
+      "text": "{household_a.room_dims_m|dims}",
+      "pos": "top-right"
+    },
+    {
+      "at": "ch3:only_after",
+      "until": "ch3:after",
+      "kind": "Edge case · only after",
+      "text": "{edge_cases.only_after}",
+      "box": "ch3:only_after"
+    },
+    {
+      "at": "ch3:mode_blank",
+      "for": 3,
+      "kind": "Edge case · how we travel",
+      "text": "left blank",
+      "box": "ch3:mode_blank"
+    },
+    {
+      "at": "ch3:dwarka_pick",
+      "for": 3,
+      "kind": "Edge case · locality",
+      "text": "{edge_cases.far_locality|place}",
+      "box": "ch3:dwarka_pick"
+    },
+    {
+      "at": "ch4:ask1_type",
+      "until": "ch4:ask1",
+      "kind": "Test input · question",
+      "text": "{ask.first}",
+      "box": "ch4:ask1_type"
+    },
+    {
+      "at": "ch4:oos_type",
+      "until": "ch4:oos",
+      "kind": "Edge case · out of scope",
+      "text": "{ask.out_of_scope}",
+      "box": "ch4:oos_type"
+    },
+    {
+      "at": "ch5:drill_type",
+      "until": "ch5:drill",
+      "kind": "Test input · safety",
+      "text": "{safety.not_emergency}",
+      "box": "ch5:drill_type"
+    },
+    {
+      "at": "ch5:fire_type",
+      "until": "ch5:emergency",
+      "kind": "Test input · safety",
+      "text": "{safety.emergency}",
+      "box": "ch5:fire_type"
+    },
+    {
+      "at": "ch6:rwa_locality",
+      "for": 3,
+      "kind": "Test input · RWA notice",
+      "text": "{community.locality|place}, in Hindi",
+      "box": "ch6:rwa_locality"
+    }
+  ],
+  "traces": [
+    {
+      "file": "profile-1",
+      "chapter": "ch1",
+      "lines": [
+        5,
+        6
+      ],
+      "title": "Interpret routine A"
+    },
+    {
+      "file": "profile-2",
+      "chapter": "ch1",
+      "lines": [
+        9,
+        9
+      ],
+      "title": "Interpret routine B"
+    },
+    {
+      "file": "ask-1",
+      "chapter": "ch4",
+      "lines": [
+        1,
+        1
+      ],
+      "title": "Grounded answer"
+    },
+    {
+      "file": "explain-1",
+      "chapter": "ch4",
+      "lines": [
+        2,
+        2
+      ],
+      "title": "Explain the plan, in Hindi"
+    }
+  ]
+}

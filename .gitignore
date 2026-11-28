@@ -29,3 +29,5 @@ brag-output*/
 video/out/
 video/raw/
 *.wav
+video/master/assets/
+video/master/.hyperframes/
