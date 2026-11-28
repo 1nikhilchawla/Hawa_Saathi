@@ -825,6 +825,11 @@
         "tests/test_ai.py::test_u5_hindi_suggestion_questions_retrieve_their_topic",
         "web/src/App.test.tsx::drafts from ticked public facts as React text, sends no household data and copies on request"
       ]
+    },
+    "V-2": {
+      "tests": [
+        "web/e2e/axe.spec.ts::V-2: every route in Hindi, the emergency screen and both Help language states pass axe"
+      ]
     }
   }
 }
