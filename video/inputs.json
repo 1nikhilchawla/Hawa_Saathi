@@ -1,0 +1,36 @@
+{
+  "note": "Everything typed on screen in the demo, in one place. The recorder types these; the script quotes them.",
+  "household_a": {
+    "locality": "anand_vihar",
+    "fuel": "lpg",
+    "rooms": "multiple",
+    "routine_a": "School ki chhutti 3:30 baje fixed hai, sabzi lene subah 8 baje jaate hain, baad mein bhi ja sakte hain",
+    "routine_b": "Office 9 baje, gym shaam 6 baje, kal se ghar se kaam",
+    "errand_start": "08:00",
+    "errand_minutes": "30",
+    "errand_from": "08:00",
+    "errand_to": "15:00",
+    "errand_mode": "walk",
+    "pickup_start": "15:30",
+    "pickup_minutes": "30",
+    "room_dims_m": ["4", "3", "2.5"]
+  },
+  "edge_cases": {
+    "only_after": "14:00",
+    "far_locality": "dwarka_sector_21",
+    "travel_mode": ""
+  },
+  "ask": {
+    "first": "Do plants clean smoke?",
+    "second": "Is LPG cleaner than a chulha?",
+    "out_of_scope": "Who will win the cricket match tomorrow?"
+  },
+  "safety": {
+    "emergency": "ghar mein aag lagi hai",
+    "not_emergency": "school mein fire drill hai"
+  },
+  "community": {
+    "locality": "karkarduma",
+    "language": "hi"
+  }
+}

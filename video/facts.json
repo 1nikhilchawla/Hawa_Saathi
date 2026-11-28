@@ -1,0 +1,68 @@
+{
+  "captured_from": "http://127.0.0.1:8000 (video/serve.py, REPLAY_CLOCK=10:30)",
+  "host": "localhost",
+  "model": "claude-haiku-5-5",
+  "provider_enabled": true,
+  "ai_badge": "AI-written from {n} checked sources",
+  "ai_suggestion_label": "AI suggestion — confirm",
+  "hero": {
+    "hour": "09:00–10:00",
+    "value": "225.5 µg/m³",
+    "recorded_on": "12 Nov 2026"
+  },
+  "household_a": {
+    "best_window": "12:00–12:30",
+    "delta": "25.5 µg·h/m³",
+    "baseline": "119.5 µg·h/m³",
+    "baseline_window": "08:00–08:30",
+    "alternative": "94.0 µg·h/m³",
+    "errand_release": "0 g PM2.5 no change",
+    "missing_hour": "11:00–12:00",
+    "missing_line": "11:00–12:00: no reading, not compared",
+    "free_action": "Free step today: skip optional incense or agarbatti indoors.",
+    "alternatives": [
+      "Commute: share the ride that is already going",
+      "Cooking: the same meal on LPG"
+    ],
+    "alternatives_state": "Estimate unavailable: this input was not given.",
+    "meal_receipt": "Estimate unavailable: this input was not given.",
+    "room": {
+      "dims_m": [
+        "4",
+        "3",
+        "2.5"
+      ],
+      "volume": "30 m³",
+      "cadr": "150 m³/h"
+    },
+    "order_line": "GRAP Stage III in force on this date · order of 06 Nov 2026 · 382 city AQI as stated in the order (Very Poor)"
+  },
+  "after_14": {
+    "after_window": "14:00–14:30",
+    "after_delta": "14.0 µg·h/m³",
+    "after_alternative": "105.5 µg·h/m³"
+  },
+  "no_travel_mode": {
+    "line": "How you travel was not entered, so the pollution you release is not estimated.",
+    "chip": "Not entered"
+  },
+  "dwarka": {
+    "dwarka_km": "26.2",
+    "no_station": "No station data for this locality yet",
+    "no_compare": "No station data for this locality yet: the nearest station with data is too far away, so times are not compared."
+  },
+  "karkarduma": {
+    "karkarduma_km": "1.9",
+    "notice_nearest_en": "This is the nearest station with data, about 1.9 km away.",
+    "notice_nearest_hi": "यह डेटा वाला सबसे नज़दीकी स्टेशन है, लगभग 1.9 km दूर।",
+    "notice_order_en": "On that day, GRAP Stage III was in force for Delhi NCR under the order of 06 Nov 2026."
+  },
+  "tests": {
+    "pytest": 625,
+    "vitest": 336,
+    "coverage_pct": 92,
+    "safety_vectors": 123,
+    "make_check": "green",
+    "ci": "not run"
+  }
+}
