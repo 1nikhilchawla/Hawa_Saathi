@@ -332,6 +332,11 @@
         "web/src/App.test.tsx::U-6: the station hero says which recorded hour it shows, with a tip explaining the replay"
       ]
     },
+    "LOW-02": {
+      "tests": [
+        "tests/test_tooling.py::test_low02_every_pseudo_random_call_in_app_is_marked_with_its_reason"
+      ]
+    },
     "LOW-05": {
       "tests": [
         "tests/test_api.py::test_eff01_cache_state_is_reported_per_source_in_a_header_and_the_log"

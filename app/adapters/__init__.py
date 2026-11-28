@@ -81,7 +81,9 @@ async def fetch_json(
             last = "rate_limited" if response.status_code == 429 else "outage"
             if response.status_code in (401, 403):
                 return Fetched(None, "auth_error", attempts)
-        delay = reg.seconds("retry_delay") + random.uniform(0, reg.seconds("retry_delay"))  # noqa: S311
+        # Not a secret: retry jitter only spreads retries out, so a pseudo-random draw is enough.
+        jitter = random.uniform(0, reg.seconds("retry_delay"))  # noqa: S311  # nosec B311
+        delay = reg.seconds("retry_delay") + jitter
         hinted = _retry_after(response) if response is not None else None
         if hinted is not None:
             delay = max(delay, hinted)

@@ -309,3 +309,18 @@ def test_code02_every_nested_function_in_app_has_a_docstring(
     assert check_repo.check_nested_docstrings() == [
         str(Path("app") / "m.py") + ":4: nested inner has no docstring"
     ]
+
+
+def test_low02_every_pseudo_random_call_in_app_is_marked_with_its_reason() -> None:
+    """bandit B311: a `random.*` call is only allowed for non-secret values, said in a comment."""
+    calls = 0
+    for path in sorted((ROOT / "app").rglob("*.py")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for number, line in enumerate(lines):
+            if not re.search(r"\brandom\.\w+\(", line):
+                continue
+            calls += 1
+            where = f"{path.relative_to(ROOT)}:{number + 1}"
+            assert "# nosec B311" in line, where
+            assert lines[number - 1].strip().startswith("# Not a secret:"), where
+    assert calls >= 1
