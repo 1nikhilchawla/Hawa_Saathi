@@ -74,7 +74,7 @@ test('E01 onboarding, example household, receipts, constraint, pin, swaps, RWA, 
   // F8: the notice uses Today's reading rule, so its hour follows the clock on the recorded day.
   await expect(
     page.getByText(
-      /The Anand Vihar station recorded \d+ µg\/m³ of PM2\.5 for \d{2}:00–\d{2}:00, 12 Nov 2026, the latest hour on record at or before this time of day\./,
+      /The Anand Vihar station recorded \d+(?:\.\d+)? µg\/m³ of PM2\.5 for \d{2}:00–\d{2}:00, 12 Nov 2026, the latest hour on record at or before this time of day\./,
     ),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy notice' })).toBeVisible();
