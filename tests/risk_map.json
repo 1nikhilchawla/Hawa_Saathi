@@ -326,6 +326,11 @@
         "web/e2e/safety.spec.ts::the server does not announce itself (no Server header)"
       ]
     },
+    "HYG-01": {
+      "tests": [
+        "tests/test_tooling.py::test_hyg01_no_tracked_file_is_over_the_size_limit"
+      ]
+    },
     "L01": {
       "tests": [
         "web/e2e/layout.spec.ts::no horizontal page scroll on any route at 360px, 768px and 1280px"

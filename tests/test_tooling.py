@@ -457,3 +457,27 @@ def test_data01_check_archive_asserts_the_ranking_oracles(monkeypatch) -> None:
     worse_noon = {**values, "12:00": values["12:00"] + 100}
     with pytest.raises(ValueError, match="Ranking"):
         check_archive.verify_figures(worse_noon)
+
+
+def test_hyg01_no_tracked_file_is_over_the_size_limit() -> None:
+    """HYG-01: every committed file stays under `max_tracked_file_bytes` (500 KiB)."""
+    import shutil
+    import subprocess
+
+    from app.config import registry
+
+    limit = registry().int("max_tracked_file_bytes")
+    assert limit == 500 * 1024
+    git = shutil.which("git")
+    assert git
+    # Fixed arguments only (the repository root); nothing from outside reaches the command.
+    listed = subprocess.run(  # noqa: S603
+        [git, "-c", f"safe.directory={ROOT.as_posix()}", "ls-files", "-z"],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+    ).stdout.decode("utf-8")
+    paths = [p for p in listed.split("\0") if p]
+    assert len(paths) > 100
+    too_big = [p for p in paths if (ROOT / p).is_file() and (ROOT / p).stat().st_size > limit]
+    assert too_big == []

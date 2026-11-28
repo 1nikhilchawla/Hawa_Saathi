@@ -3,7 +3,7 @@
 // dark theme, saved to docs/screenshots/final/. With --reference URL: a few read-only
 // screenshots of the reference service's public first-visit and example flows, saved to
 // docs/screenshots/reference/ (normal browsing only; nothing is fetched beyond the page itself).
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
@@ -16,9 +16,19 @@ const WIDTHS = [360, 1280];
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined });
 
+// HYG-01: no committed file over `max_tracked_file_bytes`; a longer page is kept at viewport height.
+const constants = JSON.parse(readFileSync(join(root, 'config/constants.json'), 'utf-8'));
+const MAX_BYTES = Number(constants.entries.find((c) => c.name === 'max_tracked_file_bytes').value);
+
 async function shot(page, dir, name) {
   await page.waitForLoadState('networkidle');
-  await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true });
+  const path = join(dir, `${name}.png`);
+  await page.screenshot({ path, fullPage: true });
+  if (statSync(path).size > MAX_BYTES) {
+    await page.screenshot({ path, fullPage: false });
+    console.log(`${dir}/${name}.png (viewport height: the full page was over the size limit)`);
+    return;
+  }
   console.log(`${dir}/${name}.png`);
 }
 
