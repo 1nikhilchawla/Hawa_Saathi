@@ -74,7 +74,7 @@ gh run watch --exit-status
 ## 6. Add the CI badge to the top of README.md
 
 ```powershell
-$repo = gh repo view --json nameWithOwner -q .nameWithOwner; $path = (Resolve-Path README.md).Path; $text = [IO.File]::ReadAllText($path).Replace('the status badge goes here after the first push (PUSH.md step 6).', "![check](https://github.com/$repo/actions/workflows/check.yml/badge.svg)"); [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))
+$repo = gh repo view --json nameWithOwner -q .nameWithOwner; $path = (Resolve-Path README.md).Path; $text = [IO.File]::ReadAllText($path).Replace('<OWNER>/<REPO>', $repo); [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))
 ```
 
 ```powershell

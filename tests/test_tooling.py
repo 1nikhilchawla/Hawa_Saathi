@@ -406,3 +406,14 @@ def test_deploy02_deploy_doc_names_the_env_and_the_post_deploy_checks() -> None:
         "docker build",
     ):
         assert needed in doc, needed
+
+
+def test_c02_push_step_6_fills_the_readme_badge_placeholder() -> None:
+    """PUSH.md step 6 replaces exactly the placeholder the README badge carries."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    push = (ROOT / "PUSH.md").read_text(encoding="utf-8")
+    replaced = re.findall(r"\.Replace\('([^']+)'", push)
+    assert replaced
+    for placeholder in replaced:
+        assert placeholder in readme, placeholder
+    assert "<OWNER>/<REPO>" in replaced

@@ -156,6 +156,11 @@
         "tests/test_api.py::test_align04_the_app_wires_the_daily_cap_from_settings"
       ]
     },
+    "C-2": {
+      "tests": [
+        "tests/test_tooling.py::test_c02_push_step_6_fills_the_readme_badge_placeholder"
+      ]
+    },
     "C01": {
       "tests": [
         "tests/test_calculators.py::test_c01_oracle_errand_contact",
