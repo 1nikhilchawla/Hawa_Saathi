@@ -508,6 +508,25 @@ def test_hyg01_no_tracked_file_is_over_the_size_limit() -> None:
     assert too_big == []
 
 
+def test_size01_reviewed_gitleaks_findings_point_at_commits_in_this_history() -> None:
+    """SIZE-01: the history rewrite gave every commit a new hash; each reviewed false positive in
+    `.gitleaksignore` must still name a commit that exists, or the secret scan fails again."""
+    entries = [
+        line
+        for line in (ROOT / ".gitleaksignore").read_text(encoding="utf-8").splitlines()
+        if line and not line.startswith("#")
+    ]
+    assert entries
+    # A shallow CI checkout holds only the last commit; there the hashes can only be well formed.
+    full_history = git_output("rev-parse", "--is-shallow-repository").strip() == "false"
+    for entry in entries:
+        commit = entry.split(":", 1)[0]
+        assert re.fullmatch(r"[0-9a-f]{40}", commit), entry
+        if full_history:
+            exists = run_git("cat-file", "-e", f"{commit}^{{commit}}", check=False)
+            assert exists.returncode == 0, entry
+
+
 MARKDOWN_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
 MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
 

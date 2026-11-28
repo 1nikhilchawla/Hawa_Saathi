@@ -886,7 +886,8 @@
     },
     "FINAL-SIZE-01": {
       "tests": [
-        "tests/test_tooling.py::test_hyg01_no_tracked_file_is_over_the_size_limit"
+        "tests/test_tooling.py::test_hyg01_no_tracked_file_is_over_the_size_limit",
+        "tests/test_tooling.py::test_size01_reviewed_gitleaks_findings_point_at_commits_in_this_history"
       ]
     },
     "FINAL-SIZE-02": {
