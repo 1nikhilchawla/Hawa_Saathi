@@ -431,6 +431,11 @@
       ],
       "manual": null
     },
+    "Q-3": {
+      "tests": [
+        "tests/test_ai.py::test_q03_the_shared_transport_declares_its_hooks_as_abstract_methods"
+      ]
+    },
     "R01": {
       "tests": [
         "tests/test_data.py::test_r01_stale_value_keeps_its_time_and_blocks_ranking"

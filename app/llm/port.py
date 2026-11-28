@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Protocol
@@ -120,8 +121,11 @@ def _parse_json_object(text: str) -> Candidate:
     return Candidate(ok=True, data=data, reason=None)
 
 
-class _HttpProvider:
-    """Shared transport: one POST, one attempt, hard deadline, status mapping."""
+class _HttpProvider(ABC):
+    """Shared transport: one POST, one attempt, hard deadline, status mapping.
+
+    Each provider implements the two hooks: `_request` builds the call and `_extract` reads it.
+    """
 
     name = "base"
 
@@ -131,13 +135,15 @@ class _HttpProvider:
         self._key = key
         self.model = model
 
+    @abstractmethod
     def _request(
         self, system: str, payload: SafePayload, schema: JsonSchema, task: Task
     ) -> tuple[str, dict[str, str], dict[str, Any]]:
-        raise NotImplementedError
+        """Return the URL, headers and JSON body for one schema-constrained call."""
 
+    @abstractmethod
     def _extract(self, body: dict[str, Any]) -> Candidate:
-        raise NotImplementedError
+        """Turn a 200 response body into a candidate, or a failure with its reason."""
 
     async def generate(
         self, task: Task, system: str, payload: SafePayload, schema: JsonSchema

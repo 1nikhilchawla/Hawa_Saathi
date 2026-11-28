@@ -989,3 +989,16 @@ def test_u5_hindi_suggestion_questions_retrieve_their_topic(question: str, topic
     from app.retrieval.index import topics
 
     assert topic in topics(question)
+
+
+def test_q03_the_shared_transport_declares_its_hooks_as_abstract_methods() -> None:
+    """`_HttpProvider` is an ABC: a transport must implement both hooks to be created at all."""
+    from app.llm import port
+
+    assert port._HttpProvider.__abstractmethods__ == frozenset({"_request", "_extract"})
+    with pytest.raises(TypeError):
+        port._HttpProvider(httpx.AsyncClient(), "k", "m")  # type: ignore[abstract]
+    for transport in (port.AnthropicProvider, port.XAIProvider):
+        assert transport.__abstractmethods__ == frozenset()
+    source = (ROOT / "app" / "llm" / "port.py").read_text(encoding="utf-8")
+    assert "NotImplementedError" not in source
