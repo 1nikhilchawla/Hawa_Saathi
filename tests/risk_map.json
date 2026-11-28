@@ -212,6 +212,11 @@
         "tests/test_ai.py::test_align02_the_guard_rejects_a_model_notice_claiming_all_construction_may_resume"
       ]
     },
+    "CODE-02": {
+      "tests": [
+        "tests/test_tooling.py::test_code02_every_nested_function_in_app_has_a_docstring"
+      ]
+    },
     "D01": {
       "tests": [
         "tests/test_data.py::test_d01_raw_and_extract_hashes_match_provenance",

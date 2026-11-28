@@ -47,6 +47,7 @@ def fill(template: str, slots: Mapping[str, Slot]) -> tuple[str, tuple[str, ...]
     used: list[str] = []
 
     def sub(match: re.Match[str]) -> str:
+        """Replace one placeholder with its server-rendered slot text and record the slot."""
         slot = slots[names[match.group(1)]]
         used.append(slot.id)
         return slot_text(slot)

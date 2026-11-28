@@ -118,6 +118,7 @@ def compare_contact(
     ids = tuple(dict.fromkeys((*base.hour_ids, *alt.hour_ids, *input_ids)))
 
     def slot(slot_id: str, value: Decimal, window: Window | None, delta: bool = False) -> Slot:
+        """An outdoor-contact slot for a window, rounded and sourced to the station extract."""
         return render_slot(
             slot_id=slot_id,
             value=value,

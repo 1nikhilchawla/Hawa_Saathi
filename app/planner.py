@@ -522,6 +522,7 @@ def _rank(
     )
 
     def withheld(reason: str) -> tuple[Ranking, Receipt, tuple[Slot, ...]]:
+        """An empty ranking with the reason, an unknown contact receipt and no slots."""
         return (
             empty.model_copy(update={"reason_id": reason}),
             unknown_receipt("outdoor_contact", UNIT, BOUNDARY, reason, ("obs.av.nov",)),

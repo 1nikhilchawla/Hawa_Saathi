@@ -119,6 +119,7 @@ def trip_delta(legs: Sequence[TripLeg]) -> Receipt:
         )
 
     def grams(slot_id: str, value: Decimal) -> Slot:
+        """A trip-receipt slot in grams, rounded and sourced to the car emission factor."""
         return render_slot(
             slot_id=slot_id,
             value=value,
@@ -235,6 +236,7 @@ def meal_delta(
     inputs = (input_id,)
 
     def slot(slot_id: str, value: Decimal) -> Slot:
+        """A meal-receipt slot in grams, rounded and sourced to the cooking factor."""
         return render_slot(
             slot_id=slot_id,
             value=value,

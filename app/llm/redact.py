@@ -93,6 +93,7 @@ def allowlist_words(text: str) -> str:
     vocabulary = _vocabulary()
 
     def keep(match: re.Match[str]) -> str:
+        """Keep a placeholder or an allowlisted word; replace any other word with [WORD]."""
         word = match.group(0)
         if PLACEHOLDER_TOKEN.fullmatch(word):
             return word

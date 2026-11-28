@@ -45,6 +45,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        """Open the shared HTTP client and the AI service for the app's lifetime."""
         async with httpx.AsyncClient(transport=transport, follow_redirects=False) as client:
             app.state.client = client
             app.state.ai = AIService(
@@ -71,6 +72,7 @@ def create_app(
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        """Map an HTTP error to the JSON error shape, keeping Retry-After on 429."""
         detail = (
             exc.detail
             if isinstance(exc.detail, str) and exc.detail.startswith("error.")
@@ -86,10 +88,12 @@ def create_app(
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, _exc: RequestValidationError) -> JSONResponse:
+        """Answer a request body that fails validation with error.invalid_shape (422)."""
         return _error(request, 422, "error.invalid_shape")
 
     @app.exception_handler(Exception)
     async def unavailable(request: Request, _exc: Exception) -> JSONResponse:
+        """Answer an unexpected failure with error.unavailable (503), never a stack trace."""
         return _error(request, 503, "error.unavailable")
 
     app.include_router(router)

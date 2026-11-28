@@ -167,6 +167,7 @@ class Controls:
         status_box = {"status": 0}
 
         async def send_wrapped(message: Message) -> None:
+            """Add security, HSTS, request-ID, cache and cookie headers at response start."""
             if message["type"] == "http.response.start":
                 status_box["status"] = message["status"]
                 headers = list(message.get("headers", []))
@@ -258,6 +259,7 @@ class Controls:
         too_large = False
 
         async def limited_receive() -> Message:
+            """Pass body chunks through, counting bytes and flagging a body over the size cap."""
             nonlocal received, too_large
             message = await receive()
             if message["type"] == "http.request":

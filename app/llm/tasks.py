@@ -259,6 +259,7 @@ class AIService:
         """Cache lookup, budget, one provider attempt, validation via `on_candidate`."""
 
         async def compute() -> AIResult:
+            """Run the provider once within the daily budget and validate its candidate."""
             if not self.budget.take(self.today()):
                 return fallback("daily_cap")
             async with self.semaphore:
@@ -286,6 +287,7 @@ class AIService:
             return blocked_result(Task.PROFILE, gate)
 
         def fallback(reason: str) -> AIResult:
+            """The checked template for this task, with the reason the model was not used."""
             return ai_result(Task.PROFILE, "template", reason, ())
 
         blocked = self._remote_allowed(body.consent)
@@ -301,6 +303,7 @@ class AIService:
         }
 
         def accept(data: dict[str, Any]) -> AIResult:
+            """Validate a model candidate; any rule broken falls back to the template."""
             problem = v.check_profile(data, body.confirmed_fixed)
             if problem is not None:
                 return fallback(problem)
@@ -346,6 +349,7 @@ class AIService:
         def render(
             phrases: Sequence[str], message: str | None, mode: Mode, reason: str | None
         ) -> AIResult:
+            """Render the chosen clauses with server slots and their sources."""
             citations = sorted({c for p in phrases for c in info.citation_map[p]})
             lines = [
                 render_clause(
@@ -366,6 +370,7 @@ class AIService:
             )
 
         def fallback(reason: str) -> AIResult:
+            """The checked template for this task, with the reason the model was not used."""
             return render(template_phrases(body.focus, info), None, "template", reason)
 
         blocked = self._remote_allowed(body.consent)
@@ -383,6 +388,7 @@ class AIService:
         }
 
         def accept(data: dict[str, Any]) -> AIResult:
+            """Validate a model candidate; any rule broken falls back to the template."""
             problem = v.check_explain(data, info.available, info.required, info.citation_map)
             if problem is None:
                 required = {
@@ -473,6 +479,7 @@ class AIService:
         by_id = {p.id: p for p in passages}
 
         def render(clauses: Sequence[str], mode: Mode, reason: str | None) -> AIResult:
+            """Render the chosen clauses with server slots and their sources."""
             lines = []
             for clause in clauses:
                 pid = v.ASK_PASSAGE[clause]
@@ -488,6 +495,7 @@ class AIService:
             )
 
         def fallback(reason: str) -> AIResult:
+            """The checked template for this task, with the reason the model was not used."""
             return render(template_clauses(passages, question_topics), "template", reason)
 
         blocked = self._remote_allowed(body.consent)
@@ -504,6 +512,7 @@ class AIService:
         }
 
         def accept(data: dict[str, Any]) -> AIResult:
+            """Validate a model candidate; any rule broken falls back to the template."""
             problem = v.check_ask(data, retrieved)
             if problem is not None:
                 return fallback(problem)
@@ -591,6 +600,7 @@ class AIService:
             mode: Mode,
             reason: str | None,
         ) -> AIResult:
+            """Render the chosen clauses with server slots and their sources."""
             head = copy_bank()["headlines"][headline]
             text, lang = lang_text(head, language)
             lines = [Rendered(text=text, lang=lang, slot_ids=(), source_ids=())]
@@ -613,6 +623,7 @@ class AIService:
             )
 
         def fallback(reason: str) -> AIResult:
+            """The checked template for this task, with the reason the model was not used."""
             return render(facts.template_clauses, facts.template_headline, None, "template", reason)
 
         blocked = self._remote_allowed(body.consent)
@@ -626,6 +637,7 @@ class AIService:
         }
 
         def accept(data: dict[str, Any]) -> AIResult:
+            """Validate a model candidate; any rule broken falls back to the template."""
             if claims_blanket_construction(data.get("message", "")):
                 return fallback("blanket_construction")
             problem = v.check_notice(data, list(facts.available.values()), facts.replay)

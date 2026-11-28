@@ -48,6 +48,7 @@ ROUND4_IDS = [
     "EFF-01",
     "LOW-05",
     "EFF-02",
+    "CODE-02",
 ]
 REQUIRED_IDS = (
     [f"R{i:02d}" for i in range(1, 37)]
@@ -80,6 +81,23 @@ def check_docstrings() -> list[str]:
         for node in tree.body:
             problems.extend(_node_docstrings(node, rel))
     return problems
+
+
+def check_nested_docstrings() -> list[str]:
+    """Report functions nested inside functions in `app/` (closures, handlers) with no docstring."""
+    problems: list[str] = []
+    for path in sorted((ROOT / "app").rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        rel = path.relative_to(ROOT)
+        for outer in ast.walk(tree):
+            if not isinstance(outer, ast.FunctionDef | ast.AsyncFunctionDef):
+                continue
+            for inner in ast.walk(outer):
+                if inner is outer or not isinstance(inner, ast.FunctionDef | ast.AsyncFunctionDef):
+                    continue
+                if ast.get_docstring(inner) is None:
+                    problems.append(f"{rel}:{inner.lineno}: nested {inner.name} has no docstring")
+    return sorted(set(problems))
 
 
 def _node_docstrings(node: ast.stmt, rel: Path) -> list[str]:
@@ -338,6 +356,7 @@ def main() -> int:
         FIXTURE.write_text(server_fixtures(), encoding="utf-8", newline="\n")
     problems = (
         check_docstrings()
+        + check_nested_docstrings()
         + check_jsdoc()
         + check_sources()
         + check_risk_map(args.require_complete)

@@ -290,3 +290,22 @@ def test_test01_ci_pins_every_action_and_has_no_windows_only_commands() -> None:
         "\\",
     ):
         assert windows_only not in text
+
+
+def test_code02_every_nested_function_in_app_has_a_docstring(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The hygiene gate also covers closures and handlers, and app/ has none undocumented."""
+    from tools import check_repo
+
+    assert check_repo.check_nested_docstrings() == []
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / "m.py").write_text(
+        'def outer():\n    """Outer."""\n\n'
+        "    def inner():\n        return 1\n\n    return inner\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(check_repo, "ROOT", tmp_path)
+    assert check_repo.check_nested_docstrings() == [
+        str(Path("app") / "m.py") + ":4: nested inner has no docstring"
+    ]
