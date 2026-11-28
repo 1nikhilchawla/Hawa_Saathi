@@ -104,7 +104,22 @@ tw.push(`tl.set('#app-frame', { scale: 1, x: 0, y: 0, transformOrigin: '0 0' }, 
 
 // Chips: chapter (per chapter) and the honest recording label (whole demo).
 const demoFrom = chapters[0].abs;
-html.push(`<div id="chip-live" class="clip band-chip" data-start="${demoFrom}" data-duration="${r3(OUTRO_AT - demoFrom)}" data-track-index="3" style="z-index:${z++};bottom:26px"><span class="dot"></span>Live recording · ${esc(facts.host ?? 'localhost')}</div>`);
+// The recording chip covers the live footage only: while a full-frame diagram card shows, the
+// chip says so instead (an animation is never labelled as a live recording).
+const diagrams = chapters.filter((c) => c.card).map((c) => [c.abs, r3(c.abs + c.card)]);
+let liveFrom = demoFrom;
+const liveSpans = [];
+for (const [a, b] of diagrams) {
+  liveSpans.push([liveFrom, a]);
+  liveFrom = b;
+}
+liveSpans.push([liveFrom, OUTRO_AT]);
+liveSpans.forEach(([a, b], i) => {
+  html.push(`<div id="chip-live-${i}" class="clip band-chip" data-start="${a}" data-duration="${r3(b - a)}" data-track-index="3" style="z-index:${z++};bottom:26px"><span class="dot"></span>Live recording · ${esc(facts.host ?? 'localhost')}</div>`);
+});
+diagrams.forEach(([a, b], i) => {
+  html.push(`<div id="chip-diagram-${i}" class="clip band-chip" data-start="${a}" data-duration="${r3(b - a)}" data-track-index="3" style="z-index:${z++};bottom:26px">Diagram · not a recording</div>`);
+});
 for (const c of chapters) {
   html.push(`<div id="chip-${c.id}" class="clip band-chip strong" data-start="${c.abs}" data-duration="${r3(c.length)}" data-track-index="4" style="z-index:${z++};bottom:82px">${esc(c.chip)}</div>`);
 }
