@@ -24,14 +24,29 @@ bench-results.json
 reports/
 .claude/
 
-# Demo video: renders, raw takes, audio and the delivered video stay local (tooling in video/
-# is committed). The video is published on a video host; the README links it. No exceptions.
+# SIZE-03: media never enters Git. video/ keeps only the source that builds the demo (scripts,
+# inputs, facts, the composition, QA notes); renders, raw takes, audio and the delivered video
+# stay local, and the video itself is published on a video host that the README links.
+video/*
+!video/*.mjs
+!video/*.json
+!video/*.md
+!video/*.py
+!video/*.ps1
+!video/intro/
+video/intro/*
+!video/intro/*.template.html
+!video/master/
+video/master/*
+!video/master/*.json
+!video/master/index.html
 brag-output*/
-video/out/
-video/raw/
+*.mp4
+*.mov
+*.webm
 *.wav
-video/master/assets/
-video/master/.hyperframes/
+*.mp3
+*.mkv
 
 # Reference-service captures (web/scripts/screenshots.mjs --reference) stay local.
 docs/screenshots/reference/

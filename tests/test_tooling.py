@@ -7,6 +7,8 @@ import asyncio
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -462,11 +464,8 @@ def test_data01_check_archive_asserts_the_ranking_oracles(monkeypatch) -> None:
         check_archive.verify_figures(worse_noon)
 
 
-def git_output(*args: str) -> str:
-    """Output of `git <args>` in the repository root (fixed arguments only, no shell)."""
-    import shutil
-    import subprocess
-
+def run_git(*args: str, check: bool = True) -> subprocess.CompletedProcess[bytes]:
+    """Run `git <args>` in the repository root (fixed arguments only, no shell)."""
     git = shutil.which("git")
     assert git
     # Fixed arguments only (the repository root); nothing from outside reaches the command.
@@ -474,15 +473,25 @@ def git_output(*args: str) -> str:
         [git, "-c", f"safe.directory={ROOT.as_posix()}", *args],
         cwd=ROOT,
         capture_output=True,
-        check=True,
-    ).stdout.decode("utf-8")
+        check=check,
+    )
+
+
+def git_output(*args: str) -> str:
+    """Output of `git <args>` in the repository root."""
+    return run_git(*args).stdout.decode("utf-8")
+
+
+def tracked_paths() -> list[str]:
+    """Every path in the index, whether or not it is on disk."""
+    paths = [p for p in git_output("ls-files", "-z").split("\0") if p]
+    assert len(paths) > 100
+    return paths
 
 
 def tracked_sizes() -> dict[str, int]:
-    """Every file `git ls-files` lists that exists on disk, with its size in bytes."""
-    paths = [p for p in git_output("ls-files", "-z").split("\0") if p]
-    assert len(paths) > 100
-    return {p: (ROOT / p).stat().st_size for p in paths if (ROOT / p).is_file()}
+    """Every tracked file that exists on disk, with its size in bytes."""
+    return {p: (ROOT / p).stat().st_size for p in tracked_paths() if (ROOT / p).is_file()}
 
 
 def test_hyg01_no_tracked_file_is_over_the_size_limit() -> None:
@@ -541,3 +550,65 @@ def test_size02_screenshots_are_the_readme_set_in_webp_within_budget() -> None:
     for needed in ("libwebp", "'-quality', '80'", ".webp", "max_screenshot_bytes"):
         assert needed in script, needed
     assert ".png" not in script
+
+
+MEDIA_EXTENSIONS = (".mp4", ".mov", ".webm", ".wav", ".mp3", ".mkv")
+
+
+def ignored(path: str) -> bool:
+    """Whether `.gitignore` ignores `path` (`--no-index`: the answer for a new file)."""
+    code = run_git("check-ignore", "-q", "--no-index", path, check=False).returncode
+    assert code in (0, 1), path
+    return code == 0
+
+
+def test_size03_the_size_guard_has_no_exemptions() -> None:
+    """SIZE-03: with no path exemptions, every tracked file is at most 500 KiB, all of them
+    together at most `max_tracked_total_bytes`, no media file is tracked, and `.gitignore` keeps
+    video renders, brag output and any MP4 out of a future commit."""
+    from app.config import registry
+
+    sizes = tracked_sizes()
+    assert max(sizes.values()) <= registry().int("max_tracked_file_bytes")
+    assert registry().int("max_tracked_total_bytes") == 6_000_000
+    assert sum(sizes.values()) <= registry().int("max_tracked_total_bytes")
+    assert [p for p in tracked_paths() if p.lower().endswith(MEDIA_EXTENSIONS)] == []
+    for probe in (
+        "video/out/hawa-saathi-demo.mp4",
+        "video/out/poster.jpg",
+        "video/raw/take-1.webm",
+        "video/render.mov",
+        "video/master/assets/voice.wav",
+        "video/intro/render/frame-0001.png",
+        "brag-output/brag.mp4",
+        "brag-output-2026-11-28-120000/composition/index.html",
+        "demo.mp4",
+        "docs/demo.mp4",
+    ):
+        assert ignored(probe), probe
+    for source in ("video/record_demo.mjs", "video/facts.json", "video/master/index.html"):
+        assert not ignored(source), source
+
+
+def test_size03_ci_fails_when_the_packed_history_is_over_its_limit() -> None:
+    """SIZE-03: CI checks out the full history, prints `git count-objects -vH` and fails when
+    `size-pack` is over `max_pack_bytes` (8 MB); the check script parses git's own output."""
+    from app.config import registry
+    from tools import check_pack_size
+
+    text = WORKFLOW.read_text(encoding="utf-8")
+    match = re.search(r"^  repo-size:\n(.*?)(?=^  [\w-]+:\n|\Z)", text, re.MULTILINE | re.DOTALL)
+    assert match, "no repo-size job"
+    job = match.group(1)
+    assert "fetch-depth: 0" in job
+    assert "git count-objects -vH" in job
+    assert "python3 tools/check_pack_size.py" in job
+    limit = registry().int("max_pack_bytes")
+    assert limit == 8_000_000
+    assert check_pack_size.limit_bytes() == limit
+    report = "count: 0\nsize: 0\nin-pack: 1182\npacks: 1\nsize-pack: 785\nprune-packable: 0\n"
+    assert check_pack_size.pack_bytes(report) == 785 * 1024
+    assert check_pack_size.main(report) == 0
+    assert check_pack_size.main(report.replace("size-pack: 785", "size-pack: 7813")) == 1
+    with pytest.raises(ValueError, match="size-pack"):
+        check_pack_size.pack_bytes("count: 0\n")

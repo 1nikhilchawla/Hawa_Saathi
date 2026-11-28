@@ -21,6 +21,18 @@ env:
   UV_VERSION: "0.12.17"
 
 jobs:
+  repo-size:
+    name: Repository size (full history, size-pack within max_pack_bytes)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: git count-objects on the full history (fails over 8 MB)
+        run: |
+          git count-objects -vH
+          git count-objects -v | python3 tools/check_pack_size.py
+
   check:
     name: make check (lint, types, tests, coverage gates, repo check, web build and tests)
     runs-on: ubuntu-latest
