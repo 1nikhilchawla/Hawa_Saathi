@@ -18,6 +18,7 @@ import time
 from collections.abc import Awaitable, Callable
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -160,10 +161,7 @@ async def main(write: bool = False) -> int:
     env = {"APP_ENV": "test", "ANTHROPIC_API_KEY": "bench", "ENABLE_PAID_AI": "true"}
     controls = asgi(load_settings(env), transport=httpx.MockTransport(upstream))
     inner = controls.app
-    base = json.loads(demo_request().model_dump_json())
-    yes = {"adult_managed": True, "allow_remote": True}
-    no = {"adult_managed": False, "allow_remote": False}
-    results = []
+    results: list[dict[str, object]] = []
     async with (
         inner.router.lifespan_context(inner),  # type: ignore[attr-defined]
         httpx.AsyncClient(
@@ -171,36 +169,7 @@ async def main(write: bool = False) -> int:
         ) as client,
     ):
         inner.state.revisions.clear()  # type: ignore[attr-defined]
-
-        def body(revision: int, mode: str = "archive") -> dict[str, object]:
-            payload = json.loads(json.dumps(base))
-            payload["profile"]["revision"] = revision
-            payload["context"]["mode"] = mode
-            return payload
-
-        async def fresh_explain(i: int) -> httpx.Response:
-            return await client.post(
-                "/v1/ai/explain",
-                json={"plan_request": body(1000 + i), "focus": "time", "consent": yes},
-            )
-
-        async def cached_explain(_i: int) -> httpx.Response:
-            return await client.post(
-                "/v1/ai/explain",
-                json={"plan_request": body(5000), "focus": "time", "consent": yes},
-            )
-
-        calls: dict[str, Callable[[int], Awaitable[httpx.Response]]] = {
-            "replay GET /v1/replay": lambda i: client.get("/v1/replay"),
-            "archive plan, fresh": lambda i: client.post("/v1/plan", json=body(i)),
-            "explain, template": lambda i: client.post(
-                "/v1/ai/explain",
-                json={"plan_request": body(2000 + i), "focus": "time", "consent": no},
-            ),
-            "explain, model fresh": fresh_explain,
-            "explain, model cached": cached_explain,
-            "latest plan": lambda i: client.post("/v1/plan", json=body(9000 + i, "latest")),
-        }
+        calls = _cohort_calls(client, json.loads(demo_request().model_dump_json()))
         for name, label in COHORTS:
             inner.state.revisions.clear()  # type: ignore[attr-defined]
             samples = await measure(n, calls[name], controls.limiter.buckets.clear)
@@ -213,6 +182,51 @@ async def main(write: bool = False) -> int:
                     "p95_ms": round(percentile(samples, 0.95), 2),
                 }
             )
+    _report(results, write)
+    return 0
+
+
+Call = Callable[[int], Awaitable[httpx.Response]]
+
+
+def _cohort_calls(client: httpx.AsyncClient, base: dict[str, Any]) -> dict[str, Call]:
+    """One request per cohort; `i` varies the revision so a 'fresh' cohort never hits a cache."""
+    yes = {"adult_managed": True, "allow_remote": True}
+    no = {"adult_managed": False, "allow_remote": False}
+
+    def body(revision: int, mode: str = "archive") -> dict[str, object]:
+        payload = json.loads(json.dumps(base))
+        payload["profile"]["revision"] = revision
+        payload["context"]["mode"] = mode
+        return payload
+
+    async def fresh_explain(i: int) -> httpx.Response:
+        return await client.post(
+            "/v1/ai/explain",
+            json={"plan_request": body(1000 + i), "focus": "time", "consent": yes},
+        )
+
+    async def cached_explain(_i: int) -> httpx.Response:
+        return await client.post(
+            "/v1/ai/explain",
+            json={"plan_request": body(5000), "focus": "time", "consent": yes},
+        )
+
+    return {
+        "replay GET /v1/replay": lambda i: client.get("/v1/replay"),
+        "archive plan, fresh": lambda i: client.post("/v1/plan", json=body(i)),
+        "explain, template": lambda i: client.post(
+            "/v1/ai/explain",
+            json={"plan_request": body(2000 + i), "focus": "time", "consent": no},
+        ),
+        "explain, model fresh": fresh_explain,
+        "explain, model cached": cached_explain,
+        "latest plan": lambda i: client.post("/v1/plan", json=body(9000 + i, "latest")),
+    }
+
+
+def _report(results: list[dict[str, object]], write: bool) -> None:
+    """Print the table, save `bench-results.json` and, with `write`, the README block."""
     for row in results:
         print(
             f"{row['cohort']:<26} {row['label']:<20} n={row['n']:<3} "
@@ -222,7 +236,6 @@ async def main(write: bool = False) -> int:
     if write:
         write_readme(results, run_stamp())
         print(f"wrote the timing table to {README.name}")
-    return 0
 
 
 if __name__ == "__main__":
