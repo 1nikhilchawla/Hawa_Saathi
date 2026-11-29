@@ -129,7 +129,8 @@ def parse_hours(body: Any, now: datetime) -> tuple[Hour, ...]:
             end = _aware(period["datetimeTo"]["utc"])
             units = row["parameter"]["units"]
             raw_value = row["value"]
-            coverage = row.get("coverage") or {}
+            coverage = row.get("coverage")
+            pct_raw = None if coverage is None else coverage.get("percentComplete")
             flagged = bool((row.get("flagInfo") or {}).get("hasFlags"))
         except (KeyError, TypeError, AttributeError):
             continue
@@ -139,12 +140,13 @@ def parse_hours(body: Any, now: datetime) -> tuple[Hour, ...]:
             continue
         try:
             value = None if raw_value is None else Decimal(str(raw_value))
+            pct = None if pct_raw is None else Decimal(str(pct_raw))
         except InvalidOperation:
             continue
         if value is not None and (not value.is_finite() or value < 0):
             continue
-        pct_raw = coverage.get("percentComplete")
-        pct = None if pct_raw is None else Decimal(str(pct_raw))
+        if pct is not None and not pct.is_finite():
+            continue
         hours.append(
             Hour(
                 station_id="av_dpcc",

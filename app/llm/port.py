@@ -242,9 +242,12 @@ class AnthropicProvider(_HttpProvider):
             return _fail("truncated")
         if stop not in ("end_turn", "stop_sequence"):
             return _fail("malformed_output")
+        content = body.get("content")
+        if not isinstance(content, list):
+            return _fail("malformed_output")
         texts = [
             block.get("text")
-            for block in body.get("content", [])
+            for block in content
             if isinstance(block, dict) and block.get("type") == "text"
         ]
         if len(texts) != 1 or not isinstance(texts[0], str):
@@ -280,12 +283,12 @@ class XAIProvider(_HttpProvider):
         if not isinstance(choices, list) or len(choices) != 1 or not isinstance(choices[0], dict):
             return _fail("malformed_output")
         choice = choices[0]
-        message = choice.get("message") or {}
-        if message.get("refusal"):
+        message = choice.get("message")
+        if isinstance(message, dict) and message.get("refusal"):
             return _fail("refusal")
         if choice.get("finish_reason") == "length":
             return _fail("truncated")
-        if choice.get("finish_reason") != "stop":
+        if choice.get("finish_reason") != "stop" or not isinstance(message, dict):
             return _fail("malformed_output")
         content = message.get("content")
         if not isinstance(content, str):

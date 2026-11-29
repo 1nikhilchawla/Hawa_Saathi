@@ -81,14 +81,14 @@ def parse_forecast(body: Any, fetched_at: datetime) -> Forecast:
                 quality="missing" if value is None else "reported",
             )
         )
-    latency = body.get("generationtime_ms")
-    return Forecast(
-        "ok",
-        None,
-        tuple(hours),
-        fetched_at,
-        processing_ms=None if latency is None else Decimal(str(latency)),
-    )
+    try:
+        latency = body.get("generationtime_ms")
+        processing_ms = None if latency is None else Decimal(str(latency))
+    except InvalidOperation:
+        return _degraded("bad_row", fetched_at)
+    if processing_ms is not None and (not processing_ms.is_finite() or processing_ms < 0):
+        return _degraded("bad_row", fetched_at)
+    return Forecast("ok", None, tuple(hours), fetched_at, processing_ms=processing_ms)
 
 
 async def fetch_forecast(

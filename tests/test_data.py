@@ -331,6 +331,12 @@ def test_d02_partial_coverage_zone_period_and_unit_errors() -> None:
     assert hours[0].coverage_pct == Decimal("75")
 
 
+def test_openaq_drops_a_row_with_malformed_coverage() -> None:
+    rows = [hour_row(8, 213, pct="abc"), hour_row(9, 214)]
+    hours = parse_hours(hours_body(rows), NOW)
+    assert [(h.end.hour, h.quality) for h in hours] == [(9, "reported")]
+
+
 async def test_d02_429_then_success_retries_once_and_honours_retry_after() -> None:
     delays: list[float] = []
 
@@ -401,6 +407,7 @@ def test_d02_recorded_forecast_parses_with_model_labels() -> None:
             "unexpected_offset",
         ),
         (lambda b: b.pop("hourly"), "forecast_shape"),
+        (lambda b: b.update(generationtime_ms={}), "bad_row"),
     ],
 )
 def test_d02_forecast_contract_violations_degrade(mutate, reason) -> None:

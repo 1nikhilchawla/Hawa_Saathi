@@ -118,10 +118,10 @@ class NoticeTask(TaskCore):
 
         def accept(data: dict[str, Any]) -> AIResult:
             """Validate a model candidate; any rule broken falls back to the template."""
-            if claims_blanket_construction(data.get("message", "")):
-                return fallback("blanket_construction")
             problem = v.check_notice(data, list(facts.available.values()), facts.replay)
             if problem is None:
+                if claims_blanket_construction(data["message"]):
+                    return fallback("blanket_construction")
                 required = {p for c in data["clauses"] for p in facts.clause_placeholders[c]}
                 problem = v.check_message(
                     data["message"], language, facts.placeholders, required, v.notice_deny()

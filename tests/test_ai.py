@@ -656,6 +656,12 @@ async def test_a04_closure_message_from_model_is_rejected() -> None:
     assert "closed" not in texts(result)
 
 
+async def test_notice_with_non_string_message_uses_the_schema_fallback() -> None:
+    svc, _ = service([(200, envelope("anthropic", "ok", {"message": 123}))])
+    result = await svc.notice(notice_body(date(2026, 11, 12), YES), "s1")
+    assert (result.mode, result.reason) == ("template", "schema_invalid")
+
+
 async def test_a04_changed_signed_source_changes_the_cache_key(monkeypatch) -> None:
     import app.llm.facts as facts
     from app.adapters import orders as orders_mod
@@ -721,6 +727,12 @@ async def test_a05_xai_request_shape_and_success() -> None:
         ("xai", (200, envelope("xai", "refusal")), "refusal"),
         ("xai", (200, envelope("xai", "length")), "truncated"),
         ("xai", (403, {}), "auth_error"),
+        ("anthropic", (200, {"stop_reason": "end_turn", "content": 123}), "malformed_output"),
+        (
+            "xai",
+            (200, {"choices": [{"finish_reason": "stop", "message": ["bad"]}]}),
+            "malformed_output",
+        ),
     ],
 )
 async def test_a05_provider_failures_fall_back_with_reason(provider, response, reason) -> None:
