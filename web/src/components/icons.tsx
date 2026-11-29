@@ -35,12 +35,3 @@ export const STATE_META: Record<ChipState, { icon: LucideIcon; word: string }> =
   fixed: { icon: Pin, word: 'Fixed' },
   user: { icon: UserRound, word: 'Your entry' },
 };
-
-/** Map an evidence label to its chip state. */
-export function evidenceState(kind: string): ChipState {
-  if (kind === 'archived observation') return 'archived';
-  if (kind === 'simulated') return 'simulated';
-  if (kind === 'user-reported') return 'user';
-  if (kind === 'forecast') return 'unknown';
-  return 'estimated';
-}

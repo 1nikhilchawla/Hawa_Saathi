@@ -1,8 +1,9 @@
 # AI live check (round 4, ALIGN-04)
 
-Run on 27 Nov 2026 with `uv run python tools/ai_live_check.py --yes-paid-calls`. The tool
-sends one real call per task through the app's own code path: `AIService` → `make_provider` →
-the Anthropic Messages API.
+Run on 27 Nov 2026 with a one-off script, `tools/ai_live_check.py --yes-paid-calls`, since
+removed from the tree; `git show 7d9cd76:tools/ai_live_check.py` restores it. The script sent
+one real call per task through the app's own code path: `AIService` → `make_provider` → the
+Anthropic Messages API.
 
 Settings for runs 1 and 2:
 - API version `2026-10-21`, model `claude-haiku-5-5`.

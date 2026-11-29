@@ -544,11 +544,3 @@ class AIResult(Strict):
     request_id: str
     proposal: dict[str, str | list[str]] | None = None
     slots: tuple[Slot, ...] = ()
-
-
-class ErrorBody(Strict):
-    """Sanitised error. Never echoes request text or provider bodies."""
-
-    code: int
-    message_id: str
-    request_id: str
