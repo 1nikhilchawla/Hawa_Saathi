@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from typing import Any, cast
 
@@ -14,8 +14,10 @@ from app.conditions import distance_slot, replay_hour
 from app.llm import validate as v
 from app.llm.render import copy_bank
 from app.models import (
+    OrderState,
     Plan,
     Slot,
+    Station,
     decimal_text,
 )
 from app.planner import IST, match_station
@@ -168,98 +170,121 @@ def public_facts(as_of: date, locality: str, now: datetime | None = None) -> Pub
     """
     station, state, jurisdiction = match_station(locality)
     replay = any(h.start.date() == as_of for h in load_archive())
-    available: dict[str, str] = {}
-    sources: dict[str, tuple[str, ...]] = {}
-    bank_ids: dict[str, str] = {}
-    slots: list[Slot] = []
+    draft = _Draft()
     if replay:
-        available["replay_label"] = "replay_f"
-        sources["replay_label"] = ("obs.av.nov",)
+        draft.add("replay_label", "replay_f", ("obs.av.nov",))
     order = resolve_order(jurisdiction, as_of)
+    _add_order(draft, order)
+    if replay and state == "matched":
+        _add_local_pm(draft, as_of, station, now)
+    draft.add("free_action", "free_f", ("health.india",))
+    draft.add("verify_notice", "check_f", tuple(sorted({*order.order_ids[-1:], "obs.av.nov"})))
+    return _finish(draft, as_of, replay)
+
+
+@dataclass(slots=True)
+class _Draft:
+    """Notice facts being collected, in the order the clauses are added."""
+
+    available: dict[str, str] = field(default_factory=dict)
+    sources: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    bank_ids: dict[str, str] = field(default_factory=dict)
+    slots: list[Slot] = field(default_factory=list)
+
+    def add(
+        self, clause: str, alias: str, sources: tuple[str, ...], slots: Sequence[Slot] = ()
+    ) -> None:
+        """Offer one clause under its alias, with its sources and any slots it displays."""
+        self.available[clause] = alias
+        self.sources[clause] = sources
+        self.slots += slots
+
+
+def _add_order(draft: _Draft, order: OrderState) -> None:
+    """The dated GRAP order, and any direction it keeps in force, as notice facts."""
     if order.status in ("stage_active", "stage_revoked"):
-        available["order_asof"] = "order_f"
-        sources["order_asof"] = order.order_ids[-1:]
-        bank_ids["order_asof"] = "order_asof" if order.status == "stage_active" else "order_revoked"
-        slots += [s for s in order.slots if s.id == "order.date"]
+        dated = [s for s in order.slots if s.id == "order.date"]
+        draft.add("order_asof", "order_f", order.order_ids[-1:], dated)
+        draft.bank_ids["order_asof"] = (
+            "order_asof" if order.status == "stage_active" else "order_revoked"
+        )
     scoped = [s for s in order.slots if s.id.startswith("order.scoped")]
     if scoped:
         # The 30 Oct direction retained by the 17 Nov order, for its own window (ALIGN-01).
-        available["scoped_direction"] = "scoped_f"
-        sources["scoped_direction"] = tuple(sorted({s.source_id for s in scoped}))
-        slots += scoped
-    if replay and state == "matched":
-        # One rule for Today's hero and the notice: the latest recorded hour that had ended by
-        # this time of day on the recorded date.
-        moment = (now or datetime.now(UTC)).astimezone(IST)
-        day_hours = tuple(h for h in load_archive() if h.start.astimezone(IST).date() == as_of)
-        hour = replay_hour(day_hours, as_of, moment.time(), IST)
-        if hour is not None and hour.value is not None:
-            start_ist, end_ist = hour.start.astimezone(IST), hour.end.astimezone(IST)
-            available["local_pm"] = "pm_f"
-            sources["local_pm"] = ("obs.av.nov",)
-            period = f"{start_ist:%H:%M}–{end_ist:%H:%M}, {start_ist:%d %b %Y}"
-            slots.append(
-                text_slot(
-                    slot_id="notice.pm",
-                    value=decimal_text(hour.value),
-                    display=decimal_text(hour.value),
-                    unit=hour.unit,
-                    fmt="count",
-                    source_id="obs.av.nov",
-                    evidence_kind="archived observation",
-                    period=period,
-                )
-            )
-            slots.append(
-                text_slot(
-                    slot_id="notice.pm_period",
-                    value=f"{hour.start.isoformat()}/{hour.end.isoformat()}",
-                    display=period,
-                    unit="IST",
-                    fmt="time",
-                    source_id="obs.av.nov",
-                    evidence_kind="archived observation",
-                )
-            )
-            if station is not None and station.distance_km > 0:
-                available["station_distance"] = "dist_f"
-                sources["station_distance"] = ("geo.osm",)
-                slots.append(distance_slot(station.distance_km))
-    available["free_action"] = "free_f"
-    sources["free_action"] = ("health.india",)
-    available["verify_notice"] = "check_f"
-    sources["verify_notice"] = tuple(sorted({*order.order_ids[-1:], "obs.av.nov"}))
+        draft.add(
+            "scoped_direction", "scoped_f", tuple(sorted({s.source_id for s in scoped})), scoped
+        )
+
+
+def _add_local_pm(
+    draft: _Draft, as_of: date, station: Station | None, now: datetime | None
+) -> None:
+    """The recorded PM2.5 hour (and the station's distance) for a matched replay locality."""
+    # One rule for Today's hero and the notice: the latest recorded hour that had ended by
+    # this time of day on the recorded date.
+    moment = (now or datetime.now(UTC)).astimezone(IST)
+    day_hours = tuple(h for h in load_archive() if h.start.astimezone(IST).date() == as_of)
+    hour = replay_hour(day_hours, as_of, moment.time(), IST)
+    if hour is None or hour.value is None:
+        return
+    start_ist, end_ist = hour.start.astimezone(IST), hour.end.astimezone(IST)
+    period = f"{start_ist:%H:%M}–{end_ist:%H:%M}, {start_ist:%d %b %Y}"
+    pm = text_slot(
+        slot_id="notice.pm",
+        value=decimal_text(hour.value),
+        display=decimal_text(hour.value),
+        unit=hour.unit,
+        fmt="count",
+        source_id="obs.av.nov",
+        evidence_kind="archived observation",
+        period=period,
+    )
+    pm_period = text_slot(
+        slot_id="notice.pm_period",
+        value=f"{hour.start.isoformat()}/{hour.end.isoformat()}",
+        display=period,
+        unit="IST",
+        fmt="time",
+        source_id="obs.av.nov",
+        evidence_kind="archived observation",
+    )
+    draft.add("local_pm", "pm_f", ("obs.av.nov",), (pm, pm_period))
+    if station is not None and station.distance_km > 0:
+        draft.add("station_distance", "dist_f", ("geo.osm",), (distance_slot(station.distance_km),))
+
+
+NOTICE_CLAUSE_ORDER = (
+    "replay_label",
+    "order_asof",
+    "scoped_direction",
+    "local_pm",
+    "station_distance",
+    "free_action",
+    "verify_notice",
+)
+
+
+def _finish(draft: _Draft, as_of: date, replay: bool) -> PublicFacts:
+    """Placeholders, the template clause order and the cache fingerprint for the drafted facts."""
     bank = copy_bank()["notice"]
     names = cast(dict[str, str], copy_bank()["placeholders"])
-    slot_ids = {s.id for s in slots}
-    placeholders = frozenset(n for n, sid in names.items() if sid in slot_ids)
-    clause_placeholders = {c: tuple(bank[bank_ids.get(c, c)]["placeholders"]) for c in available}
-    order_clauses = [
-        "replay_label",
-        "order_asof",
-        "scoped_direction",
-        "local_pm",
-        "station_distance",
-        "free_action",
-        "verify_notice",
-    ]
-    template = tuple(c for c in order_clauses if c in available)
-    signed = sorted(o.signed_url for o in load_orders())
+    slot_ids = {s.id for s in draft.slots}
+    available, bank_ids = draft.available, draft.bank_ids
     fingerprint = {
         "as_of": as_of.isoformat(),
         "facts": sorted(available.values()),
-        "slots": [s.model_dump(mode="json") for s in slots],
-        "signed": signed,
+        "slots": [s.model_dump(mode="json") for s in draft.slots],
+        "signed": sorted(o.signed_url for o in load_orders()),
     }
     return PublicFacts(
         replay,
         available,
-        tuple(slots),
-        sources,
+        tuple(draft.slots),
+        draft.sources,
         bank_ids,
-        clause_placeholders,
-        placeholders,
-        template,
+        {c: tuple(bank[bank_ids.get(c, c)]["placeholders"]) for c in available},
+        frozenset(n for n, sid in names.items() if sid in slot_ids),
+        tuple(c for c in NOTICE_CLAUSE_ORDER if c in available),
         "historical_update" if replay else "neighbourhood_actions",
         fingerprint,
     )
