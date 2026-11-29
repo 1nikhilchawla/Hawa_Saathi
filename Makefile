@@ -12,7 +12,7 @@ NPX ?= npx
 endif
 
 .PHONY: bootstrap check lint typecheck test coverage-gates repo-check web-check web-build \
-	e2e lighthouse demo bench bench-doc live-smoke fixtures readme-stats
+	e2e lighthouse demo bench bench-doc live-smoke ai-live-check fixtures readme-stats
 
 bootstrap:
 	$(UV) sync --frozen --all-groups
@@ -84,3 +84,8 @@ bench-doc:
 
 live-smoke:
 	$(UV) run python tools/live_smoke.py
+
+# ALIGN-04: one paid provider call per AI task (docs/AI_LIVE_CHECK.md). Opt-in, never run in CI:
+# `make ai-live-check ARGS=--yes-paid-calls`; without that flag the script refuses to run.
+ai-live-check:
+	$(UV) run python tools/ai_live_check.py $(ARGS)

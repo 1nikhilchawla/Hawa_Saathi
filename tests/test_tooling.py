@@ -226,6 +226,26 @@ def ci_commands() -> str:
     return (workflow + "\n" + expanded).replace('"', "")
 
 
+def test_align04_ai_live_check_is_opt_in_and_never_runs_in_ci(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The paid live check has a make target that does not pass --yes-paid-calls itself, the
+    script refuses to run without that flag, and CI never reaches it (directly or via make)."""
+    from tools import ai_live_check
+
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    recipe = re.search(r"^ai-live-check:.*\n\t(.+)$", makefile, re.MULTILINE)
+    assert recipe is not None
+    assert "tools/ai_live_check.py" in recipe.group(1)
+    assert "--yes-paid-calls" not in recipe.group(1)
+    workflow = ci_commands()
+    assert "ai_live_check" not in workflow
+    assert "ai-live-check" not in workflow
+    monkeypatch.setattr("sys.argv", ["ai_live_check.py"])
+    with pytest.raises(SystemExit, match="Refusing to make paid calls"):
+        ai_live_check.main()
+
+
 def test_e02_ci_runs_every_gate_and_the_budgets_hold_their_limits() -> None:
     workflow = ci_commands()
     for step in (

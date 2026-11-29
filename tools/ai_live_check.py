@@ -8,7 +8,9 @@ after `MAX_CALLS`. It prints a markdown table for `docs/AI_LIVE_CHECK.md` (HTTP 
 mode, reason, latency, tokens and the validator outcome per row); the history there is kept.
 No key, header or personal text is written anywhere; the inputs are fixed example sentences.
 
-Usage: uv run python tools/ai_live_check.py --yes-paid-calls
+Usage: make ai-live-check ARGS=--yes-paid-calls
+   or: uv run python tools/ai_live_check.py --yes-paid-calls [--tasks ask,notice]
+Never run in CI (tests/test_tooling.py checks that no workflow or make target reaches it).
 """
 
 from __future__ import annotations

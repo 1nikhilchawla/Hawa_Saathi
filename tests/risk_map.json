@@ -153,6 +153,7 @@
         "tests/test_ai.py::test_align04_request_body_never_carries_sampling_parameters",
         "tests/test_ai.py::test_a05_anthropic_request_shape",
         "tests/test_ai.py::test_align04_the_last_provider_outcome_is_recorded",
+        "tests/test_tooling.py::test_align04_ai_live_check_is_opt_in_and_never_runs_in_ci",
         "tests/test_api.py::test_align04_status_reports_ai_unavailable_after_a_mocked_400",
         "tests/test_parity.py::test_p01_status_reports_names_and_mode_never_a_key",
         "web/src/App.test.tsx::ALIGN-04 G-3: after a provider failure the AI chip says AI is unavailable, never silently",

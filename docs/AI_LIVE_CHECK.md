@@ -4,6 +4,12 @@ Run on 27 Nov 2026 with `uv run python tools/ai_live_check.py --yes-paid-calls`.
 sends one real call per task through the app's own code path: `AIService` → `make_provider` →
 the Anthropic Messages API.
 
+To repeat it: `make ai-live-check ARGS=--yes-paid-calls` (add `--tasks ask,notice` inside `ARGS`
+for a subset). It is paid and opt-in: without `--yes-paid-calls` the script refuses to run, so a
+plain `make ai-live-check` makes no call. CI never runs it, and
+`test_align04_ai_live_check_is_opt_in_and_never_runs_in_ci` fails if a workflow or `make check`
+ever reaches it.
+
 Settings for runs 1 and 2:
 - API version `2026-10-21`, model `claude-haiku-5-5`.
 - The repo's caps: `max_output_tokens` 384, `llm_deadline` 5 s.
