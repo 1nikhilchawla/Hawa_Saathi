@@ -79,35 +79,9 @@ def trip_delta(legs: Sequence[TripLeg]) -> Receipt:
         return unknown_receipt(
             "trip_direct_pm25", GRAMS, TRIP_BOUNDARY, "estimate_unavailable", ("ef.car",)
         )
-    lo_km, hi_km = Decimal(0), Decimal(0)
-    lo_g, hi_g = Decimal(0), Decimal(0)
-    unmatched = False
-    for leg in unique:
-        km = net_km(leg)
-        lo_km, hi_km = lo_km + km[0], hi_km + km[1]
-        factor_name = TRIP_FACTORS.get((leg.vehicle, leg.bs, leg.fuel))
-        if factor_name is None:
-            unmatched = True
-            continue
-        factor = registry().dec(factor_name)
-        lo_g, hi_g = lo_g + factor * km[0], hi_g + factor * km[1]
+    lo_km, hi_km, lo_g, hi_g, unmatched = _trip_totals(unique)
     input_ids = tuple(dict.fromkeys(i for leg in unique for i in _leg_inputs(leg)))
-    evidence: EvidenceKind = (
-        "user-reported"
-        if any(leg.km_evidence == "user-reported" for leg in unique)
-        else "simulated"
-    )
-    km_slot = render_range_slot(
-        slot_id="trip.km",
-        lo=lo_km,
-        hi=hi_km,
-        unit="vehicle-km",
-        rounding="round_distance",
-        source_id="input.demo" if evidence == "simulated" else "input.user",
-        evidence_kind=evidence,
-        input_ids=input_ids,
-        uncertainty="unc.distance_range",
-    )
+    km_slot = _km_slot(lo_km, hi_km, unique, input_ids)
     if unmatched:
         return unknown_receipt(
             "trip_direct_pm25",
@@ -117,22 +91,6 @@ def trip_delta(legs: Sequence[TripLeg]) -> Receipt:
             ("ef.car",),
             baseline_slot=km_slot,
         )
-
-    def grams(slot_id: str, value: Decimal) -> Slot:
-        """A trip-receipt slot in grams, rounded and sourced to the car emission factor."""
-        return render_slot(
-            slot_id=slot_id,
-            value=value,
-            unit=GRAMS,
-            rounding="round_trip",
-            source_id="ef.car",
-            evidence_kind="study-based scenario",
-            input_ids=input_ids,
-            uncertainty="unc.factor_point",
-            signed_delta=True,
-            magnitude=True,
-        )
-
     delta = render_range_slot(
         slot_id="trip.delta",
         lo=lo_g,
@@ -144,19 +102,7 @@ def trip_delta(legs: Sequence[TripLeg]) -> Receipt:
         input_ids=input_ids,
         uncertainty="unc.factor_point",
     )
-    state: ReceiptState
-    reason: str
-    if lo_g == hi_g == 0:
-        state, reason = (
-            "known_zero",
-            "trip_ran" if all(x.original_runs for x in unique) else "no_change",
-        )
-    elif hi_g < 0:
-        state, reason = "estimated", "extra_emitted"
-    elif lo_g < 0:
-        state, reason = "estimated", "sign_crossing"
-    else:
-        state, reason = "estimated", "trip_saved"
+    state, reason = _trip_state(lo_g, hi_g, unique)
     return Receipt(
         metric="trip_direct_pm25",
         state=state,
@@ -166,8 +112,8 @@ def trip_delta(legs: Sequence[TripLeg]) -> Receipt:
         baseline_slot=km_slot,
         alternative_slot=None,
         delta_slot=delta,
-        low_slot=grams("trip.low", lo_g),
-        high_slot=grams("trip.high", hi_g),
+        low_slot=_trip_grams("trip.low", lo_g, input_ids),
+        high_slot=_trip_grams("trip.high", hi_g, input_ids),
         range_kind="distance range (input)" if lo_km != hi_km else None,
         reason_id=reason,
         source_ids=("ef.car",),
@@ -175,6 +121,72 @@ def trip_delta(legs: Sequence[TripLeg]) -> Receipt:
         calc_version=CALC_VERSION,
         evidence_kind="study-based scenario",
     )
+
+
+def _trip_totals(
+    legs: Sequence[TripLeg],
+) -> tuple[Decimal, Decimal, Decimal, Decimal, bool]:
+    """Net vehicle-km and grams (low, high) over the legs, and whether any leg lacks a factor."""
+    lo_km, hi_km = Decimal(0), Decimal(0)
+    lo_g, hi_g = Decimal(0), Decimal(0)
+    unmatched = False
+    for leg in legs:
+        km = net_km(leg)
+        lo_km, hi_km = lo_km + km[0], hi_km + km[1]
+        factor_name = TRIP_FACTORS.get((leg.vehicle, leg.bs, leg.fuel))
+        if factor_name is None:
+            unmatched = True
+            continue
+        factor = registry().dec(factor_name)
+        lo_g, hi_g = lo_g + factor * km[0], hi_g + factor * km[1]
+    return lo_km, hi_km, lo_g, hi_g, unmatched
+
+
+def _km_slot(
+    lo_km: Decimal, hi_km: Decimal, legs: Sequence[TripLeg], input_ids: tuple[str, ...]
+) -> Slot:
+    """The vehicle-km range slot, labelled by whether the family entered any distance."""
+    evidence: EvidenceKind = (
+        "user-reported" if any(leg.km_evidence == "user-reported" for leg in legs) else "simulated"
+    )
+    return render_range_slot(
+        slot_id="trip.km",
+        lo=lo_km,
+        hi=hi_km,
+        unit="vehicle-km",
+        rounding="round_distance",
+        source_id="input.demo" if evidence == "simulated" else "input.user",
+        evidence_kind=evidence,
+        input_ids=input_ids,
+        uncertainty="unc.distance_range",
+    )
+
+
+def _trip_grams(slot_id: str, value: Decimal, input_ids: tuple[str, ...]) -> Slot:
+    """A trip-receipt slot in grams, rounded and sourced to the car emission factor."""
+    return render_slot(
+        slot_id=slot_id,
+        value=value,
+        unit=GRAMS,
+        rounding="round_trip",
+        source_id="ef.car",
+        evidence_kind="study-based scenario",
+        input_ids=input_ids,
+        uncertainty="unc.factor_point",
+        signed_delta=True,
+        magnitude=True,
+    )
+
+
+def _trip_state(lo_g: Decimal, hi_g: Decimal, legs: Sequence[TripLeg]) -> tuple[ReceiptState, str]:
+    """Receipt state and reason from the grams range: zero, extra, sign-crossing or saved."""
+    if lo_g == hi_g == 0:
+        return "known_zero", "trip_ran" if all(x.original_runs for x in legs) else "no_change"
+    if hi_g < 0:
+        return "estimated", "extra_emitted"
+    if lo_g < 0:
+        return "estimated", "sign_crossing"
+    return "estimated", "trip_saved"
 
 
 def _leg_inputs(leg: TripLeg) -> tuple[str, ...]:
@@ -222,6 +234,37 @@ def meal_delta(
         return unknown_receipt(
             "meal_direct_pm25", GRAMS, MEAL_BOUNDARY, "factor_unmatched", sources
         )
+    central, low, high = _meal_grams(base, alt)
+    inputs = (input_id,)
+    zero = central == low == high == 0
+    return Receipt(
+        metric="meal_direct_pm25",
+        state="known_zero" if zero else "estimated",
+        unit=GRAMS,
+        boundary=MEAL_BOUNDARY,
+        period=None,
+        baseline_slot=None,
+        alternative_slot=None,
+        delta_slot=_meal_slot("meal.delta", central, inputs),
+        low_slot=_meal_slot("meal.low", low, inputs),
+        high_slot=_meal_slot("meal.high", high, inputs),
+        range_kind=registry().entry("tsf_baseline_pm").range_kind,
+        reason_id="same_fuels" if zero else "meal_compare",
+        source_ids=sources,
+        input_ids=inputs,
+        calc_version=CALC_VERSION,
+        evidence_kind="study-based scenario",
+    )
+
+
+def _meal_grams(
+    base: Mapping[str, Decimal], alt: Mapping[str, Decimal]
+) -> tuple[Decimal, Decimal, Decimal]:
+    """Central, low and high grams avoided; low/high reverse endpoints for a negative change.
+
+    Raises:
+        CalculatorError: if a factor has no sensitivity range.
+    """
     central = low = high = Decimal(0)
     for name in sorted(set(base) | set(alt)):
         change = base.get(name, Decimal(0)) - alt.get(name, Decimal(0))
@@ -233,41 +276,22 @@ def meal_delta(
         central += change * mean
         low += change * (lo_f if change >= 0 else hi_f)
         high += change * (hi_f if change >= 0 else lo_f)
-    inputs = (input_id,)
+    return central, low, high
 
-    def slot(slot_id: str, value: Decimal) -> Slot:
-        """A meal-receipt slot in grams, rounded and sourced to the cooking factor."""
-        return render_slot(
-            slot_id=slot_id,
-            value=value,
-            unit=GRAMS,
-            rounding="round_meal",
-            source_id="ef.meal",
-            evidence_kind="study-based scenario",
-            input_ids=inputs,
-            uncertainty="unc.meal_sensitivity",
-            signed_delta=True,
-            magnitude=True,
-        )
 
-    zero = central == low == high == 0
-    return Receipt(
-        metric="meal_direct_pm25",
-        state="known_zero" if zero else "estimated",
+def _meal_slot(slot_id: str, value: Decimal, inputs: tuple[str, ...]) -> Slot:
+    """A meal-receipt slot in grams, rounded and sourced to the cooking factor."""
+    return render_slot(
+        slot_id=slot_id,
+        value=value,
         unit=GRAMS,
-        boundary=MEAL_BOUNDARY,
-        period=None,
-        baseline_slot=None,
-        alternative_slot=None,
-        delta_slot=slot("meal.delta", central),
-        low_slot=slot("meal.low", low),
-        high_slot=slot("meal.high", high),
-        range_kind=registry().entry("tsf_baseline_pm").range_kind,
-        reason_id="same_fuels" if zero else "meal_compare",
-        source_ids=sources,
-        input_ids=inputs,
-        calc_version=CALC_VERSION,
+        rounding="round_meal",
+        source_id="ef.meal",
         evidence_kind="study-based scenario",
+        input_ids=inputs,
+        uncertainty="unc.meal_sensitivity",
+        signed_delta=True,
+        magnitude=True,
     )
 
 

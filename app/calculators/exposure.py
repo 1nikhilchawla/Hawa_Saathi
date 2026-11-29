@@ -196,13 +196,41 @@ def rank_windows(
     `no_clear_comparison`, never a 'better' claim.
     """
     _validate(baseline)
+    span = apply_constraint(allowed_start, allowed_end, constraint)
+    candidates, skipped = _scan(hours, span, baseline[1] - baseline[0], fixed)
+    base = contact(hours, baseline)
+    base_score = (
+        None
+        if base.value is None
+        else WindowScore(
+            start=baseline[0], end=baseline[1], label=label(baseline), contact=base.value
+        )
+    )
+    best = min(candidates, key=lambda c: (c.contact, c.start)) if candidates else None
+    state, reason_id = _ranking_state(best, base_score)
+    return Ranking(
+        state=state,
+        event_id=event_id,
+        reason_id=reason_id,
+        baseline=base_score,
+        best=best if state == "ranked" else None,
+        candidates=tuple(candidates),
+        not_compared=tuple(skipped),
+    )
+
+
+def _scan(
+    hours: Sequence[Hour], span: Window, duration: timedelta, fixed: Sequence[Window]
+) -> tuple[list[WindowScore], list[NotCompared]]:
+    """Score each window of `duration` starting every `window_step` in `span`.
+
+    A window overlapping a fixed event, or touching a missing hour, is listed as not compared.
+    """
     step = timedelta(minutes=registry().int("window_step"))
-    duration = baseline[1] - baseline[0]
-    span_start, span_end = apply_constraint(allowed_start, allowed_end, constraint)
     candidates: list[WindowScore] = []
     skipped: list[NotCompared] = []
-    start = span_start
-    while start + duration <= span_end:
+    start = span[0]
+    while start + duration <= span[1]:
         window = (start, start + duration)
         if any(window[0] < f[1] and f[0] < window[1] for f in fixed):
             skipped.append(
@@ -226,33 +254,20 @@ def rank_windows(
                     )
                 )
         start += step
-    base = contact(hours, baseline)
-    base_score = (
-        None
-        if base.value is None
-        else WindowScore(
-            start=baseline[0], end=baseline[1], label=label(baseline), contact=base.value
-        )
-    )
-    state: RankingState
-    best = min(candidates, key=lambda c: (c.contact, c.start)) if candidates else None
+    return candidates, skipped
+
+
+def _ranking_state(
+    best: WindowScore | None, base_score: WindowScore | None
+) -> tuple[RankingState, str]:
+    """A best window counts only when it is lower than a known baseline; never a 'better' guess."""
     if best is None:
-        state, reason_id = "no_eligible", "no_eligible_window"
-    elif base_score is None:
-        state, reason_id = "no_clear_comparison", "baseline_unknown"
-    elif best.contact >= base_score.contact:
-        state, reason_id = "no_clear_comparison", "baseline_not_worse"
-    else:
-        state, reason_id = "ranked", "lower_window_found"
-    return Ranking(
-        state=state,
-        event_id=event_id,
-        reason_id=reason_id,
-        baseline=base_score,
-        best=best if state == "ranked" else None,
-        candidates=tuple(candidates),
-        not_compared=tuple(skipped),
-    )
+        return "no_eligible", "no_eligible_window"
+    if base_score is None:
+        return "no_clear_comparison", "baseline_unknown"
+    if best.contact >= base_score.contact:
+        return "no_clear_comparison", "baseline_not_worse"
+    return "ranked", "lower_window_found"
 
 
 def window_slot(
