@@ -14,7 +14,7 @@ import { useT } from './i18n';
 import { assessSafety, routeFor } from './safety';
 import type { ScreenProps } from './state';
 import { aiStatusText, useStatus } from './status';
-import { AiLines } from './Today';
+import { AiLines } from './components/AiLines';
 
 const SourceDrawer = lazy(() => import('./components/SourceDrawer'));
 /** Questions answered from reviewed passages. */
