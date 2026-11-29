@@ -23,6 +23,8 @@ from app.config import load_json, registry
 from app.llm import validate as v
 from app.llm.cache import AICache
 from app.llm.facts import (
+    ExplainInfo,
+    PublicFacts,
     explain_inputs,
     public_facts,
     template_clauses,
@@ -46,10 +48,12 @@ from app.models import (
     AIResult,
     Consent,
     Id,
+    Passage,
     PlanRequest,
     Rendered,
     SafetyFlags,
     SafetyResult,
+    Slot,
     Strict,
     Ventilation,
 )
@@ -58,6 +62,7 @@ from app.retrieval.index import corpus, faq_disposition, faq_match, retrieve, to
 from app.safety.gate import assess_safety, help_lines
 
 PROMPT_VERSION = "prompt-2026-11-28.1"
+Focus = Literal["time", "meal", "trip", "room", "free"]
 # Phrases whose numbers the family-facing message must carry (zero states live in the clauses).
 HEADLINE_PHRASES = frozenset({"compare_contact", "trip_saved", "meal_compare", "size_room"})
 ALIASES: Mapping[str, str] = {
@@ -87,6 +92,188 @@ def narrowed_schema(task: Task, enums: Mapping[str, Sequence[str]]) -> dict[str,
     return out
 
 
+# ---------------------------------------------------------------- rendering and model requests
+
+
+def _medicine_answer(language: Lang, number: Slot) -> AIResult:
+    """A medicine question: the fixed advice line with the help number; never the model."""
+    line = help_lines(("medicine",))[0]
+    rendered = Rendered(
+        text=line.hi if language == "hi" else line.en,
+        lang="hi" if language == "hi" else "en",
+        slot_ids=(number.id,),
+        source_ids=line.source_ids,
+    )
+    return ai_result(
+        Task.ASK,
+        "template",
+        "medicine_fixed",
+        [rendered],
+        candidates=("medicine",),
+        slots=(number,),
+    )
+
+
+def _faq_answer(faq: str, language: Lang, number: Slot) -> AIResult:
+    """A reviewed FAQ entry; an entry that does not answer adds the red-flag line."""
+    entry = copy_bank()["faq"][faq]
+    mode: Mode = "template" if faq_disposition(faq) == "answer" else "abstained"
+    rendered = [render_clause("faq", faq, language, {number.id: number}, entry["source_ids"])]
+    if mode == "abstained":
+        rendered.append(safety_net(language, number))
+    return ai_result(
+        Task.ASK,
+        mode,
+        "faq_fixed",
+        rendered,
+        candidates=(faq,),
+        citations=entry["source_ids"],
+        slots=(number,),
+    )
+
+
+def _render_ask(
+    clauses: Sequence[str],
+    mode: Mode,
+    reason: str | None,
+    language: Lang,
+    slots: Mapping[str, Slot],
+    by_id: Mapping[str, Passage],
+) -> AIResult:
+    """Render chosen Ask clauses, each cited to the passage it came from."""
+    lines = [
+        render_clause("ask", c, language, slots, [by_id[v.ASK_PASSAGE[c]].source_id])
+        for c in clauses
+    ]
+    return ai_result(
+        Task.ASK,
+        mode,
+        reason,
+        lines,
+        candidates=[*clauses, *sorted({v.ASK_PASSAGE[c] for c in clauses})],
+        citations=sorted({by_id[v.ASK_PASSAGE[c]].source_id for c in clauses}),
+    )
+
+
+def _render_explain(
+    phrases: Sequence[str],
+    message: str | None,
+    mode: Mode,
+    reason: str | None,
+    language: Lang,
+    info: ExplainInfo,
+    plan_slots: tuple[Slot, ...],
+) -> AIResult:
+    """Render chosen Explain phrases (the message, if any, first) with the plan's slots."""
+    slots = {s.id: s for s in plan_slots}
+    citations = sorted({c for p in phrases for c in info.citation_map[p]})
+    lines = [
+        render_clause("explain", p, language, slots, [ALIASES[c] for c in info.citation_map[p]])
+        for p in phrases
+    ]
+    if message is not None:
+        lines.insert(0, render_message(message, language, slots))
+    return ai_result(
+        Task.EXPLAIN,
+        mode,
+        reason,
+        lines,
+        candidates=phrases,
+        citations=[ALIASES[c] for c in citations],
+        slots=plan_slots,
+    )
+
+
+def _explain_request(
+    focus: Focus, info: ExplainInfo, fixed_events: Sequence[str], language: Lang
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The model's payload and narrowed schema for one Explain focus."""
+    # AI-01: offer only the phrases of the requested focus (the live model picked emissions
+    # phrases for a time focus: `phrase_off_focus`), with each phrase's citations and the
+    # placeholders its message must carry, so every validator rule is answerable.
+    in_focus = v.EXPLAIN_FOCUS[focus]
+    offered = sorted(info.available & in_focus)
+    cited = {p: sorted(info.citation_map[p]) for p in offered}
+    payload = {
+        "focus_requested": focus,
+        "available_phrases": offered,
+        "signalled_phrases": sorted(info.required & in_focus),
+        "phrase_citations": cited,
+        "message_placeholders": {
+            p: sorted(info.phrase_placeholders[p]) for p in offered if p in HEADLINE_PHRASES
+        },
+        "states": info.states,
+        "fixed_events": list(fixed_events),
+        "language": language,
+        "placeholders": sorted(info.placeholders),
+    }
+    schema = narrowed_schema(
+        Task.EXPLAIN,
+        {
+            "focus": [focus],
+            "phrases": offered,
+            "citations": sorted({c for cs in cited.values() for c in cs}),
+        },
+    )
+    return payload, schema
+
+
+def _render_notice(
+    clauses: Sequence[str],
+    headline: str,
+    message: str | None,
+    mode: Mode,
+    reason: str | None,
+    language: Lang,
+    facts: PublicFacts,
+) -> AIResult:
+    """Render a notice: the headline, the message if any, then each clause with its sources."""
+    slots = {s.id: s for s in facts.slots}
+    text, lang = lang_text(copy_bank()["headlines"][headline], language)
+    lines = [Rendered(text=text, lang=lang, slot_ids=(), source_ids=())]
+    if message is not None:
+        lines.append(render_message(message, language, slots))
+    for clause in clauses:
+        bank_id = facts.bank_ids.get(clause, clause)
+        lines.append(
+            render_clause("notice", bank_id, language, slots, facts.sources.get(clause, ()))
+        )
+    cited = sorted({s for c in clauses for s in facts.sources.get(c, ())})
+    return ai_result(
+        Task.NOTICE,
+        mode,
+        reason,
+        lines,
+        candidates=[headline, *clauses],
+        citations=cited,
+        slots=facts.slots,
+    )
+
+
+def _notice_request(facts: PublicFacts, language: Lang) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The model's payload and narrowed schema for one notice."""
+    # AI-01: each fact names the placeholders its clause needs in the message, and the schema
+    # offers only the clauses and facts supplied for this notice.
+    payload = {
+        "mode": "archive" if facts.replay else "latest",
+        "facts": [
+            {
+                "alias": f,
+                "clause": c,
+                "placeholders": sorted(facts.clause_placeholders[c]),
+            }
+            for c, f in facts.available.items()
+        ],
+        "language": language,
+        "placeholders": sorted(facts.placeholders),
+    }
+    schema = narrowed_schema(
+        Task.NOTICE,
+        {"clauses": list(facts.available), "facts": list(facts.available.values())},
+    )
+    return payload, schema
+
+
 # ---------------------------------------------------------------- request bodies
 
 
@@ -108,7 +295,7 @@ class ExplainBody(Strict):
     """`POST /v1/ai/explain`: the server recomputes the plan from this request."""
 
     plan_request: PlanRequest
-    focus: Literal["time", "meal", "trip", "room", "free"]
+    focus: Focus
     consent: Consent
 
 
@@ -382,30 +569,12 @@ class AIService:
             return blocked_result(Task.EXPLAIN, plan.safety_result)
         language = body.plan_request.context.language
         info = explain_inputs(plan)
-        slots = {s.id: s for s in plan.slots}
 
         def render(
             phrases: Sequence[str], message: str | None, mode: Mode, reason: str | None
         ) -> AIResult:
-            """Render the chosen clauses with server slots and their sources."""
-            citations = sorted({c for p in phrases for c in info.citation_map[p]})
-            lines = [
-                render_clause(
-                    "explain", p, language, slots, [ALIASES[c] for c in info.citation_map[p]]
-                )
-                for p in phrases
-            ]
-            if message is not None:
-                lines.insert(0, render_message(message, language, slots))
-            return ai_result(
-                Task.EXPLAIN,
-                mode,
-                reason,
-                lines,
-                candidates=phrases,
-                citations=[ALIASES[c] for c in citations],
-                slots=plan.slots,
-            )
+            """Render the chosen phrases with the plan's slots and their sources."""
+            return _render_explain(phrases, message, mode, reason, language, info, plan.slots)
 
         def fallback(reason: str) -> AIResult:
             """The checked template for this task, with the reason the model was not used."""
@@ -414,33 +583,7 @@ class AIService:
         blocked = self._remote_allowed(body.consent)
         if blocked is not None:
             return fallback(blocked)
-        # AI-01: offer only the phrases of the requested focus (the live model picked emissions
-        # phrases for a time focus: `phrase_off_focus`), with each phrase's citations and the
-        # placeholders its message must carry, so every validator rule is answerable.
-        in_focus = v.EXPLAIN_FOCUS[body.focus]
-        offered = sorted(info.available & in_focus)
-        cited = {p: sorted(info.citation_map[p]) for p in offered}
-        payload = {
-            "focus_requested": body.focus,
-            "available_phrases": offered,
-            "signalled_phrases": sorted(info.required & in_focus),
-            "phrase_citations": cited,
-            "message_placeholders": {
-                p: sorted(info.phrase_placeholders[p]) for p in offered if p in HEADLINE_PHRASES
-            },
-            "states": info.states,
-            "fixed_events": list(plan.fixed_events),
-            "language": language,
-            "placeholders": sorted(info.placeholders),
-        }
-        schema = narrowed_schema(
-            Task.EXPLAIN,
-            {
-                "focus": [body.focus],
-                "phrases": offered,
-                "citations": sorted({c for cs in cited.values() for c in cs}),
-            },
-        )
+        payload, schema = _explain_request(body.focus, info, plan.fixed_events, language)
 
         def accept(data: dict[str, Any]) -> AIResult:
             """Validate a model candidate; any rule broken falls back to the template."""
@@ -486,41 +629,11 @@ class AIService:
                 return blocked_result(Task.ASK, notice_gate)
         language = body.language
         number = help_number_slot()
-        slots = {number.id: number}
         if gate.medicine:
-            line = help_lines(("medicine",))[0]
-            text = line.hi if language == "hi" else line.en
-            return ai_result(
-                Task.ASK,
-                "template",
-                "medicine_fixed",
-                [
-                    Rendered(
-                        text=text,
-                        lang="hi" if language == "hi" else "en",
-                        slot_ids=(number.id,),
-                        source_ids=line.source_ids,
-                    )
-                ],
-                candidates=("medicine",),
-                slots=(number,),
-            )
+            return _medicine_answer(language, number)
         faq = faq_match(body.question)
         if faq is not None:
-            entry = copy_bank()["faq"][faq]
-            mode: Mode = "template" if faq_disposition(faq) == "answer" else "abstained"
-            rendered = [render_clause("faq", faq, language, slots, entry["source_ids"])]
-            if mode == "abstained":
-                rendered.append(safety_net(language, number))
-            return ai_result(
-                Task.ASK,
-                mode,
-                "faq_fixed",
-                rendered,
-                candidates=(faq,),
-                citations=entry["source_ids"],
-                slots=(number,),
-            )
+            return _faq_answer(faq, language, number)
         _station, _state, jurisdiction = match_station(body.locality)
         question_topics = topics(body.question)
         if "school" in question_topics:
@@ -530,28 +643,25 @@ class AIService:
         passages = retrieve(body.question, jurisdiction, body.as_of)
         if not passages:
             return self._abstain(language, "no_relevant_passage")
-        retrieved = [p.id for p in passages]
-        by_id = {p.id: p for p in passages}
+        return await self._grounded(body, passages, question_topics, number, partition)
 
-        def render(clauses: Sequence[str], mode: Mode, reason: str | None) -> AIResult:
-            """Render the chosen clauses with server slots and their sources."""
-            lines = []
-            for clause in clauses:
-                pid = v.ASK_PASSAGE[clause]
-                lines.append(render_clause("ask", clause, language, slots, [by_id[pid].source_id]))
-            cited = sorted({by_id[v.ASK_PASSAGE[c]].source_id for c in clauses})
-            return ai_result(
-                Task.ASK,
-                mode,
-                reason,
-                lines,
-                candidates=[*clauses, *sorted({v.ASK_PASSAGE[c] for c in clauses})],
-                citations=cited,
-            )
+    async def _grounded(
+        self,
+        body: AskBody,
+        passages: Sequence[Passage],
+        question_topics: frozenset[str],
+        number: Slot,
+        partition: str,
+    ) -> AIResult:
+        """Answer from the retrieved passages: the model picks clauses, or the template does."""
+        language = body.language
+        slots = {number.id: number}
+        by_id = {p.id: p for p in passages}
 
         def fallback(reason: str) -> AIResult:
             """The checked template for this task, with the reason the model was not used."""
-            return render(template_clauses(passages, question_topics), "template", reason)
+            clauses = template_clauses(passages, question_topics)
+            return _render_ask(clauses, "template", reason, language, slots, by_id)
 
         blocked = self._remote_allowed(body.consent)
         if blocked is not None:
@@ -568,12 +678,12 @@ class AIService:
 
         def accept(data: dict[str, Any]) -> AIResult:
             """Validate a model candidate; any rule broken falls back to the template."""
-            problem = v.check_ask(data, retrieved)
+            problem = v.check_ask(data, [p.id for p in passages])
             if problem is not None:
                 return fallback(problem)
             if data["disposition"] == "abstain":
                 return self._abstain(language, "model_abstained", mode="abstained")
-            answer = render(data["clauses"], "model", None)
+            answer = _render_ask(data["clauses"], "model", None, language, slots, by_id)
             if claims_blanket_construction(" ".join(line.text for line in answer.rendered)):
                 return fallback("blanket_construction")
             return answer
@@ -646,7 +756,6 @@ class AIService:
         if body.include is not None:
             facts = facts.only(body.include)
         language = body.language
-        slots = {s.id: s for s in facts.slots}
 
         def render(
             clauses: Sequence[str],
@@ -655,27 +764,8 @@ class AIService:
             mode: Mode,
             reason: str | None,
         ) -> AIResult:
-            """Render the chosen clauses with server slots and their sources."""
-            head = copy_bank()["headlines"][headline]
-            text, lang = lang_text(head, language)
-            lines = [Rendered(text=text, lang=lang, slot_ids=(), source_ids=())]
-            if message is not None:
-                lines.append(render_message(message, language, slots))
-            for clause in clauses:
-                bank_id = facts.bank_ids.get(clause, clause)
-                lines.append(
-                    render_clause("notice", bank_id, language, slots, facts.sources.get(clause, ()))
-                )
-            cited = sorted({s for c in clauses for s in facts.sources.get(c, ())})
-            return ai_result(
-                Task.NOTICE,
-                mode,
-                reason,
-                lines,
-                candidates=[headline, *clauses],
-                citations=cited,
-                slots=facts.slots,
-            )
+            """Render the chosen clauses with the facts' slots and their sources."""
+            return _render_notice(clauses, headline, message, mode, reason, language, facts)
 
         def fallback(reason: str) -> AIResult:
             """The checked template for this task, with the reason the model was not used."""
@@ -684,25 +774,7 @@ class AIService:
         blocked = self._remote_allowed(body.consent)
         if blocked is not None:
             return fallback(blocked)
-        # AI-01: each fact names the placeholders its clause needs in the message, and the schema
-        # offers only the clauses and facts supplied for this notice.
-        payload = {
-            "mode": "archive" if facts.replay else "latest",
-            "facts": [
-                {
-                    "alias": f,
-                    "clause": c,
-                    "placeholders": sorted(facts.clause_placeholders[c]),
-                }
-                for c, f in facts.available.items()
-            ],
-            "language": language,
-            "placeholders": sorted(facts.placeholders),
-        }
-        schema = narrowed_schema(
-            Task.NOTICE,
-            {"clauses": list(facts.available), "facts": list(facts.available.values())},
-        )
+        payload, schema = _notice_request(facts, language)
 
         def accept(data: dict[str, Any]) -> AIResult:
             """Validate a model candidate; any rule broken falls back to the template."""
