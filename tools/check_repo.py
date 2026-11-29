@@ -4,7 +4,7 @@ Checks, without network access:
   * every public Python function, class and method in app/ and tools/ has a docstring;
   * every exported TypeScript function in web/src has a JSDoc block;
   * CQ-02: no Python function in app/ or tools/ is over 60 lines and no React component in
-    web/src is over 250 (one named exemption, the security middleware's request handler);
+    web/src is over 250, with no exemptions;
   * every source ID referenced by data files or app code resolves to data/sources.json;
   * every risk-map entry points at a real collected pytest test, an existing web test title,
     or a manual record heading in docs/manual-checks.md (`--require-complete` also demands
@@ -179,8 +179,6 @@ def check_jsdoc() -> list[str]:
 
 MAX_FUNCTION_LINES = 60
 MAX_COMPONENT_LINES = 250
-# CQ-02: the security middleware keeps its audited shape, so its request handler is exempt by name.
-SIZE_EXEMPT = {"app/api/controls.py::Controls.__call__"}
 COMPONENT = re.compile(r"^(?:export\s+)?(?:default\s+)?function\s+([A-Z]\w*)\s*\(")
 
 
@@ -218,16 +216,13 @@ def _component_sizes(path: Path) -> list[tuple[str, int, int]]:
 def check_sizes() -> list[str]:
     """CQ-02: report a Python function over 60 lines or a React component over 250 lines."""
     problems: list[str] = []
-    used: set[str] = set()
     for path in _python_files():
         rel = path.relative_to(ROOT).as_posix()
         for name, line, size in _function_sizes(path):
-            if size <= MAX_FUNCTION_LINES:
-                continue
-            if f"{rel}::{name}" in SIZE_EXEMPT:
-                used.add(f"{rel}::{name}")
-                continue
-            problems.append(f"{rel}:{line}: {name} is {size} lines (limit {MAX_FUNCTION_LINES})")
+            if size > MAX_FUNCTION_LINES:
+                problems.append(
+                    f"{rel}:{line}: {name} is {size} lines (limit {MAX_FUNCTION_LINES})"
+                )
     src = ROOT / "web" / "src"
     for path in sorted(src.rglob("*.tsx")) if src.exists() else []:
         if path.name.endswith(".test.tsx"):
@@ -238,7 +233,6 @@ def check_sizes() -> list[str]:
                 problems.append(
                     f"{rel}:{line}: component {name} is {size} lines (limit {MAX_COMPONENT_LINES})"
                 )
-    problems += [f"{key}: size exemption no longer needed" for key in sorted(SIZE_EXEMPT - used)]
     return problems
 
 

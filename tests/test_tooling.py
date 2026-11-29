@@ -337,8 +337,8 @@ def test_cq02_no_function_over_60_lines_and_no_component_over_250(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """CQ-02: every Python function in app/ and tools/ stays within 60 lines and every React
-    component in web/src within 250. The one exemption (the security middleware's request
-    handler) is named, and the gate says so once it is no longer needed."""
+    component in web/src within 250. Nothing is exempt, not even the security middleware's
+    request handler; methods are reported by their qualified name."""
     from tools import check_repo
 
     assert check_repo.check_sizes() == []
@@ -364,13 +364,12 @@ def test_cq02_no_function_over_60_lines_and_no_component_over_250(
     (tmp_path / "web" / "src" / "Big.test.tsx").write_text(component("Huge", 300), "utf-8")
     monkeypatch.setattr(check_repo, "ROOT", tmp_path)
     assert check_repo.check_sizes() == [
+        "app/api/controls.py:2: Controls.__call__ is 70 lines (limit 60)",
         "app/m.py:1: long is 61 lines (limit 60)",
         "web/src/Big.tsx:1: component TooBig is 251 lines (limit 250)",
     ]
-    controls.write_text("class Controls:\n" + python("__call__", 20, "    "), "utf-8")
-    assert check_repo.check_sizes()[-1] == (
-        "app/api/controls.py::Controls.__call__: size exemption no longer needed"
-    )
+    controls.write_text("class Controls:\n" + python("__call__", 60, "    "), "utf-8")
+    assert check_repo.check_sizes()[0] == "app/m.py:1: long is 61 lines (limit 60)"
 
 
 def test_low02_every_pseudo_random_call_in_app_is_marked_with_its_reason() -> None:

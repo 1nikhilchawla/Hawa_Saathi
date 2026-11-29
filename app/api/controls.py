@@ -60,6 +60,25 @@ async def send_error(
     await send({"type": "http.response.body", "body": body})
 
 
+def _access_log(scope: Scope, path: str, status: int, started: float, request_id: str) -> None:
+    """Log one allowlisted access record; nothing else from the request is ever logged."""
+    LOG.info(
+        json.dumps(
+            {
+                "route": scope.get(
+                    "route_name", path if path.startswith(("/v1", "/healthz")) else "static"
+                ),
+                "build": BUILD_VERSION,
+                "status": status,
+                "cache": scope["state"].get("cache"),
+                "state": scope["state"].get("outcome"),
+                "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
+                "request_id": request_id,
+            }
+        )
+    )
+
+
 def header(scope: Scope, name: bytes) -> str | None:
     """First request header value (latin-1 decoded) or None."""
     for key, value in scope.get("headers", []):
@@ -203,21 +222,7 @@ class Controls:
         try:
             await self._guarded(scope, receive, send_wrapped, path, method, sid, request_id)
         finally:
-            LOG.info(
-                json.dumps(
-                    {
-                        "route": scope.get(
-                            "route_name", path if path.startswith(("/v1", "/healthz")) else "static"
-                        ),
-                        "build": BUILD_VERSION,
-                        "status": status_box["status"],
-                        "cache": scope["state"].get("cache"),
-                        "state": scope["state"].get("outcome"),
-                        "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
-                        "request_id": request_id,
-                    }
-                )
-            )
+            _access_log(scope, path, status_box["status"], started, request_id)
 
     async def _guarded(
         self,
