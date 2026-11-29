@@ -19,7 +19,7 @@ This page records the checks, measurements and release evidence for Hawa Saathi.
 Test counts (generated; `make check` fails when they drift from the suites):
 
 <!-- stats:start (written by `make readme-stats`; do not edit by hand) -->
-Counted on 2026-11-29 by `make readme-stats`: **pytest 647** collected, **Vitest 339** run,
+Counted on 2026-11-29 by `make readme-stats`: **pytest 648** collected, **Vitest 339** run,
 **Playwright 15** listed; the risk map in [`tests/risk_map.json`](../tests/risk_map.json) holds **135 IDs**.
 
 | Suite | File | Tests |
@@ -29,7 +29,7 @@ Counted on 2026-11-29 by `make readme-stats`: **pytest 647** collected, **Vitest
 | pytest | `test_ai.py` | 125 |
 | pytest | `test_data.py` | 62 |
 | pytest | `test_calculators.py` | 36 |
-| pytest | `test_api.py` | 34 |
+| pytest | `test_api.py` | 35 |
 | pytest | `test_tooling.py` | 34 |
 | pytest | `test_planner.py` | 22 |
 | pytest | `test_parity.py` | 21 |

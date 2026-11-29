@@ -16,7 +16,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ValidationError
 
-from app import BUILD_VERSION
+from app import BUILD_VERSION, planner
 from app.adapters import TTLCache
 from app.adapters.archive import load_archive
 from app.adapters.cpcb import LiveObservation, fetch_cpcb_hours
@@ -387,20 +387,15 @@ async def plan(request: Request) -> Response:
 
 async def latest_plan(request: Request, body: PlanRequest) -> Plan:
     """Rank on CAMS hours only when observation, model and QA rules all agree."""
-    gate_first = build_plan(body, hours=())
-    if gate_first.safety != "clear":
-        return gate_first
+    prepared = planner.prepare_plan(body)
+    if prepared.safety.state != "clear":
+        return build_plan(body, prepared=prepared)
     obs, fc = await live_inputs(request, body.profile.locality)
-    _station, state, _ = match_station(body.profile.locality)
-    provisional = build_plan(body, hours=fc.hours)
-    difference = None
-    ranking = provisional.ranking
-    if ranking is not None and ranking.best is not None and ranking.baseline is not None:
-        difference = ranking.baseline.contact - ranking.best.contact
-    verdict = assess_freshness(obs, fc, datetime.now(UTC), state, difference)
+    candidate, difference = planner.forecast_candidate(body, prepared, fc.hours)
+    verdict = assess_freshness(obs, fc, datetime.now(UTC), prepared.station_state, difference)
     if verdict.rankable:
-        return provisional
-    return build_plan(body, hours=(), hours_reason=f"latest_{verdict.warnings[0]}")
+        return build_plan(body, hours=fc.hours, prepared=prepared, candidate=candidate)
+    return build_plan(body, prepared=prepared, hours_reason=f"latest_{verdict.warnings[0]}")
 
 
 @router.post("/v1/session/reset", name="reset", status_code=204)

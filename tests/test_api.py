@@ -7,10 +7,12 @@ import importlib.util
 import json
 import logging
 from collections.abc import AsyncIterator
+from unittest.mock import Mock
 
 import httpx
 import pytest
 
+from app.api import routes
 from app.api.controls import CSP
 from app.config import ROOT, load_settings
 from app.main import asgi
@@ -274,6 +276,22 @@ async def test_latest_plan_withholds_ranking_without_a_fresh_observation(stack) 
     result = (await client.post("/v1/plan", json=body)).json()
     assert result["ranking"]["state"] == "withheld"
     assert result["ranking"]["reason_id"] == "latest_missing_key"
+
+
+async def test_latest_plan_assembles_once_when_forecast_ranking_is_withheld(
+    stack, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, _, _ = stack
+    assemble = Mock(wraps=routes.build_plan)
+    monkeypatch.setattr(routes, "build_plan", assemble)
+    body = plan_body()
+    body["context"]["mode"] = "latest"
+
+    response = await client.post("/v1/plan", json=body)
+
+    assert response.status_code == 200
+    assert response.json()["ranking"]["reason_id"] == "latest_missing_key"
+    assert assemble.call_count == 1
 
 
 async def test_hazard_returns_blocked_help_even_without_a_key() -> None:

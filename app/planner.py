@@ -45,19 +45,18 @@ from app.models import (
     Hour,
     Inputs,
     Markers,
+    OrderState,
     Plan,
     PlanRequest,
     Profile,
     Ranking,
     RankingState,
     Receipt,
-    SafetyFlags,
     SafetyResult,
     SeriesPoint,
     Slot,
     Station,
     StationState,
-    Ventilation,
     WindowMark,
 )
 from app.safety.gate import assess_safety
@@ -231,9 +230,29 @@ def _archive_hours(day: date) -> tuple[Hour, ...]:
     return tuple(h for h in load_archive() if h.start.astimezone(IST).date() == day)
 
 
-def _gate(flags: SafetyFlags, ventilation: Ventilation, text: str) -> SafetyResult:
-    """Run the safety gate first; nothing else in the plan may run before it."""
-    return assess_safety(flags, text, ventilation)
+class _PreparedPlan(NamedTuple):
+    """Inputs resolved once before a Latest plan fetches observations or model hours."""
+
+    safety: SafetyResult
+    station: Station | None
+    station_state: StationState
+    order: OrderState | None = None
+    day: _Schedule | None = None
+    household: tuple[Receipt, ...] | None = None
+
+
+def prepare_plan(request: PlanRequest, *, text: str = "") -> _PreparedPlan:
+    """Screen first, then resolve station, legal state and household inputs."""
+    profile, inputs, ctx = request.profile, request.inputs, request.context
+    safety = assess_safety(profile.safety, text, profile.ventilation)
+    station, state, jurisdiction = match_station(profile.locality)
+    if safety.state != "clear":
+        return _PreparedPlan(safety, station, state)
+    order = resolve_order(jurisdiction, ctx.as_of)
+    day = _schedule(profile, inputs)
+    # Latest validates household quantities before spending time on either live feed.
+    receipts = _household_receipts(inputs, day.events, day.target) if ctx.mode == "latest" else None
+    return _PreparedPlan(safety, station, state, order, day, receipts)
 
 
 def build_plan(
@@ -242,28 +261,28 @@ def build_plan(
     hours: Sequence[Hour] | None = None,
     text: str = "",
     hours_reason: str = "no_data",
+    prepared: _PreparedPlan | None = None,
+    candidate: Ranked | None = None,
 ) -> Plan:
-    """Build a plan in strict precedence: safety, legal/activity, fixed events, ranking, receipts.
+    """Build a plan with safety first, then exclusions, fixed events and final ranking.
 
     Args:
         request: confirmed profile, inputs and context.
-        hours: Latest-mode station hours; archive mode always uses the shipped extract.
+        hours: Latest ranking hours. Archive mode uses the shipped extract.
         text: optional free text re-checked by the safety gate (never stored).
         hours_reason: why Latest-mode hours are absent (e.g. a freshness warning).
+        prepared: inputs already evaluated before the live fetch.
+        candidate: forecast rank, contact receipt and slots that passed freshness checks.
     """
     profile, inputs, ctx = request.profile, request.inputs, request.context
-    safety = _gate(profile.safety, profile.ventilation, text)
-    station, station_state, jurisdiction = match_station(profile.locality)
+    prepared = prepared or prepare_plan(request, text=text)
+    safety, station, station_state, order, day, household = prepared
     help_slot = help_number_slot()
-    if safety.state != "clear":
+    if order is None or day is None:
         return _help_plan(request, safety, station, station_state, help_slot)
-    order = resolve_order(jurisdiction, ctx.as_of)
     series = _series(ctx, station_state, hours)
-    day = _schedule(profile, inputs)
-    ranking, exposure, extra_slots = _rank(
-        series, ctx.as_of, inputs, day, station_state, order.status, hours_reason
-    )
-    receipts = (exposure, *_household_receipts(inputs, day.events, day.target))
+    ranking, exposure, extra_slots = candidate or _rank(request, prepared, series, hours_reason)
+    receipts = (exposure, *(household or _household_receipts(inputs, day.events, day.target)))
     slots = _collect_slots(receipts, (*extra_slots, *order.slots, *_dated(ctx), help_slot))
     sources = {s for r in receipts for s in r.source_ids} | set(order.order_ids)
     return Plan(
@@ -519,16 +538,30 @@ def chart_markers(
 Ranked = tuple[Ranking | None, Receipt, tuple[Slot, ...]]
 
 
+def forecast_candidate(
+    request: PlanRequest, prepared: _PreparedPlan, hours: Sequence[Hour]
+) -> tuple[Ranked, Decimal | None]:
+    """Score forecast windows once and return their contact difference for the freshness check."""
+    series = _series(request.context, prepared.station_state, hours)
+    candidate = _rank(request, prepared, series, "no_data")
+    ranking = candidate[0]
+    difference = None
+    if ranking is not None and ranking.best is not None and ranking.baseline is not None:
+        difference = ranking.baseline.contact - ranking.best.contact
+    return candidate, difference
+
+
 def _rank(
+    request: PlanRequest,
+    prepared: _PreparedPlan,
     series: Sequence[Hour],
-    day: date,
-    inputs: Inputs,
-    sched: _Schedule,
-    station_state: str,
-    order_status: str,
     hours_reason: str,
 ) -> Ranked:
     """Apply exclusions and fixed events, then rank the flexible event's windows."""
+    order, sched = prepared.order, prepared.day
+    if order is None or sched is None:
+        raise ValueError("Cannot rank a safety-blocked plan")
+    day, inputs = request.context.as_of, request.inputs
     target, windows = sched.target, sched.windows
     if target is None or target not in windows or target not in sched.events:
         return None, _no_contact("no_flexible_event"), ()
@@ -536,7 +569,9 @@ def _rank(
     base_ids = (f"{target}.window",)
     if target in sched.fixed_ids:
         return _pinned(series, target, baseline, base_ids)
-    reason = _exclusion(sched.events[target], station_state, order_status, series, hours_reason)
+    reason = _exclusion(
+        sched.events[target], prepared.station_state, order.status, series, hours_reason
+    )
     if reason is not None:
         return _empty(target, "withheld", reason), _no_contact(reason), ()
     span = inputs.allowed_span
