@@ -9,9 +9,10 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Sequence
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from functools import lru_cache
+from typing import NamedTuple
 
 from app.adapters.archive import IST_OFFSET, load_archive
 from app.adapters.orders import resolve_order
@@ -48,6 +49,7 @@ from app.models import (
     PlanRequest,
     Profile,
     Ranking,
+    RankingState,
     Receipt,
     SafetyFlags,
     SafetyResult,
@@ -124,8 +126,6 @@ def to_window(day: date, window: EventWindow) -> Window:
     """Turn a confirmed HH:MM start and duration into an aware IST window."""
     hh, mm = (int(x) for x in window.start.split(":"))
     start = datetime.combine(day, time(hh, mm), tzinfo=IST)
-    from datetime import timedelta
-
     return start, start + timedelta(minutes=window.duration_min)
 
 
@@ -255,71 +255,121 @@ def build_plan(
     station, station_state, jurisdiction = match_station(profile.locality)
     help_slot = help_number_slot()
     if safety.state != "clear":
-        help_actions = tuple(f"help.{k}" for k in safety.template_ids)
-        if safety.question_id is not None:
-            help_actions = (f"clarify.{safety.question_id}",)
-        return Plan(
-            version=PLAN_VERSION,
-            context=ctx,
-            matched_station=station,
-            station_state=station_state,  # type: ignore[arg-type]
-            safety=safety.state,
-            safety_result=safety,
-            action_ids=help_actions,
-            fixed_events=(),
-            ranking=None,
-            receipts=(),
-            slots=(help_slot,),
-            source_ids=("help.india",),
-            free_action_id=None,
-            order=None,
-            generation_mode="template",
-            revision=profile.revision,
-        )
+        return _help_plan(request, safety, station, station_state, help_slot)
     order = resolve_order(jurisdiction, ctx.as_of)
-    # Another place's station readings are never shown or compared for this locality.
-    series: tuple[Hour, ...] = (
-        ()
-        if station_state != "matched"
-        else _archive_hours(ctx.as_of)
-        if ctx.mode == "archive"
-        else tuple(hours or ())
-    )
-    windows = {w.event: w for w in inputs.event_windows}
-    fixed_ids = tuple(e.id for e in profile.fixed)
-    events = {e.id: e for e in (*profile.fixed, *profile.flexible)}
-    target = inputs.allowed_span.event if inputs.allowed_span else None
+    series = _series(ctx, station_state, hours)
+    day = _schedule(profile, inputs)
     ranking, exposure, extra_slots = _rank(
-        series,
-        ctx.as_of,
-        inputs,
-        target,
-        events,
-        windows,
-        fixed_ids,
-        station_state,
-        order.status,
-        hours_reason,
+        series, ctx.as_of, inputs, day, station_state, order.status, hours_reason
     )
-    receipts: list[Receipt] = [exposure]
+    receipts = (exposure, *_household_receipts(inputs, day.events, day.target))
+    slots = _collect_slots(receipts, (*extra_slots, *order.slots, *_dated(ctx), help_slot))
+    sources = {s for r in receipts for s in r.source_ids} | set(order.order_ids)
+    return Plan(
+        version=PLAN_VERSION,
+        context=ctx,
+        matched_station=station,
+        station_state=station_state,  # type: ignore[arg-type]
+        safety="clear",
+        safety_result=safety,
+        action_ids=_plan_actions(profile, day.fixed_ids, ranking, receipts),
+        fixed_events=day.fixed_ids,
+        ranking=ranking,
+        receipts=receipts,
+        slots=slots,
+        source_ids=tuple(sorted(sources | {s.source_id for s in slots})),
+        free_action_id=FREE_ACTION,
+        order=order,
+        generation_mode="template",
+        revision=profile.revision,
+        series=chart_series(series, ctx.as_of),
+        series_source_id=series[0].source_id if series else None,
+        series_evidence=series[0].evidence_kind if series else None,
+        markers=chart_markers(
+            series, ctx.as_of, inputs, day.target, day.windows, day.fixed_ids, ranking
+        ),
+    )
+
+
+class _Schedule(NamedTuple):
+    """The household's day as the ranking sees it."""
+
+    windows: dict[str, EventWindow]
+    fixed_ids: tuple[str, ...]
+    events: dict[str, Event]
+    target: str | None
+
+
+def _schedule(profile: Profile, inputs: Inputs) -> _Schedule:
+    """Confirmed windows, fixed events and the one flexible event the family allowed to move."""
+    return _Schedule(
+        windows={w.event: w for w in inputs.event_windows},
+        fixed_ids=tuple(e.id for e in profile.fixed),
+        events={e.id: e for e in (*profile.fixed, *profile.flexible)},
+        target=inputs.allowed_span.event if inputs.allowed_span else None,
+    )
+
+
+def _help_plan(
+    request: PlanRequest,
+    safety: SafetyResult,
+    station: Station | None,
+    station_state: str,
+    help_slot: Slot,
+) -> Plan:
+    """The plan when the gate is not clear: help (or one clarifying question) and nothing else."""
+    help_actions = tuple(f"help.{k}" for k in safety.template_ids)
+    if safety.question_id is not None:
+        help_actions = (f"clarify.{safety.question_id}",)
+    return Plan(
+        version=PLAN_VERSION,
+        context=request.context,
+        matched_station=station,
+        station_state=station_state,  # type: ignore[arg-type]
+        safety=safety.state,
+        safety_result=safety,
+        action_ids=help_actions,
+        fixed_events=(),
+        ranking=None,
+        receipts=(),
+        slots=(help_slot,),
+        source_ids=("help.india",),
+        free_action_id=None,
+        order=None,
+        generation_mode="template",
+        revision=request.profile.revision,
+    )
+
+
+def _series(ctx: Context, station_state: str, hours: Sequence[Hour] | None) -> tuple[Hour, ...]:
+    """The station hours the plan may use: none unless the locality's own station matched."""
+    # Another place's station readings are never shown or compared for this locality.
+    if station_state != "matched":
+        return ()
+    return _archive_hours(ctx.as_of) if ctx.mode == "archive" else tuple(hours or ())
+
+
+def _household_receipts(
+    inputs: Inputs, events: dict[str, Event], target: str | None
+) -> tuple[Receipt, ...]:
+    """Retime, trip, meal, room and free-action receipts; each is `unknown` without its input."""
     input_id = USER_INPUT if inputs.origin == "user" else DEMO_INPUT
-    if target is not None and target in events:
-        receipts.append(retime_delta(events[target].mode, input_id=input_id))
-    receipts.append(
+    retime = (
+        (retime_delta(events[target].mode, input_id=input_id),)
+        if target is not None and target in events
+        else ()
+    )
+    trip = (
         trip_delta([inputs.trip])
         if inputs.trip
-        else unknown_receipt(
-            "trip_direct_pm25", "g PM2.5", "boundary.trip", "estimate_unavailable", ("ef.car",)
-        )
+        else _unavailable("trip_direct_pm25", "g PM2.5", "boundary.trip", "ef.car")
     )
-    receipts.append(
+    meal = (
         meal_delta(inputs.meal.before, inputs.meal.after, inputs.meal.equivalent, input_id=input_id)
         if inputs.meal
-        else unknown_receipt(
-            "meal_direct_pm25", "g PM2.5", "boundary.meal", "estimate_unavailable", ("ef.meal",)
-        )
+        else _unavailable("meal_direct_pm25", "g PM2.5", "boundary.meal", "ef.meal")
     )
-    receipts.append(
+    room = (
         size_room(
             inputs.room.length_m,
             inputs.room.width_m,
@@ -327,20 +377,32 @@ def build_plan(
             input_id=USER_INPUT if inputs.room.evidence == "user-reported" else input_id,
         )
         if inputs.room
-        else unknown_receipt(
-            "smoke_cadr", "m³/h", "boundary.room", "estimate_unavailable", ("room.epa",)
-        )
+        else _unavailable("smoke_cadr", "m³/h", "boundary.room", "room.epa")
     )
-    receipts.append(
-        unknown_receipt(
-            "free_action",
-            "g PM2.5",
-            "boundary.free_action",
-            "estimate_unavailable" if inputs.action_confirmed else "action_unconfirmed",
-            ("health.india",),
-            evidence_kind="user-reported" if inputs.action_confirmed else "simulated",
-        )
+    confirmed = inputs.action_confirmed
+    free = unknown_receipt(
+        "free_action",
+        "g PM2.5",
+        "boundary.free_action",
+        "estimate_unavailable" if confirmed else "action_unconfirmed",
+        ("health.india",),
+        evidence_kind="user-reported" if confirmed else "simulated",
     )
+    return (*retime, trip, meal, room, free)
+
+
+def _unavailable(metric: str, unit: str, boundary: str, source_id: str) -> Receipt:
+    """A receipt whose input was not given: estimate unavailable, never zero."""
+    return unknown_receipt(metric, unit, boundary, "estimate_unavailable", (source_id,))
+
+
+def _plan_actions(
+    profile: Profile,
+    fixed_ids: Sequence[str],
+    ranking: Ranking | None,
+    receipts: Sequence[Receipt],
+) -> tuple[str, ...]:
+    """The plan's action IDs, in display order, from the ranking, receipts and lifestyle."""
     actions = [f"keep_fixed.{i}" for i in fixed_ids]
     if ranking is not None and ranking.state == "ranked":
         actions.append("move_errand")
@@ -350,48 +412,23 @@ def build_plan(
     by_metric = {r.metric: r for r in receipts}
     if by_metric["trip_direct_pm25"].reason_id == "trip_saved":
         actions.append("commute.shared_ride")
-    actions += tailored_actions(profile, by_metric)
-    dated: tuple[Slot, ...] = ()
-    if ctx.mode == "archive":
-        dated = (
-            text_slot(
-                slot_id="replay.date",
-                value=ctx.as_of.isoformat(),
-                display=f"{ctx.as_of:%d %b %Y}",
-                unit="date",
-                fmt="date",
-                source_id="obs.av.nov",
-                evidence_kind="archived observation",
-            ),
-        )
-    slots = _collect_slots(receipts, (*extra_slots, *order.slots, *dated, help_slot))
-    sources = sorted(
-        {s for r in receipts for s in r.source_ids}
-        | set(order.order_ids)
-        | {s.source_id for s in slots}
+    return (*actions, *tailored_actions(profile, by_metric))
+
+
+def _dated(ctx: Context) -> tuple[Slot, ...]:
+    """The 'recorded on' date slot, only for an archive replay."""
+    if ctx.mode != "archive":
+        return ()
+    slot = text_slot(
+        slot_id="replay.date",
+        value=ctx.as_of.isoformat(),
+        display=f"{ctx.as_of:%d %b %Y}",
+        unit="date",
+        fmt="date",
+        source_id="obs.av.nov",
+        evidence_kind="archived observation",
     )
-    return Plan(
-        version=PLAN_VERSION,
-        context=ctx,
-        matched_station=station,
-        station_state=station_state,  # type: ignore[arg-type]
-        safety="clear",
-        safety_result=safety,
-        action_ids=tuple(actions),
-        fixed_events=fixed_ids,
-        ranking=ranking,
-        receipts=tuple(receipts),
-        slots=slots,
-        source_ids=tuple(sources),
-        free_action_id=FREE_ACTION,
-        order=order,
-        generation_mode="template",
-        revision=profile.revision,
-        series=chart_series(series, ctx.as_of),
-        series_source_id=series[0].source_id if series else None,
-        series_evidence=series[0].evidence_kind if series else None,
-        markers=chart_markers(series, ctx.as_of, inputs, target, windows, fixed_ids, ranking),
-    )
+    return (slot,)
 
 
 TAILORED_ACTIONS = (
@@ -488,80 +525,33 @@ def chart_markers(
     )
 
 
+Ranked = tuple[Ranking | None, Receipt, tuple[Slot, ...]]
+
+
 def _rank(
     series: Sequence[Hour],
     day: date,
     inputs: Inputs,
-    target: str | None,
-    events: dict[str, Event],
-    windows: dict[str, EventWindow],
-    fixed_ids: Sequence[str],
+    sched: _Schedule,
     station_state: str,
     order_status: str,
     hours_reason: str,
-) -> tuple[Ranking | None, Receipt, tuple[Slot, ...]]:
+) -> Ranked:
     """Apply exclusions and fixed events, then rank the flexible event's windows."""
-    if target is None or target not in windows or target not in events:
-        return (
-            None,
-            unknown_receipt(
-                "outdoor_contact", UNIT, BOUNDARY, "no_flexible_event", ("obs.av.nov",)
-            ),
-            (),
-        )
+    target, windows = sched.target, sched.windows
+    if target is None or target not in windows or target not in sched.events:
+        return None, _no_contact("no_flexible_event"), ()
     baseline = to_window(day, windows[target])
     base_ids = (f"{target}.window",)
-    empty = Ranking(
-        state="withheld",
-        event_id=target,
-        reason_id="",
-        baseline=None,
-        best=None,
-        candidates=(),
-        not_compared=(),
-    )
-
-    def withheld(reason: str) -> tuple[Ranking, Receipt, tuple[Slot, ...]]:
-        """An empty ranking with the reason, an unknown contact receipt and no slots."""
-        return (
-            empty.model_copy(update={"reason_id": reason}),
-            unknown_receipt("outdoor_contact", UNIT, BOUNDARY, reason, ("obs.av.nov",)),
-            (),
-        )
-
-    if target in fixed_ids:
-        base = contact(series, baseline)
-        baseline_slot = None
-        if base.value is not None:
-            same = compare_contact(series, baseline, baseline, base_ids)
-            baseline_slot = same.baseline_slot
-        ranking = empty.model_copy(update={"state": "fixed", "reason_id": "event_fixed"})
-        return (
-            ranking,
-            unknown_receipt(
-                "outdoor_contact",
-                UNIT,
-                BOUNDARY,
-                "event_fixed",
-                ("obs.av.nov",),
-                state="blocked",
-                baseline_slot=baseline_slot,
-            ),
-            (),
-        )
-    if station_state != "matched":
-        return withheld(f"station_{station_state}")
-    if events[target].activity == "strenuous" and order_status in (
-        "stage_active",
-        "transition_unverified",
-    ):
-        return withheld("activity_limit")
-    if not series:
-        return withheld(hours_reason)
+    if target in sched.fixed_ids:
+        return _pinned(series, target, baseline, base_ids)
+    reason = _exclusion(sched.events[target], station_state, order_status, series, hours_reason)
+    if reason is not None:
+        return _empty(target, "withheld", reason), _no_contact(reason), ()
     span = inputs.allowed_span
     if span is None:
-        return withheld("no_span")
-    fixed_windows = [to_window(day, windows[i]) for i in fixed_ids if i in windows]
+        return _empty(target, "withheld", "no_span"), _no_contact("no_span"), ()
+    fixed_windows = [to_window(day, windows[i]) for i in sched.fixed_ids if i in windows]
     ranking = rank_windows(
         series,
         target,
@@ -572,19 +562,67 @@ def _rank(
         fixed_windows,
     )
     if ranking.state != "ranked" or ranking.best is None:
-        reason = ranking.reason_id
-        return (
-            ranking,
-            unknown_receipt("outdoor_contact", UNIT, BOUNDARY, reason, ("obs.av.nov",)),
-            (),
-        )
+        return ranking, _no_contact(ranking.reason_id), ()
     best: Window = (ranking.best.start, ranking.best.end)
-    receipt = compare_contact(series, baseline, best, base_ids)
     extra = (
         window_slot("window.best", best, base_ids, series),
         window_slot("window.baseline", baseline, base_ids, series),
     )
-    return ranking, receipt, extra
+    return ranking, compare_contact(series, baseline, best, base_ids), extra
+
+
+def _exclusion(
+    event: Event,
+    station_state: str,
+    order_status: str,
+    series: Sequence[Hour],
+    hours_reason: str,
+) -> str | None:
+    """Why the flexible event cannot be ranked, in precedence order; None when it can."""
+    if station_state != "matched":
+        return f"station_{station_state}"
+    if event.activity == "strenuous" and order_status in ("stage_active", "transition_unverified"):
+        return "activity_limit"
+    if not series:
+        return hours_reason
+    return None
+
+
+def _pinned(series: Sequence[Hour], target: str, baseline: Window, base_ids: tuple[str]) -> Ranked:
+    """The family pinned the event: no ranking, but its usual time's contact is still shown."""
+    baseline_slot = None
+    if contact(series, baseline).value is not None:
+        baseline_slot = compare_contact(series, baseline, baseline, base_ids).baseline_slot
+    receipt = _no_contact("event_fixed", state="blocked", baseline_slot=baseline_slot)
+    return _empty(target, "fixed", "event_fixed"), receipt, ()
+
+
+def _empty(target: str, state: RankingState, reason: str) -> Ranking:
+    """A ranking with no windows: the event was withheld from ranking or pinned."""
+    return Ranking(
+        state=state,
+        event_id=target,
+        reason_id=reason,
+        baseline=None,
+        best=None,
+        candidates=(),
+        not_compared=(),
+    )
+
+
+def _no_contact(
+    reason: str, *, state: str = "unknown", baseline_slot: Slot | None = None
+) -> Receipt:
+    """The outdoor-contact receipt when no comparison can be shown."""
+    return unknown_receipt(
+        "outdoor_contact",
+        UNIT,
+        BOUNDARY,
+        reason,
+        ("obs.av.nov",),
+        state=state,
+        baseline_slot=baseline_slot,
+    )
 
 
 def _collect_slots(receipts: Sequence[Receipt], extra: Sequence[Slot]) -> tuple[Slot, ...]:
