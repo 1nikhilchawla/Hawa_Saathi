@@ -148,31 +148,8 @@ def _parse_entry(raw: Mapping[str, object]) -> Constant:
     if set(raw) != expected:
         raise ValueError(f"constant keys must be exactly {sorted(expected)}")
     name = str(raw["name"])
-    value_raw = raw["value"]
-    value: Decimal | tuple[Band, ...]
-    if isinstance(value_raw, list):
-        bands: list[Band] = []
-        for band in value_raw:
-            if not isinstance(band, list) or len(band) != 3:
-                raise ValueError(f"{name}: band must be [lo, hi, label]")
-            lo, hi = _dec(band[0], name), _dec(band[1], name)
-            if lo > hi:
-                raise ValueError(f"{name}: reversed band")
-            bands.append((lo, hi, str(band[2])))
-        value = tuple(bands)
-    else:
-        value = _dec(value_raw, name)
-    range_raw = raw["range"]
-    rng: tuple[Decimal, Decimal] | None = None
-    if range_raw is None:
-        if raw["range_kind"] != "not supplied":
-            raise ValueError(f"{name}: a null range requires range_kind 'not supplied'")
-    else:
-        if not isinstance(range_raw, list) or len(range_raw) != 2:
-            raise ValueError(f"{name}: range must be [lo, hi]")
-        rng = (_dec(range_raw[0], name), _dec(range_raw[1], name))
-        if rng[0] > rng[1]:
-            raise ValueError(f"{name}: reversed range")
+    value = _parse_value(raw["value"], name)
+    rng = _parse_range(raw["range"], raw["range_kind"], name)
     year = raw["year"]
     if not isinstance(year, int) or isinstance(year, bool):
         raise ValueError(f"{name}: year must be an integer")
@@ -188,6 +165,47 @@ def _parse_entry(raw: Mapping[str, object]) -> Constant:
         applies_to=str(raw["applies_to"]),
         locator=None if locator is None else str(locator),
     )
+
+
+def _parse_value(value_raw: object, name: str) -> Decimal | tuple[Band, ...]:
+    """A decimal, or a list of [lo, hi, label] bands in non-reversed order.
+
+    Raises:
+        ValueError: on a malformed band, a reversed band or a bad number.
+
+    """
+    if not isinstance(value_raw, list):
+        return _dec(value_raw, name)
+    bands: list[Band] = []
+    for band in value_raw:
+        if not isinstance(band, list) or len(band) != 3:
+            raise ValueError(f"{name}: band must be [lo, hi, label]")
+        lo, hi = _dec(band[0], name), _dec(band[1], name)
+        if lo > hi:
+            raise ValueError(f"{name}: reversed band")
+        bands.append((lo, hi, str(band[2])))
+    return tuple(bands)
+
+
+def _parse_range(
+    range_raw: object, range_kind: object, name: str
+) -> tuple[Decimal, Decimal] | None:
+    """A [lo, hi] sensitivity range, or None when the source supplies none.
+
+    Raises:
+        ValueError: on a null range with another kind, a malformed range or a reversed range.
+
+    """
+    if range_raw is None:
+        if range_kind != "not supplied":
+            raise ValueError(f"{name}: a null range requires range_kind 'not supplied'")
+        return None
+    if not isinstance(range_raw, list) or len(range_raw) != 2:
+        raise ValueError(f"{name}: range must be [lo, hi]")
+    rng = (_dec(range_raw[0], name), _dec(range_raw[1], name))
+    if rng[0] > rng[1]:
+        raise ValueError(f"{name}: reversed range")
+    return rng
 
 
 def load_registry(path: Path = CONSTANTS_PATH) -> Registry:
