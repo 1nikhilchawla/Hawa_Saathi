@@ -68,50 +68,13 @@ def import_portal(
     reader = csv.DictReader(lines)
     if reader.fieldnames is None or reader.fieldnames.count(station) != 1:
         raise ValueError(f"expected exactly one column named {station!r}")
-    buffer = io.StringIO(newline="")
-    writer = csv.writer(buffer, lineterminator="\n")
-    writer.writerow(FIELDS)
-    expected: datetime | None = None
-    first: datetime | None = None
-    reported = 0
-    missing: list[list[str]] = []
-    for row in reader:
-        end = datetime.strptime(row["hour_ending"], "%Y-%m-%d %H:%M").replace(tzinfo=ZONE)
-        start = end - timedelta(hours=1)
-        if expected is not None and start != expected:
-            raise ValueError(f"hourly sequence breaks at {start.isoformat()}")
-        first = first or start
-        expected = end
-        text = (row[station] or "").strip()
-        if text:
-            try:
-                value = Decimal(text)
-            except InvalidOperation as exc:
-                raise ValueError(f"invalid concentration {text!r}") from exc
-            if not value.is_finite() or value < 0:
-                raise ValueError(f"invalid concentration {text!r}")
-            reported += 1
-        else:
-            missing.append([start.isoformat(), end.isoformat()])
-        writer.writerow(
-            [
-                station,
-                start.isoformat(),
-                end.isoformat(),
-                "PM2.5",
-                text,
-                UNIT,
-                "reported" if text else "missing",
-                "archived observation",
-                source_id,
-                source_url,
-                retrieved_on,
-                raw_sha,
-            ]
-        )
-    if first is None or expected is None:
+    hours = _station_hours(reader, station)
+    if not hours:
         raise ValueError("the export has no rows")
-    extract = buffer.getvalue().encode("utf-8")
+    extract = _extract(hours, station, (source_id, source_url, retrieved_on, raw_sha))
+    first, expected = hours[0][0], hours[-1][1]
+    missing = [[start.isoformat(), end.isoformat()] for start, end, text in hours if not text]
+    reported = len(hours) - len(missing)
     manifest: dict[str, object] = {
         "source_id": source_id,
         "evidence_kind": "archived observation",
@@ -129,6 +92,66 @@ def import_portal(
         "derived": {"bytes": len(extract), "sha256": sha256(extract)},
     }
     return Imported(extract, manifest)
+
+
+Hour = tuple[datetime, datetime, str]
+
+
+def _station_hours(reader: csv.DictReader[str], station: str) -> list[Hour]:
+    """Each hour's interval and the station's cell as published, in file order.
+
+    Raises:
+        ValueError: a broken hourly sequence or an invalid concentration.
+    """
+    hours: list[Hour] = []
+    expected: datetime | None = None
+    for row in reader:
+        end = datetime.strptime(row["hour_ending"], "%Y-%m-%d %H:%M").replace(tzinfo=ZONE)
+        start = end - timedelta(hours=1)
+        if expected is not None and start != expected:
+            raise ValueError(f"hourly sequence breaks at {start.isoformat()}")
+        expected = end
+        text = (row[station] or "").strip()
+        if text:
+            _check_concentration(text)
+        hours.append((start, end, text))
+    return hours
+
+
+def _check_concentration(text: str) -> None:
+    """A published cell must be a finite, non-negative number; it is never rounded or changed.
+
+    Raises:
+        ValueError: for anything else.
+    """
+    try:
+        value = Decimal(text)
+    except InvalidOperation as exc:
+        raise ValueError(f"invalid concentration {text!r}") from exc
+    if not value.is_finite() or value < 0:
+        raise ValueError(f"invalid concentration {text!r}")
+
+
+def _extract(hours: list[Hour], station: str, provenance: tuple[str, str, str, str]) -> bytes:
+    """The canonical extract: archive columns, one row per hour, empty cells kept as missing."""
+    buffer = io.StringIO(newline="")
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(FIELDS)
+    for start, end, text in hours:
+        writer.writerow(
+            [
+                station,
+                start.isoformat(),
+                end.isoformat(),
+                "PM2.5",
+                text,
+                UNIT,
+                "reported" if text else "missing",
+                "archived observation",
+                *provenance,
+            ]
+        )
+    return buffer.getvalue().encode("utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
