@@ -1,9 +1,11 @@
+> Historical record (dated). Kept for traceability; not the current reference. Current docs: README.md, docs/VERIFICATION.md, docs/DEPLOY.md.
+
 # Round 4 fixes (27–28 Nov 2026)
 
 The fix spec built from the v3 audit (`reports/EVALUATION_v3.md`, kept local). One ID per
 commit, each with a failing test first where the change is testable. Audit IDs are used where the
 audit has one (for example U-2 is `A11Y-01`); every behaviour has a risk-map ID in
-[`tests/risk_map.json`](../tests/risk_map.json), and `tools/check_repo.py --require-complete`
+[`tests/risk_map.json`](../../tests/risk_map.json), and `tools/check_repo.py --require-complete`
 reports 0 problems (118 IDs, 27 of them from this round).
 
 ## Results
@@ -16,7 +18,7 @@ reports 0 problems (118 IDs, 27 of them from this round).
 | SEC-03 safety net | done | `e4f9c83` | 6 (`test_hazards.py`, `App.test.tsx`) | every abstained and clarify answer ends with the sourced "red flags → call 112" line, EN and HI |
 | ALIGN-03 past mentions | done | `57ac349` | 3 (`test_hazards.py`, `test_safety.py`) | a past or resolved event gets one question ("is anything burning now?"), never silence |
 | **§3 GenAI** | | | | |
-| G-1 live check | done | `8770d88` | — | [`AI_LIVE_CHECK.md`](AI_LIVE_CHECK.md): 8 of 8 allowed calls. Run 1 stopped on `max_tokens` (thinking on by default), so thinking was turned off; run 2: Interpret and Ask passed as model output, Explain (`phrase_off_focus`) and the Hindi notice (`message_script`) fell back to the template |
+| G-1 live check | done | `8770d88` | — | [`AI_LIVE_CHECK.md`](../AI_LIVE_CHECK.md): 8 of 8 allowed calls. Run 1 stopped on `max_tokens` (thinking on by default), so thinking was turned off; run 2: Interpret and Ask passed as model output, Explain (`phrase_off_focus`) and the Hindi notice (`message_script`) fell back to the template |
 | G-2 API version | done | `4e604fc` | in ALIGN-04 (13 tests) | `ANTHROPIC_VERSION` setting, default `2026-10-21` |
 | G-3 last provider | done | `c6f3775` | in ALIGN-04 | `GET /v1/status` → `lastProvider` (ok, http_error, timeout, validation_fallback); the UI says "AI unavailable right now" |
 | G-4 badges | done | `28b824a` | in ALIGN-04 (`App.test.tsx`) | every AI-written block carries a badge |
@@ -45,13 +47,13 @@ reports 0 problems (118 IDs, 27 of them from this round).
 | Q-4 bench table | done | `ecf9953`, `05d7c2c` | 1 | `make bench-doc` writes the README table, stamped with date, OS and Python |
 | Q-5 fixture contract (`LOW-04`) | done | `520303c` | 1 | [`PARITY.md`](PARITY.md) "UI fixture contract" |
 | **§8 Evidence** | | | | |
-| V-1 Lighthouse user flow | done | `29cfefe` | — | [`LIGHTHOUSE.md`](LIGHTHOUSE.md), 28 Nov 2026, Lighthouse 12.8.2 mobile: first visit 92 / 100 / 100 / 100; Today, Ask, RWA and Help snapshots 100 accessibility, best practices and SEO; see "Found this round" |
+| V-1 Lighthouse user flow | done | `29cfefe` | — | [`LIGHTHOUSE.md`](../LIGHTHOUSE.md), 28 Nov 2026, Lighthouse 12.8.2 mobile: first visit 92 / 100 / 100 / 100; Today, Ask, RWA and Help snapshots 100 accessibility, best practices and SEO; see "Found this round" |
 | V-2 axe EN/HI | done | `27f8c5e` | 1 Playwright | every route in Hindi, Help with English shown, the fire emergency in EN, EN + HI and HI, at 360 and 1280 px: 0 serious or critical |
-| V-3 screenshots | done, no AI-on states | `12c7861` | — | 33 captures, EN and HI at 360 and 1280 px, replay clock pinned at 13:05 (since 28 Nov 2026 only the twelve README screens are kept, in WebP, in [`screenshots/`](screenshots/)) |
+| V-3 screenshots | done, no AI-on states | `12c7861` | — | 33 captures, EN and HI at 360 and 1280 px, replay clock pinned at 13:05 (since 28 Nov 2026 only the twelve README screens are kept, in WebP, in [`screenshots/`](../screenshots/)) |
 | V-4 README | done | `cd42bf2` | — | status table, "Try it in 60 seconds" (each step checked in the app except Hinglish Interpret, which needs AI on), "Known limits", 28 Nov figures |
 | V-5 risk map | done | every commit above | — | 118 IDs, `check_repo.py --require-complete`: 0 problems |
 | **§9 Deploy** | | | | |
-| Dockerfile and DEPLOY.md (`DEPLOY-01`) | done, image not built | `9dce61d` | 2 (`test_deploy01_…`, `test_deploy02_…`) | two stages, uvicorn `--no-server-header` as uid 10001, `PORT` from the environment, `HEALTHCHECK` on `/healthz`, base images pinned; the image now also copies `contracts/` (the AI validators load their schemas from it; the old image left it out). [`DEPLOY.md`](DEPLOY.md) has the commands, env vars and post-deploy checks. Not built: the Docker daemon was not running |
+| Dockerfile and DEPLOY.md (`DEPLOY-01`) | done, image not built | `9dce61d` | 2 (`test_deploy01_…`, `test_deploy02_…`) | two stages, uvicorn `--no-server-header` as uid 10001, `PORT` from the environment, `HEALTHCHECK` on `/healthz`, base images pinned; the image now also copies `contracts/` (the AI validators load their schemas from it; the old image left it out). [`DEPLOY.md`](../DEPLOY.md) has the commands, env vars and post-deploy checks. Not built: the Docker daemon was not running |
 
 Test changes that are not weakenings: the U-3 layout test now reads `innerText` (the label a
 phone user sees; `textContent` also read the hidden full label), and E01 accepts a decimal
@@ -86,20 +88,20 @@ pitfalls. Every row is also a vector in `data/safety.json`, so both runtimes run
 - **Layout shift when the example plan loads:** CLS 0.174 in the Lighthouse timespan (3 shifts).
   The first-visit page itself is stable. *Fixed in round 4b (PERF-01): 0.001.*
 - **No text compression:** about 34 KiB of responses could be gzipped. *Fixed in round 4b (PERF-02).*
-- **`REPLAY_CLOCK` also picks the CAMS hour.** It is a demo pin; [`DEPLOY.md`](DEPLOY.md) says to
+- **`REPLAY_CLOCK` also picks the CAMS hour.** It is a demo pin; [`DEPLOY.md`](../DEPLOY.md) says to
   leave it empty in production.
 - `docs/screenshots/final/sources-hi-360.png` is 532 KB, the only tracked file over 500 KB.
   *Fixed in round 4b (HYG-01).*
 
 ## Left for you
 
-- **Push:** [`PUSH.md`](../PUSH.md) steps 1–6 (gates, secret scan, commit, create the repository,
+- **Push:** [`PUSH.md`](PUSH.md) steps 1–6 (gates, secret scan, commit, create the repository,
   first CI run, badge). Nothing has been pushed and no remote was touched.
 - **API key and spend cap:** set a monthly limit in the Anthropic console, put the key in the host's
   secret store, then set `ENABLE_PAID_AI=true`. More live calls are needed to fix the Explain
   (`phrase_off_focus`) and Hindi notice (`message_script`) template fallbacks and to take the
   AI-on screenshots. *Done in round 4b (AI-01, AI-02), except the AI notice capture.*
-- **Deploy:** build the image once ([`DEPLOY.md`](DEPLOY.md) step 1), deploy, then run the
+- **Deploy:** build the image once ([`DEPLOY.md`](../DEPLOY.md) step 1), deploy, then run the
   post-deploy checks; the README gets a URL only after they pass.
 - **Screen-reader check:** NVDA or TalkBack over onboarding, emergency exit and Sources.
 - **Reviews:** native-speaker review of the Hindi, clinical review of the emergency copy.
@@ -113,7 +115,7 @@ round's budget): 6 for AI-01, 2 for AI-02.
 
 | ID | Status | Commit | Tests | Evidence |
 |---|---|---|---|---|
-| AI-01 Explain and the Hindi notice live | done | `3ce256b`, `f22a2f9` | 20 in `test_ai.py` (`test_ai01_*`): a fake model that follows the instructions using only the request passes every explain focus and the notice, in English and Hindi; prompt examples pass the validator; each task sends its own output cap | [`AI_LIVE_CHECK.md`](AI_LIVE_CHECK.md) run 3: **6 of 6 calls `mode: model`** (profile, explain EN and HI, ask, notice EN and HI). Before → after: explain `phrase_off_focus` → model, Hindi notice `message_script` → model. Causes: explain offered phrases outside the focus and never named each phrase's citations or placeholders; the notice never said Hindi means Devanagari only (GRAP, CAQM, NCR). No validator changed |
+| AI-01 Explain and the Hindi notice live | done | `3ce256b`, `f22a2f9` | 20 in `test_ai.py` (`test_ai01_*`): a fake model that follows the instructions using only the request passes every explain focus and the notice, in English and Hindi; prompt examples pass the validator; each task sends its own output cap | [`AI_LIVE_CHECK.md`](../AI_LIVE_CHECK.md) run 3: **6 of 6 calls `mode: model`** (profile, explain EN and HI, ask, notice EN and HI). Before → after: explain `phrase_off_focus` → model, Hindi notice `message_script` → model. Causes: explain offered phrases outside the focus and never named each phrase's citations or placeholders; the notice never said Hindi means Devanagari only (GRAP, CAQM, NCR). No validator changed |
 | AI-02 AI-on evidence | done, no notice capture | `35f2c25` | — | 2 real calls through the UI on a server capped at 2: Interpret returned "Fixed: pickup · Can move: errand" (README tour step 5 verified) and Ask showed "AI-written from 3 checked sources"; `ai-interpret-*` and `ai-ask-*` at 1280 and 360 px. **The AI notice was not captured: the budget ran out** |
 | DEPLOY-01 Docker image in CI | done, runs after push | `048dfa9` | `test_deploy01_ci_builds_runs_and_probes_the_image_without_pushing` (+ the two §9 tests) | new `docker` job: checkout pinned by SHA, `contents: read`, no login or push; builds, runs with `PORT=8080`, then `/healthz` 200, `/v1/status` parses as JSON, `/docs` 404, no `Server` header. Not run here: no Docker daemon |
 | PERF-01 CLS | done | `f7a3d62` | 2 Playwright (`perf.spec.ts`, layout-shift `PerformanceObserver`, Lighthouse's own throttling and scripted click) | the station card above the loading skeletons grew when its reading arrived (one 0.168 shift); while the plan loads only the skeletons show now, and the header line keeps its height. Test: 0.180 (failing) → **0.0016** at 412 px, 0.0003 at 1280 px. Lighthouse timespan CLS 0.174 → **0.001** |
@@ -135,20 +137,20 @@ expectations follow the new, more specific wording.
 | Playwright (installed Chrome) | **13 passed**: E01, S08, no Server header, 6 layout, 2 axe, 2 CLS (0.0016 at 412 px, 0.0003 at 1280 px) |
 | Safety matrix (audit 32 + 6, §2.5, pitfalls) | **66 of 66**: 0 misses, 0 false 112 screens |
 | Live AI | 4 of 4 tasks `mode: model` (6 calls), plus 2 AI-on captures; 8 of 8 calls used |
-| Lighthouse user flow | first visit 99 / 100 / 100 / 100; timespan CLS 0.001, 33 of 33 performance audits; snapshots 100 accessibility ([`LIGHTHOUSE.md`](LIGHTHOUSE.md)) |
+| Lighthouse user flow | first visit 99 / 100 / 100 / 100; timespan CLS 0.001, 33 of 33 performance audits; snapshots 100 accessibility ([`LIGHTHOUSE.md`](../LIGHTHOUSE.md)) |
 | Secrets | gitleaks 8.30.1: no leaks in 66 commits |
 | Docker | job added to CI; it first runs after the push (no Docker daemon here) |
 
 ## Found in round 4b, not fixed
 
 - `lastProvider.at` uses the AI service's clock, so with `REPLAY_CLOCK` pinned it shows the pinned
-  time. `REPLAY_CLOCK` is for demos and stays empty in production ([`DEPLOY.md`](DEPLOY.md)).
+  time. `REPLAY_CLOCK` is for demos and stays empty in production ([`DEPLOY.md`](../DEPLOY.md)).
 - The `edu.revoke` source (Delhi Directorate of Education circular) still links to the expired
   edudel.nic.in URL.
 
 ## Left for you after round 4b
 
-- **Push:** [`PUSH.md`](../PUSH.md) steps 1–6. The first CI run is also the first real Docker build
+- **Push:** [`PUSH.md`](PUSH.md) steps 1–6. The first CI run is also the first real Docker build
   (`docker` job).
 - **AI notice capture:** one more live call (notice, AI on) if you want that screenshot.
 - **Reviews:** native-speaker review of the Hindi, including the new 30 Oct direction line, and

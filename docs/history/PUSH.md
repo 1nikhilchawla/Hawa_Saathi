@@ -1,3 +1,5 @@
+> Historical record (dated). Kept for traceability; not the current reference. Current docs: README.md, docs/VERIFICATION.md, docs/DEPLOY.md.
+
 # Push and deploy
 
 Exact commands, in order, for Windows PowerShell from the repository root (`E:\PromptWar`).
@@ -86,9 +88,9 @@ git -c safe.directory=E:/PromptWar commit -am "README: CI badge"; git -c safe.di
 ## 7. Deploy on Render (free HTTPS web service)
 
 1. Sign in at https://dashboard.render.com and choose **New → Blueprint**.
-2. Pick the `hawa-saathi` repository; Render reads [`render.yaml`](render.yaml) (Docker build,
+2. Pick the `hawa-saathi` repository; Render reads [`render.yaml`](../../render.yaml) (Docker build,
    the image's own uvicorn start command, health check `/healthz`). The image, a local smoke
-   test and the post-deploy checks are in [`docs/DEPLOY.md`](docs/DEPLOY.md).
+   test and the post-deploy checks are in [`docs/DEPLOY.md`](../DEPLOY.md).
 3. When asked for `ANTHROPIC_API_KEY` and `OPENAQ_API_KEY`, leave them empty for now and keep
    `ENABLE_PAID_AI=false`. Render generates `SESSION_HMAC_KEY`.
 4. Apply, wait for the deploy to turn green, and copy the service URL

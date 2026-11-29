@@ -29,7 +29,7 @@ from app.config import load_settings, registry  # noqa: E402
 from app.main import asgi  # noqa: E402
 from app.planner import demo_request  # noqa: E402
 
-README = ROOT / "README.md"
+VERIFICATION = ROOT / "docs" / "VERIFICATION.md"
 START = "<!-- bench:start (written by `make bench-doc`; do not edit by hand) -->"
 END = "<!-- bench:end -->"
 # Cohort name and how real it is, in the order the table lists them.
@@ -104,7 +104,7 @@ async def measure(
 
 
 def markdown_block(rows: list[dict[str, object]], stamp: str) -> str:
-    """The README timing paragraph and table for one run, ending with a newline."""
+    """The verification timing paragraph and table for one run, ending with a newline."""
     lines = [
         f"Measured {stamp} with `python tools/bench.py`: in-process ASGI,",
         f"n = {rows[0]['n']} per cohort. Cohorts that would reach the network are mocked.",
@@ -123,7 +123,7 @@ def parse_block(text: str) -> tuple[list[dict[str, object]], str]:
     stamp = re.search(r"^Measured (.+?) with `python tools/bench\.py`", text, re.MULTILINE)
     n = re.search(r"^n = (\d+) per cohort", text, re.MULTILINE)
     if stamp is None or n is None:
-        raise ValueError("README bench block has no stamp line")
+        raise ValueError("benchmark block has no stamp line")
     rows: list[dict[str, object]] = [
         {
             "cohort": c,
@@ -138,7 +138,9 @@ def parse_block(text: str) -> tuple[list[dict[str, object]], str]:
     return rows, stamp.group(1)
 
 
-def write_readme(rows: list[dict[str, object]], stamp: str, path: Path = README) -> None:
+def write_timing_table(
+    rows: list[dict[str, object]], stamp: str, path: Path = VERIFICATION
+) -> None:
     """Replace the text between the bench markers in `path`; the rest stays byte for byte."""
     text = path.read_text(encoding="utf-8")
     if text.count(START) != 1 or text.count(END) != 1:
@@ -150,13 +152,13 @@ def write_readme(rows: list[dict[str, object]], stamp: str, path: Path = README)
 
 
 def run_stamp() -> str:
-    """Date, operating system and Python version of this run, for the README."""
+    """Date, operating system and Python version for the verification record."""
     host = f"{platform.system()} {platform.release()}"
     return f"{date.today().isoformat()}, {host}, Python {platform.python_version()}"
 
 
 async def main(write: bool = False) -> int:
-    """Run every cohort and print a table plus JSON; `write` also refreshes the README block."""
+    """Run every cohort and report results, optionally refreshing the verification page."""
     n = registry().int("bench_n")
     env = {"APP_ENV": "test", "ANTHROPIC_API_KEY": "bench", "ENABLE_PAID_AI": "true"}
     controls = asgi(load_settings(env), transport=httpx.MockTransport(upstream))
@@ -226,7 +228,7 @@ def _cohort_calls(client: httpx.AsyncClient, base: dict[str, Any]) -> dict[str, 
 
 
 def _report(results: list[dict[str, object]], write: bool) -> None:
-    """Print the table, save `bench-results.json` and, with `write`, the README block."""
+    """Print the table, save `bench-results.json` and optionally update the verification page."""
     for row in results:
         print(
             f"{row['cohort']:<26} {row['label']:<20} n={row['n']:<3} "
@@ -234,13 +236,13 @@ def _report(results: list[dict[str, object]], write: bool) -> None:
         )
     (ROOT / "bench-results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     if write:
-        write_readme(results, run_stamp())
-        print(f"wrote the timing table to {README.name}")
+        write_timing_table(results, run_stamp())
+        print(f"wrote the timing table to {VERIFICATION.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--write-readme", action="store_true", help="rewrite the README timing table"
+        "--write-readme", action="store_true", help="rewrite the verification timing table"
     )
     raise SystemExit(asyncio.run(main(parser.parse_args().write_readme)))

@@ -33,7 +33,7 @@ hand except the judgement notes.
 | 10 | GenAI in action | Responses change with input: routine B gives a different reply | 1:09.7 | `video/out/frames/item-10.png` |
 | 11 | Clear presentation | Visible cursor, chips, caption on two lines at most, label held | 3:04.0 | `video/out/frames/item-11.png` |
 
-## Problem-statement coverage (docs/SPEC.md §1)
+## Problem-statement coverage (docs/history/ORIGINAL_SPEC.md §1)
 
 | Clause | First shown |
 |---|---|
@@ -78,7 +78,7 @@ hand except the judgement notes.
 
 - Deliverables (video/out/: the MP4, poster, captions and description) stay local; the MP4 is shared on Google Drive and the README links it as VIDEO_URL.
 - Tracked media: none. The final, the intermediate render, raw takes, voice lines and master assets are git-ignored, and the size guard (SIZE-03) refuses any media file.
-- `make check` (`video/raw/make-check-final.log`): green, with 0 check_repo problems. Current test counts are in the README stats block (`make readme-stats`), not here.
+- `make check` (`video/raw/make-check-final.log`): green, with 0 check_repo problems. Current test counts are in the verification stats block (`make readme-stats`), not here.
 
 ## Known limits
 

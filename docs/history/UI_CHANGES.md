@@ -1,3 +1,5 @@
+> Historical record (dated). Kept for traceability; not the current reference. Current docs: README.md, docs/VERIFICATION.md, docs/DEPLOY.md.
+
 # UI redesign — changes
 
 Scope: `web/` only. One read-only API addition: `series`, `series_source_id`,

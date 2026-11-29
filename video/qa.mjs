@@ -65,7 +65,7 @@ const grabs = items.map(([area, what, t], i) => {
   return { n: i + 1, area, what, t: r1(t), file: `video/out/frames/${file}` };
 });
 
-// ---------------------------------------------------------------- problem-statement coverage (docs/SPEC.md §1)
+// ---------------------------------------------------------------- problem-statement coverage (docs/history/ORIGINAL_SPEC.md §1)
 const coverage = [
   ['A caregiver marks the school pickup as fixed and says when an errand can move (GenAI interprets language)', at('ch1a:proposal_a')],
   ['Hawa Saathi compares feasible routines and leads with one move', at('ch2:best')],
@@ -188,7 +188,7 @@ hand except the judgement notes.
 |---|---|---|---|---|
 ${grabs.map((g) => `| ${g.n} | ${g.area} | ${g.what} | ${mmss(g.t)} | \`${g.file}\` |`).join('\n')}
 
-## Problem-statement coverage (docs/SPEC.md §1)
+## Problem-statement coverage (docs/history/ORIGINAL_SPEC.md §1)
 
 | Clause | First shown |
 |---|---|

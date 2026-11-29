@@ -1,5 +1,5 @@
 /* Design tokens. Every colour pair used for text or UI boundaries is checked by
-   web/scripts/contrast.mjs (results in docs/UI_CHANGES.md). */
+   web/scripts/contrast.mjs (results in docs/history/UI_CHANGES.md). */
 
 @font-face {
   font-family: 'Plus Jakarta Sans Variable';

@@ -1,3 +1,5 @@
+> Historical record (dated). Kept for traceability; not the current reference. Current docs: README.md, docs/VERIFICATION.md, docs/DEPLOY.md.
+
 # Build log
 
 Times are wall-clock IST on 2026-11-22, measured with `Get-Date` on the build machine.
@@ -18,7 +20,7 @@ Times are wall-clock IST on 2026-11-22, measured with `Get-Date` on the build ma
 `ruff check`, `ruff format --check`, `mypy --strict app` clean. `check_repo.py` 0 problems.
 
 **Open issues**
-- The kit ships the spec as `Hawa-Saathi-v2.md`; copied verbatim to `docs/SPEC.md`. It has no v2.1
+- The kit ships the spec as `Hawa-Saathi-v2.md`; copied verbatim to `docs/history/ORIGINAL_SPEC.md`. It has no v2.1
   override banner; the build prompt wins where they differ (e.g. `car_bsvi_diesel_pm`, model ID).
 - Kit `tools/check_archive.py` prints the 08:00 vs 14:00 errand line but does not verify the
   12:00 best-window ranking (25.5). Left unmodified as a kit file; the ranking oracle lives in C05.
@@ -266,7 +268,7 @@ which the deploy rule requires.
 Frontend redesigned to the brief (tokens, components, 4-step Household, Today hero + hand-built
 24-hour chart, order strip, swap cards with calculation disclosures and source drawer, chat-style
 Ask, notice-sheet RWA, emergency-first Help). One read-only API addition: `plan.series` and
-`plan.markers` (+ registry `chart_axis_step`). Details: `docs/UI_CHANGES.md`.
+`plan.markers` (+ registry `chart_axis_step`). Details: `docs/history/UI_CHANGES.md`.
 
 **Results (local, real):** `make check` exit 0 — pytest 274 passed, Vitest 69 passed,
 check_repo 0 problems, contrast script all pairs pass (light and dark); Playwright 7 passed (E01

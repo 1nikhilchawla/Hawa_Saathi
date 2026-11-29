@@ -1,8 +1,6 @@
 # Deploy
 
-Hawa Saathi is **not deployed**. These are the steps for the owner. Nothing here has been run
-against a host yet, and the image has not been built on this machine (the Docker daemon was not
-running on 28 Nov 2026), so step 1 is the first real build.
+Hawa Saathi is live on Antideploy at <https://hawa-saathi.antideploy.app>. Build 0.2.1 was redeployed on 29 Nov 2026 with model mode enabled.
 
 ## What the image does
 
@@ -39,18 +37,9 @@ docker inspect --format '{{.State.Health.Status}}' hawa
 Expect `healthy` after about 30 s, then open `http://127.0.0.1:8000/#/profile`. Stop it with
 `docker stop hawa`.
 
-## 2. Deploy to one HTTPS host
+## 2. Deploy on Antideploy
 
-**Render (free, HTTPS included).** The repository's [`render.yaml`](../render.yaml) is a
-Blueprint for one Docker web service with health check `/healthz`.
-
-1. Push the repository ([`PUSH.md`](../PUSH.md) steps 1–6).
-2. At https://dashboard.render.com choose **New → Blueprint** and pick the repository.
-3. When asked for `ANTHROPIC_API_KEY` and `OPENAQ_API_KEY`, leave them empty for now. Render
-   generates `SESSION_HMAC_KEY` and stores it as a secret.
-4. Apply, wait for the deploy to turn green, and copy the `https://<service>.onrender.com` URL.
-
-**Antideploy (live at <https://hawa-saathi.antideploy.app>).** Deployed on 28 Nov 2026 by following
+The first deployment on 28 Nov 2026 followed
 <https://antideploy.com/agent.md>; the application id is in [`.antideploy.json`](../.antideploy.json)
 and the account token stays in `~/.antideploy/config.json`, outside the repository.
 
@@ -73,10 +62,6 @@ and the account token stays in `~/.antideploy/config.json`, outside the reposito
    `X-Forwarded-Host` when `TRUST_PROXY_HEADERS=true` (without it every browser POST was a 403).
 4. Watch `GET /api/v1/deployments/<taskId>` until `succeeded`, then run §4 against the live URL.
 
-**Any other Docker host.** Run the same image behind the host's HTTPS proxy, pass the variables
-below through the platform's secret store (never a file in the repository), and let the host set
-`PORT`.
-
 ## 3. Environment
 
 | Variable | Value | Why |
@@ -87,9 +72,9 @@ below through the platform's secret store (never a file in the repository), and 
 | `SESSION_HMAC_KEY` | 32+ random characters, in the secret store | partitions the private AI cache |
 | `PORT` | set by the host | the port uvicorn binds |
 | `ENABLE_PAID_AI` | `false` until the owner confirms a key and a spend cap | no paid model call before that |
-| `ANTHROPIC_API_KEY` | secret store only | never in `render.yaml`, `.env.example` or Git |
+| `ANTHROPIC_API_KEY` | secret store only | keep it out of `.env.example` and Git |
 | `LLM_PROVIDER`, `MODEL_ID`, `ANTHROPIC_VERSION` | `anthropic`, `claude-haiku-5-5`, `2026-10-21` | names only |
-| `DAILY_LLM_CALLS` | `300` in `render.yaml` (1–100,000) | provider calls per day for the whole server; at the cost measured on 27 Nov 2026 (about $0.00026 a call) 300 calls is about $0.08 a day |
+| `DAILY_LLM_CALLS` | `300` on the live app (1–100,000) | provider calls per day for the whole server; at the cost measured on 27 Nov 2026 (about $0.00026 a call) 300 calls is about $0.08 a day |
 | `OPENAQ_API_KEY` | optional, secret store | turns on the live station feed |
 | `REPLAY_CLOCK` | leave empty | demo pin for screenshots (`HH:MM`); it also picks the CAMS hour |
 
@@ -99,7 +84,7 @@ To turn AI on later: set a monthly spend limit in the Anthropic console, add
 ## 4. Post-deploy checks
 
 ```powershell
-$base = 'https://<service>.onrender.com'
+$base = 'https://hawa-saathi.antideploy.app'
 ```
 
 ```powershell
@@ -129,5 +114,8 @@ Expect `providerEnabled False`, `mode template`, `liveStation False` and `lastPr
 until AI is on (then `providerEnabled True`, `mode model`, as on the live app since 29 Nov 2026);
 the response holds provider and model names, never a key.
 
-Then run the browser checks in [`PUSH.md`](../PUSH.md) step 8 (example household, emergency,
-Leave safety help, Sources headers). A URL goes into the README only after all of these pass.
+In the browser, build the example plan, open Help with a hazard question, confirm that leaving
+Help requires an explicit choice, and check the Sources page. Review the response headers on
+a successful API call and a rejected request.
+
+The [pre-deploy handoff](history/DEPLOY_HISTORY.md) records the original local build status and Render option.

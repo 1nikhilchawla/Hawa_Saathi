@@ -1,4 +1,4 @@
-// Release screenshots: the README screens, from the local app (must be running on BASE with
+// Release screenshots: the README and gallery screens, from the local app (must be running on BASE with
 // REPLAY_CLOCK=13:05, e.g. `make demo`), saved as WebP to docs/screenshots/. The two AI-on screens
 // (ai-interpret-1280, ai-ask-1280) need a key and are captured during the live AI check
 // (docs/AI_LIVE_CHECK.md), not here. With --reference URL: a few read-only screenshots of the

@@ -64,7 +64,7 @@ lighthouse-flow: web-build
 fixtures:
 	$(UV) run python tools/check_repo.py --write-fixtures
 
-# DOC-02: rewrite the README stats block from the collected test and risk-map counts.
+# Refresh the generated test and risk-map counts in docs/VERIFICATION.md.
 readme-stats:
 	$(UV) run python tools/check_repo.py --write-readme-stats
 

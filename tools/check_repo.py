@@ -12,10 +12,9 @@ Checks, without network access:
   * no TODO/FIXME/XXX markers in authored files;
   * `web/src/fixtures/server.json` equals what the server produces today (`--write-fixtures`
     regenerates it), so UI tests never run on hand-made numbers;
-  * DOC-02: the README stats block equals the collected pytest/Vitest/Playwright and risk-map
-    counts (`--write-readme-stats`, i.e. `make readme-stats`, rewrites it), no count is written
-    by hand elsewhere in the README or in video/CHECKLIST.md, every relative link in the README
-    and docs/*.md resolves, and the README opens with LIVE_URL and VIDEO_URL.
+  * the verification stats match the collected pytest, Vitest, Playwright and risk-map counts.
+    `make readme-stats` rewrites the block. Counts appear only there, relative links in the
+    README and docs resolve, and the README opens with LIVE_URL and VIDEO_URL.
 
 Exit status 0 when all checks pass; otherwise prints each failure and exits 1.
 """
@@ -36,8 +35,8 @@ from pathlib import Path
 from typing import Any, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
-KIT_FILES = {ROOT / "tools" / "check_archive.py", ROOT / "docs" / "SPEC.md"}
-# Audit v3 findings fixed in round 4 (docs/FIXES_ROUND4.md); each needs a test in the risk map.
+KIT_FILES = {ROOT / "tools" / "check_archive.py", ROOT / "docs/history/ORIGINAL_SPEC.md"}
+# Findings in docs/history/FIXES_ROUND4.md each need a test in the risk map.
 ROUND4_IDS = [
     "SEC-01",
     "SEC-02",
@@ -436,8 +435,9 @@ def check_fixtures() -> list[str]:
     return []
 
 
-# ---------------------------------------------------------------- DOC-02 README accuracy
+# ---------------------------------------------------------------- Documentation checks
 
+STATS_DOC = "docs/VERIFICATION.md"
 STATS_START = "<!-- stats:start (written by `make readme-stats`; do not edit by hand) -->"
 STATS_END = "<!-- stats:end -->"
 README_LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -518,7 +518,7 @@ def collect_counts() -> Counts:
 
 
 def stats_block(counts: Counts, day: str) -> str:
-    """The README stats block body: totals, then one row per test file."""
+    """The verification stats block body: totals, then one row per test file."""
     suites = (("pytest", "collected"), ("Vitest", "run"), ("Playwright", "listed"))
     pytest_total, vitest_total, playwright_total = (
         f"**{name} {sum(counts[name.lower()].values())}** {how}"  # type: ignore[literal-required]
@@ -534,15 +534,15 @@ def stats_block(counts: Counts, day: str) -> str:
     ]
     return (
         f"Counted on {day} by `make readme-stats`: {pytest_total}, {vitest_total},\n"
-        f"{playwright_total}; the risk map in [`tests/risk_map.json`](tests/risk_map.json)"
+        f"{playwright_total}; the risk map in [`tests/risk_map.json`](../tests/risk_map.json)"
         f" holds **{counts['risk_ids']} IDs**.\n\n"
         "| Suite | File | Tests |\n|---|---|---:|\n" + "\n".join(rows) + "\n"
     )
 
 
 def write_readme_stats(counts: Counts, day: str) -> None:
-    """Rewrite only the marked stats block of the README."""
-    path = ROOT / "README.md"
+    """Rewrite the marked stats block in the verification page."""
+    path = ROOT / STATS_DOC
     text = path.read_text(encoding="utf-8")
     head, rest = text.split(STATS_START + "\n", 1)
     _old, tail = rest.split(STATS_END, 1)
@@ -553,34 +553,36 @@ def write_readme_stats(counts: Counts, day: str) -> None:
 
 
 def check_readme_stats(counts: Counts | None = None) -> list[str]:
-    """The stats block matches the collected counts; no count is written by hand elsewhere."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    """Check generated counts and reject handwritten copies in release documentation."""
+    text = (ROOT / STATS_DOC).read_text(encoding="utf-8")
     if STATS_START + "\n" not in text or STATS_END not in text:
-        return ["README.md: no stats block (add the markers, then run `make readme-stats`)"]
+        return [f"{STATS_DOC}: no stats block (add the markers, then run `make readme-stats`)"]
     current = text.split(STATS_START + "\n", 1)[1].split(STATS_END, 1)[0]
     day = re.search(r"^Counted on (\d{4}-\d{2}-\d{2}) ", current)
     problems = []
     if day is None or stats_block(counts or collect_counts(), day.group(1)) != current:
         problems.append(
-            "README.md: the stats block disagrees with the collected counts "
+            f"{STATS_DOC}: the stats block disagrees with the collected counts "
             "(run `make readme-stats`)"
         )
-    inside = False
-    for number, line in enumerate(text.splitlines(), 1):
-        if line in (STATS_START, STATS_END):
-            inside = line == STATS_START
-            continue
-        for match in [] if inside else HAND_COUNT.finditer(line):
-            problems.append(
-                f"README.md:{number}: hand-written test count outside the stats block: "
-                f"{match.group(0)}"
-            )
+    pages = {STATS_DOC: text, "README.md": (ROOT / "README.md").read_text(encoding="utf-8")}
+    for path, body in pages.items():
+        inside = False
+        for number, line in enumerate(body.splitlines(), 1):
+            if path == STATS_DOC and line in (STATS_START, STATS_END):
+                inside = line == STATS_START
+                continue
+            for match in [] if inside else HAND_COUNT.finditer(line):
+                problems.append(
+                    f"{path}:{number}: hand-written test count outside the stats block: "
+                    f"{match.group(0)}"
+                )
     checklist = ROOT / "video" / "CHECKLIST.md"
     lines = checklist.read_text(encoding="utf-8").splitlines() if checklist.exists() else []
     for number, line in enumerate(lines, 1):
         for match in CHECKLIST_COUNT.finditer(line):
             problems.append(
-                f"video/CHECKLIST.md:{number}: test count (keep counts in the README stats "
+                f"video/CHECKLIST.md:{number}: test count (keep counts in the verification stats "
                 f"block): {match.group(0)}"
             )
     return problems
@@ -598,12 +600,12 @@ def _headings(path: Path) -> set[str]:
 
 
 def check_doc_links() -> list[str]:
-    """Every relative link in the README and docs/*.md resolves offline.
+    """Every relative link in the README and Markdown under docs/ resolves offline.
 
     The linked file must exist, and an anchor must name a heading in that page or in the linked
     Markdown file (GitHub `#L12` line anchors are not checked).
     """
-    docs = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+    docs = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
     problems = []
     for doc in docs:
         where = doc.relative_to(ROOT).as_posix()

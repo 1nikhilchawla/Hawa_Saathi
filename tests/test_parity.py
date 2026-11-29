@@ -360,8 +360,8 @@ async def test_u6_a_pinned_replay_clock_fixes_the_hero_hour_and_the_notice_hour(
 
 
 def test_low04_parity_doc_treats_the_ui_fixture_as_a_contract() -> None:
-    """docs/PARITY.md names what server.json holds, who reads it and how it is regenerated."""
-    doc = (ROOT / "docs" / "PARITY.md").read_text(encoding="utf-8")
+    """The parity record names the fixture contents, readers and regeneration command."""
+    doc = (ROOT / "docs" / "history" / "PARITY.md").read_text(encoding="utf-8")
     heading = "## UI fixture contract (`web/src/fixtures/server.json`)"
     assert heading in doc
     section = doc.split(heading, 1)[1].split("\n## ", 1)[0]

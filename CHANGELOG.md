@@ -11,12 +11,12 @@
   and Get help fit on one line as targets of at least 44 px, with no sideways scroll. Playwright
   layout and axe checks now run at 320 px.
 - **README stats.** `make readme-stats` writes the pytest, Vitest, Playwright and risk-map counts
-  into a dated README block; `check_repo` fails when they drift, when a count is typed by hand,
+  into a dated verification block; `check_repo` fails when they drift, when a count is typed by hand,
   or when a relative link in the README or `docs/` is broken.
 - **AI on at the live app.** Redeployed with `ANTHROPIC_API_KEY` as a deployment secret,
-  `ENABLE_PAID_AI` set to `true` and `DAILY_LLM_CALLS` at 300; the README records the dated `GET /v1/status`
+  `ENABLE_PAID_AI` set to `true` and `DAILY_LLM_CALLS` at 300; the verification page records the dated `GET /v1/status`
   and one live Ask and one live Interpret, both validated model output.
 - `/healthz` reports `"build": "0.2.1"`, so a redeploy can be checked.
 
-Earlier changes are described in [`docs/FIXES_ROUND4.md`](docs/FIXES_ROUND4.md) and
-[`docs/BUILD_LOG.md`](docs/BUILD_LOG.md).
+Earlier changes are described in [`docs/history/FIXES_ROUND4.md`](docs/history/FIXES_ROUND4.md) and
+[`docs/history/BUILD_LOG.md`](docs/history/BUILD_LOG.md).

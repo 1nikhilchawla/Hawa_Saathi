@@ -388,7 +388,7 @@ def test_low02_every_pseudo_random_call_in_app_is_marked_with_its_reason() -> No
 
 
 def test_q04_the_readme_bench_table_is_written_by_the_bench_tool(tmp_path: Path) -> None:
-    """`make bench-doc` rewrites only the marked README block; the shipped block is its output."""
+    """`make bench-doc` only rewrites the marked verification block, which round-trips."""
     from tools import bench
 
     rows = [
@@ -404,13 +404,13 @@ def test_q04_the_readme_bench_table_is_written_by_the_bench_tool(tmp_path: Path)
     block = bench.markdown_block(rows, stamp)
     assert "| replay GET /v1/replay | real (in-process) | 1.50 | 2.75 |" in block
     assert stamp in block
-    readme = tmp_path / "README.md"
-    readme.write_text(f"before\n{bench.START}\nold\n{bench.END}\nafter\n", encoding="utf-8")
-    bench.write_readme(rows, stamp, readme)
-    assert readme.read_bytes() == (
+    verification = tmp_path / "VERIFICATION.md"
+    verification.write_text(f"before\n{bench.START}\nold\n{bench.END}\nafter\n", encoding="utf-8")
+    bench.write_timing_table(rows, stamp, verification)
+    assert verification.read_bytes() == (
         f"before\n{bench.START}\n{block}{bench.END}\nafter\n".encode()
     )  # LF on every platform, like the rest of the tree (.gitattributes eol=lf)
-    shipped = (ROOT / "README.md").read_text(encoding="utf-8")
+    shipped = (ROOT / "docs" / "VERIFICATION.md").read_text(encoding="utf-8")
     current = shipped.split(bench.START + "\n", 1)[1].split(bench.END, 1)[0]
     parsed = bench.parse_block(current)
     assert [r["cohort"] for r in parsed[0]] == [name for name, _label in bench.COHORTS]
@@ -472,7 +472,7 @@ def test_deploy02_deploy_doc_names_the_env_and_the_post_deploy_checks() -> None:
 def test_c02_push_step_6_fills_the_readme_badge_placeholder() -> None:
     """PUSH.md step 6 replaces exactly the placeholder the README badge carries, or already did."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    push = (ROOT / "PUSH.md").read_text(encoding="utf-8")
+    push = (ROOT / "docs" / "history" / "PUSH.md").read_text(encoding="utf-8")
     replaced = re.findall(r"\.Replace\('([^']+)'", push)
     assert replaced
     assert "<OWNER>/<REPO>" in replaced
@@ -592,20 +592,28 @@ MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 def markdown_docs() -> list[Path]:
     """The README and every Markdown file in docs/."""
-    return [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+    return [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
 
 
 def test_size02_screenshots_are_the_readme_set_in_webp_within_budget() -> None:
-    """SIZE-02: docs/screenshots/ holds exactly the images the README shows, all WebP, each at
-    most `max_screenshot_bytes` and together at most `max_screenshots_total_bytes`; no image
-    link and no link into docs/screenshots/ is broken; the capture script writes WebP."""
+    """The README and gallery show exactly the tracked WebP screenshots within both budgets.
+
+    Links in documentation resolve and the capture script writes WebP.
+    """
     from app.config import registry
 
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    shown = set(MARKDOWN_IMAGE.findall(readme))
+    readme, gallery = ROOT / "README.md", ROOT / "docs" / "SCREENSHOTS.md"
+    readme_images = MARKDOWN_IMAGE.findall(readme.read_text(encoding="utf-8"))
+    assert sum(target.startswith("docs/screenshots/") for target in readme_images) <= 1
+    shown = {
+        (doc.parent / target).resolve().relative_to(ROOT).as_posix()
+        for doc in (readme, gallery)
+        for target in MARKDOWN_IMAGE.findall(doc.read_text(encoding="utf-8"))
+        if target.startswith(("docs/screenshots/", "screenshots/"))
+    }
     sizes = {p: s for p, s in tracked_sizes().items() if p.startswith("docs/screenshots/")}
     assert sizes, "no screenshots tracked"
-    assert set(sizes) == {s for s in shown if s.startswith("docs/screenshots/")}
+    assert set(sizes) == shown
     assert [p for p in sizes if not p.endswith(".webp")] == []
     each = registry().int("max_screenshot_bytes")
     total = registry().int("max_screenshots_total_bytes")
@@ -695,9 +703,7 @@ def test_size03_ci_fails_when_the_packed_history_is_over_its_limit() -> None:
 def test_doc02_the_readme_counts_are_generated_and_a_stale_count_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """DOC-02: `make readme-stats` writes the test and risk-map counts into a dated README block;
-    `check_repo` fails when the block disagrees with the collected counts, when a count is
-    written by hand outside it, or when video/CHECKLIST.md carries a test count."""
+    """Generated verification counts stay in sync and handwritten release counts fail."""
     from tools import check_repo
 
     collected = (
@@ -728,35 +734,41 @@ def test_doc02_the_readme_counts_are_generated_and_a_stale_count_fails(
     ):
         assert claim in block, claim
 
-    shipped = (ROOT / "README.md").read_text(encoding="utf-8")
+    shipped = (ROOT / "docs" / "VERIFICATION.md").read_text(encoding="utf-8")
     assert check_repo.STATS_START in shipped
     assert re.search(r"^readme-stats:", (ROOT / "Makefile").read_text(encoding="utf-8"), re.M)
     monkeypatch.setattr(check_repo, "ROOT", tmp_path)
     readme = tmp_path / "README.md"
-    readme.write_text(f"intro\n{check_repo.STATS_START}\nold\n{check_repo.STATS_END}\n", "utf-8")
+    readme.write_bytes(b"# Demo\n")
+    verification = tmp_path / "docs" / "VERIFICATION.md"
+    verification.parent.mkdir()
+    markers = f"intro\n{check_repo.STATS_START}\nold\n{check_repo.STATS_END}\n"
+    verification.write_text(markers, encoding="utf-8")
     (tmp_path / "video").mkdir()
     checklist = tmp_path / "video" / "CHECKLIST.md"
     checklist.write_text("- `make check`: green\n", encoding="utf-8")
     assert check_repo.check_readme_stats(counts) == [
-        "README.md: the stats block disagrees with the collected counts (run `make readme-stats`)"
+        "docs/VERIFICATION.md: the stats block disagrees with the collected counts "
+        "(run `make readme-stats`)"
     ]
     check_repo.write_readme_stats(counts, "2026-11-28")
-    assert readme.read_bytes() == (
-        f"intro\n{check_repo.STATS_START}\n{block}{check_repo.STATS_END}\n".encode()
-    )
+    expected = f"intro\n{check_repo.STATS_START}\n{block}{check_repo.STATS_END}\n"
+    assert verification.read_bytes() == expected.encode()
+    assert readme.read_bytes() == b"# Demo\n"
     assert check_repo.check_readme_stats(counts) == []
     assert check_repo.check_readme_stats({**counts, "risk_ids": 8}) != []
-    readme.write_text(readme.read_text(encoding="utf-8") + "| Testing | pytest 623 passed |\n")
-    line = len(readme.read_text(encoding="utf-8").splitlines())
-    assert check_repo.check_readme_stats(counts) == [
-        f"README.md:{line}: hand-written test count outside the stats block: pytest 623"
-    ]
-    readme.write_text(
-        readme.read_text(encoding="utf-8").replace("| Testing | pytest 623 passed |\n", "")
-    )
+    for page in (verification, readme):
+        text = page.read_text(encoding="utf-8")
+        page.write_text(text + "| Testing | pytest 623 passed |\n", encoding="utf-8")
+        line = len(text.splitlines()) + 1
+        assert check_repo.check_readme_stats(counts) == [
+            f"{page.relative_to(tmp_path).as_posix()}:{line}: "
+            "hand-written test count outside the stats block: pytest 623"
+        ]
+        page.write_text(text, encoding="utf-8")
     checklist.write_text("- `make check`: green — 625 passed in 14.48s\n", encoding="utf-8")
     assert check_repo.check_readme_stats(counts) == [
-        "video/CHECKLIST.md:1: test count (keep counts in the README stats block): 625 passed"
+        "video/CHECKLIST.md:1: test count (keep counts in the verification stats block): 625 passed"
     ]
 
 
@@ -788,28 +800,27 @@ def test_rel01_one_build_version_everywhere_and_a_changelog_entry_for_it() -> No
 
 
 def test_ai03_the_readme_ai_row_states_the_live_ai_status_with_its_date() -> None:
-    """AI-03: the README's AI row records the latest dated `GET /v1/status` on LIVE_URL. With AI
-    off it quotes `providerEnabled: false`; with AI on it quotes `providerEnabled: true` and
-    `mode: model` and names the badge each live call showed (Ask, Interpret). No other README
-    line may still say the live app runs with AI off."""
+    """The hosted AI summary agrees with the dated status and observed badge evidence."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    row = next(line for line in readme.splitlines() if line.startswith("| **AI** |"))
+    verification = (ROOT / "docs" / "VERIFICATION.md").read_text(encoding="utf-8")
+    evidence = verification.split("## Live deployment evidence\n", 1)[1].split("\n## ", 1)[0]
     live = re.search(
         r"On LIVE_URL, checked (\d{1,2} [A-Z][a-z]{2} \d{4}) with `GET /v1/status`: AI is (on|off)",
-        row,
+        evidence,
     )
-    assert live, row
+    assert live, evidence
     # The 29 Nov 2026 redeploy turned AI on (key as a deployment secret, daily cap 300 calls).
     assert (live.group(1), live.group(2)) == ("29 Nov 2026", "on")
-    assert "`providerEnabled: true`" in row
-    assert "`mode: model`" in row
+    assert "`providerEnabled: true`" in evidence
+    assert "`mode: model`" in evidence
     for badge in ("AI-written from 3 checked sources", "AI suggestion — confirm"):
-        assert badge in row, badge
-    stale = [
-        line for line in readme.splitlines() if re.search(r"AI off\b", line) and "LIVE" in line
-    ]
-    stale += [line for line in readme.splitlines() if "Deployed with AI off" in line]
-    live_app = next(line for line in readme.splitlines() if line.startswith("| **Live app** |"))
+        assert badge in evidence, badge
+    summary = next(line for line in readme.splitlines() if line.startswith("Hosted AI "))
+    assert "`mode: model`" in summary
+    lines = (*readme.splitlines(), *evidence.splitlines())
+    stale = [line for line in lines if re.search(r"AI off\b", line) and "LIVE" in line]
+    stale += [line for line in lines if "Deployed with AI off" in line]
+    live_app = next(line for line in readme.splitlines() if line.startswith("**LIVE_URL:**"))
     assert "AI off" not in live_app
     assert stale == []
 
@@ -817,7 +828,7 @@ def test_ai03_the_readme_ai_row_states_the_live_ai_status_with_its_date() -> Non
 def test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """DOC-02: every relative link in the README and docs/*.md resolves offline (files, in-page
+    """Every relative link in the README and docs/ resolves offline (files, in-page
     headings and headings in a linked Markdown file), the README opens with LIVE_URL and
     VIDEO_URL, and no link points at an MP4 in the repository."""
     from tools import check_repo
@@ -830,7 +841,7 @@ def test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead(
     assert all(url.startswith("https://") for url in external)
 
     monkeypatch.setattr(check_repo, "ROOT", tmp_path)
-    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "history").mkdir(parents=True)
     (tmp_path / "docs" / "ok.md").write_text("# Top\n\nok\n", encoding="utf-8")
     (tmp_path / "README.md").write_text(
         "# Demo\n\n**LIVE_URL:** <https://demo.example.app>\n"
@@ -838,17 +849,17 @@ def test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead(
         "[ok](docs/ok.md#top) [gone](docs/gone.md) [up](#set-it-up) [lost](#nowhere)\n",
         encoding="utf-8",
     )
-    (tmp_path / "docs" / "guide.md").write_text(
-        "# Guide\n\n[ok](ok.md) [gone](gone.md) [home](../README.md#set-it-up)\n"
-        "[line](ok.md#L3) [lost](ok.md#nope) [here](#guide)\n",
+    (tmp_path / "docs" / "history" / "guide.md").write_text(
+        "# Guide\n\n[ok](../ok.md) [gone](gone.md) [home](../../README.md#set-it-up)\n"
+        "[line](../ok.md#L3) [lost](../ok.md#nope) [here](#guide)\n",
         encoding="utf-8",
     )
     assert check_repo.check_doc_links() == [
         "README.md: broken link video/out/demo.mp4",
         "README.md: broken link docs/gone.md",
         "README.md: no heading for #nowhere",
-        "docs/guide.md: broken link gone.md",
-        "docs/guide.md: no heading for ok.md#nope",
+        "docs/history/guide.md: broken link gone.md",
+        "docs/history/guide.md: no heading for ../ok.md#nope",
     ]
     refused = 'README.md: VIDEO_URL must be a YouTube or Drive link labelled "Demo video"'
     assert check_repo.check_readme_urls() == [
