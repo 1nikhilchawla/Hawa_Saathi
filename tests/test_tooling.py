@@ -759,6 +759,7 @@ def test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead(
     assert check_repo.check_readme_urls() == []
     external = check_repo.external_readme_links()
     assert "https://hawa-saathi.antideploy.app" in external
+    assert any(check_repo.VIDEO_HOST.fullmatch(url) for url in external)
     assert all(url.startswith("https://") for url in external)
 
     monkeypatch.setattr(check_repo, "ROOT", tmp_path)
@@ -782,8 +783,24 @@ def test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead(
         "docs/guide.md: broken link gone.md",
         "docs/guide.md: no heading for ok.md#nope",
     ]
+    refused = 'README.md: VIDEO_URL must be a YouTube or Drive link labelled "Demo video"'
     assert check_repo.check_readme_urls() == [
-        "README.md: VIDEO_URL must be an unlisted YouTube or Drive link, or say "
-        f'"{check_repo.VIDEO_PENDING}"',
+        refused,
         "README.md: links a video file in the repository: video/out/demo.mp4",
     ]
+    for video_line in (
+        "**VIDEO_URL:** not published yet.",
+        "**VIDEO_URL:** <https://drive.google.com/file/d/abc/view>",
+        "**VIDEO_URL:** [Demo video](https://example.com/demo)",
+    ):
+        (tmp_path / "README.md").write_text(
+            f"# Demo\n\n**LIVE_URL:** <https://demo.example.app>\n\n{video_line}\n",
+            encoding="utf-8",
+        )
+        assert check_repo.check_readme_urls() == [refused], video_line
+    (tmp_path / "README.md").write_text(
+        "# Demo\n\n**LIVE_URL:** <https://demo.example.app>\n\n"
+        "**VIDEO_URL:** [Demo video (3:44)](https://youtu.be/abc123)\n",
+        encoding="utf-8",
+    )
+    assert check_repo.check_readme_urls() == []

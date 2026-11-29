@@ -388,7 +388,6 @@ def check_fixtures() -> list[str]:
 
 STATS_START = "<!-- stats:start (written by `make readme-stats`; do not edit by hand) -->"
 STATS_END = "<!-- stats:end -->"
-VIDEO_PENDING = "not published yet"
 README_LINK = re.compile(r"\]\(([^)\s]+)\)")
 README_AUTOLINK = re.compile(r"<(https?://[^>\s]+)>")
 HAND_COUNT = re.compile(r"\b(?:pytest|Vitest|Playwright) \d+\b|\brisk map of \d+\b")
@@ -590,10 +589,10 @@ def check_readme_urls() -> list[str]:
     problems = []
     if not README_AUTOLINK.search(live) or "https://" not in live:
         problems.append("README.md: LIVE_URL (an https link) must open the README")
-    if not (VIDEO_HOST.search(video) or VIDEO_PENDING in video):
+    labelled = re.search(r"\[Demo video[^\]]*\]\((" + VIDEO_HOST.pattern + r")\)", video)
+    if labelled is None:
         problems.append(
-            "README.md: VIDEO_URL must be an unlisted YouTube or Drive link, or say "
-            f'"{VIDEO_PENDING}"'
+            'README.md: VIDEO_URL must be a YouTube or Drive link labelled "Demo video"'
         )
     for target in dict.fromkeys(README_LINK.findall(text)):
         if target.split("#")[0].split("?")[0].lower().endswith(MEDIA_SUFFIXES):

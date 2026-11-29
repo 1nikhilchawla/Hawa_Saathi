@@ -2,13 +2,13 @@
 
 **LIVE_URL:** <https://hawa-saathi.antideploy.app>
 
-**VIDEO_URL:** not published yet. The 3:44 demo goes on unlisted YouTube; this line then carries its link.
+**VIDEO_URL:** [Demo video (3:44)](https://drive.google.com/file/d/1GrdpUBiRRp5ARue6zK0OEezEddtGIHnh/view?usp=sharing) on Google Drive (anyone with the link can view)
 
 | | |
 |---|---|
 | **Live app** | LIVE_URL above, on Antideploy, built from the [`Dockerfile`](Dockerfile), AI off (answers use checked templates). Checked on 28 Nov 2026: `/healthz`, `/v1/status`, the recorded-day flow (example household → 12:00–12:30), the emergency flow (help first, **Not sure** keeps it on) and the security headers. How it was deployed: [`docs/DEPLOY.md`](docs/DEPLOY.md). [`render.yaml`](render.yaml) still describes a Render deploy. |
 | **Repository** | [github.com/1nikhilchawla/Hawa_Saathi](https://github.com/1nikhilchawla/Hawa_Saathi) |
-| **Demo video** | VIDEO_URL above (3:44): a 20 s motion-graphics intro, then the app recorded live on localhost with every input typed on screen. The MP4, its description, chapters and captions are published with the video, not kept in Git (the repository stays under its size limit). QA: [`video/CHECKLIST.md`](video/CHECKLIST.md). |
+| **Demo video** | VIDEO_URL above (3:44): a 20 s motion-graphics intro, then the app recorded live on localhost with every input typed on screen. The MP4 is shared on Google Drive; it and its captions and chapter list are not kept in Git, so the repository stays under its size limit. QA: [`video/CHECKLIST.md`](video/CHECKLIST.md). |
 | **CI** | [![check](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml/badge.svg)](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. Its first run starts with the first push; the badge shows the real result. |
 | **Data** | Recorded CPCB/DPCC station readings for Anand Vihar on **12 Nov 2026** (23 of 24 hours; 11:00–12:00 missing, kept as a gap). **Live station feed not connected** (no OpenAQ key). The CAMS regional model is fetched live without a key and shown only as a labelled estimate; it never ranks times without a fresh station reading. |
 | **AI** | **Off by default — answers use checked templates.** On LIVE_URL, checked 28 Nov 2026 with `GET /v1/status`: AI is off (`providerEnabled: false`, `mode: template`), so no AI call was made there. Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). The author's local live check (16 calls in total, [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)): on 28 Nov 2026 Interpret, Ask, Explain (English and Hindi) and the RWA notice (English and Hindi) all returned model output that passed the server's validators. AI-on screens: [Interpret](docs/screenshots/ai-interpret-1280.webp), [Ask](docs/screenshots/ai-ask-1280.webp). `GET /v1/status` reports the mode and the last provider outcome. |
