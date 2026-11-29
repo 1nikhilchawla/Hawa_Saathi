@@ -230,6 +230,11 @@
         "tests/test_tooling.py::test_code02_every_nested_function_in_app_has_a_docstring"
       ]
     },
+    "CQ-02": {
+      "tests": [
+        "tests/test_tooling.py::test_cq02_no_function_over_60_lines_and_no_component_over_250"
+      ]
+    },
     "D01": {
       "tests": [
         "tests/test_data.py::test_d01_raw_and_extract_hashes_match_provenance",

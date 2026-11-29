@@ -3,6 +3,8 @@
 Checks, without network access:
   * every public Python function, class and method in app/ and tools/ has a docstring;
   * every exported TypeScript function in web/src has a JSDoc block;
+  * CQ-02: no Python function in app/ or tools/ is over 60 lines and no React component in
+    web/src is over 250 (one named exemption, the security middleware's request handler);
   * every source ID referenced by data files or app code resolves to data/sources.json;
   * every risk-map entry points at a real collected pytest test, an existing web test title,
     or a manual record heading in docs/manual-checks.md (`--require-complete` also demands
@@ -172,6 +174,71 @@ def check_jsdoc() -> list[str]:
                 prev -= 1
             if prev < 0 or not lines[prev].strip().endswith("*/"):
                 problems.append(f"{path.relative_to(ROOT)}:{index + 1}: export lacks JSDoc")
+    return problems
+
+
+MAX_FUNCTION_LINES = 60
+MAX_COMPONENT_LINES = 250
+# CQ-02: the security middleware keeps its audited shape, so its request handler is exempt by name.
+SIZE_EXEMPT = {"app/api/controls.py::Controls.__call__"}
+COMPONENT = re.compile(r"^(?:export\s+)?(?:default\s+)?function\s+([A-Z]\w*)\s*\(")
+
+
+def _function_sizes(path: Path) -> list[tuple[str, int, int]]:
+    """(qualified name, first line, line count) of every function and method in a Python file."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    prefix: dict[ast.AST, str] = {tree: ""}
+    sizes: list[tuple[str, int, int]] = []
+    for parent in ast.walk(tree):
+        for child in ast.iter_child_nodes(parent):
+            prefix[child] = prefix[parent]
+            if isinstance(child, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+                prefix[child] = f"{prefix[parent]}{child.name}."
+            if isinstance(child, ast.FunctionDef | ast.AsyncFunctionDef):
+                end = child.end_lineno or child.lineno
+                sizes.append((prefix[child][:-1], child.lineno, end - child.lineno + 1))
+    return sorted(sizes, key=lambda size: size[1])
+
+
+def _component_sizes(path: Path) -> list[tuple[str, int, int]]:
+    """(name, first line, line count) of every top-level function component in a .tsx file.
+
+    Prettier closes a top-level function with `}` alone in column 0, which ends the component.
+    """
+    lines = path.read_text(encoding="utf-8").splitlines()
+    sizes: list[tuple[str, int, int]] = []
+    for index, line in enumerate(lines):
+        match = COMPONENT.match(line)
+        if match:
+            end = next((j for j in range(index, len(lines)) if lines[j] == "}"), len(lines) - 1)
+            sizes.append((match.group(1), index + 1, end - index + 1))
+    return sizes
+
+
+def check_sizes() -> list[str]:
+    """CQ-02: report a Python function over 60 lines or a React component over 250 lines."""
+    problems: list[str] = []
+    used: set[str] = set()
+    for path in _python_files():
+        rel = path.relative_to(ROOT).as_posix()
+        for name, line, size in _function_sizes(path):
+            if size <= MAX_FUNCTION_LINES:
+                continue
+            if f"{rel}::{name}" in SIZE_EXEMPT:
+                used.add(f"{rel}::{name}")
+                continue
+            problems.append(f"{rel}:{line}: {name} is {size} lines (limit {MAX_FUNCTION_LINES})")
+    src = ROOT / "web" / "src"
+    for path in sorted(src.rglob("*.tsx")) if src.exists() else []:
+        if path.name.endswith(".test.tsx"):
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        for name, line, size in _component_sizes(path):
+            if size > MAX_COMPONENT_LINES:
+                problems.append(
+                    f"{rel}:{line}: component {name} is {size} lines (limit {MAX_COMPONENT_LINES})"
+                )
+    problems += [f"{key}: size exemption no longer needed" for key in sorted(SIZE_EXEMPT - used)]
     return problems
 
 
@@ -608,6 +675,7 @@ def main() -> int:
         check_docstrings()
         + check_nested_docstrings()
         + check_jsdoc()
+        + check_sizes()
         + check_sources()
         + check_risk_map(args.require_complete)
         + check_markers()

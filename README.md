@@ -242,7 +242,7 @@ as before.
 
 | Parameter | What runs | Latest result |
 |---|---|---|
-| Code quality | ruff, ruff format, mypy --strict, tsc, ESLint (`react/no-danger`), Prettier, `check_repo.py` (docstrings including nested functions, JSDoc, source IDs, a complete risk map, no work markers, UI fixtures in sync, README counts and links) | all clean |
+| Code quality | ruff, ruff format, mypy --strict, tsc, ESLint (`react/no-danger`), Prettier, `check_repo.py` (docstrings including nested functions, JSDoc, functions ≤ 60 lines and React components ≤ 250, source IDs, a complete risk map, no work markers, UI fixtures in sync, README counts and links) | all clean |
 | Security | pip-audit, npm audit, bandit, size/origin/MIME/rate/injection/privacy tests, header assertions, no `Server` header, HSTS behind HTTPS, `/v1/status` returns names only (no key), hazards in a pasted notice screened, safety gate before the rate limiter (an emergency is never answered with 429), secret pattern scan of tree and history | pip-audit: no known vulnerabilities; npm audit: 0; bandit: no issues; gitleaks 8.30.1: no leaks in the full history or in the files to be committed (one reviewed false positive in `.gitleaksignore`) |
 | Efficiency | zero-model-call and cache-hit tests, cache TTL/reset tests, daily AI call cap, bundle gate, `tools/bench.py` | initial JS 88.0 KiB gzip (budget 200); lazy chunks 21.2 KiB across 6 chunks, including the Hindi dictionary (fetched only when Hindi is chosen); fonts 87.1 KiB woff2; Lighthouse user flow: first-visit performance 99 (92 before gzip); loading the example plan: CLS 0.001 (was 0.174) and every performance audit passed ([`docs/LIGHTHOUSE.md`](docs/LIGHTHOUSE.md)); JSON, HTML, JS and CSS over 1 KiB are gzipped; timings below |
 | Testing | pytest + Hypothesis, coverage gates (calculators, safety, llm, api), Vitest + RTL + jest-axe, Playwright E01 + layout + real-browser axe, `check_archive.py` | every pytest and Vitest test passes in `make check`; Playwright (including CLS < 0.1 while the example plan loads) runs in `make e2e` and CI; counts in the generated block below; coverage total 92 %, calculators 94 %, safety 98 %, llm 90 %, api 94 % |
@@ -252,8 +252,8 @@ as before.
 Test counts (generated; `make check` fails when they drift from the suites):
 
 <!-- stats:start (written by `make readme-stats`; do not edit by hand) -->
-Counted on 2026-11-28 by `make readme-stats`: **pytest 634** collected, **Vitest 336** run,
-**Playwright 15** listed; the risk map in [`tests/risk_map.json`](tests/risk_map.json) holds **134 IDs**.
+Counted on 2026-11-29 by `make readme-stats`: **pytest 635** collected, **Vitest 336** run,
+**Playwright 15** listed; the risk map in [`tests/risk_map.json`](tests/risk_map.json) holds **135 IDs**.
 
 | Suite | File | Tests |
 |---|---|---:|
@@ -263,7 +263,7 @@ Counted on 2026-11-28 by `make readme-stats`: **pytest 634** collected, **Vitest
 | pytest | `test_data.py` | 59 |
 | pytest | `test_calculators.py` | 36 |
 | pytest | `test_api.py` | 34 |
-| pytest | `test_tooling.py` | 27 |
+| pytest | `test_tooling.py` | 28 |
 | pytest | `test_planner.py` | 22 |
 | pytest | `test_parity.py` | 21 |
 | Vitest | `safety.test.ts` | 254 |

@@ -313,6 +313,46 @@ def test_code02_every_nested_function_in_app_has_a_docstring(
     ]
 
 
+def test_cq02_no_function_over_60_lines_and_no_component_over_250(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """CQ-02: every Python function in app/ and tools/ stays within 60 lines and every React
+    component in web/src within 250. The one exemption (the security middleware's request
+    handler) is named, and the gate says so once it is no longer needed."""
+    from tools import check_repo
+
+    assert check_repo.check_sizes() == []
+
+    def python(name: str, lines: int, pad: str = "") -> str:
+        body = "".join(f"{pad}    x{i} = {i}\n" for i in range(lines - 2))
+        return f"{pad}def {name}():\n{body}{pad}    return 0\n"
+
+    def component(name: str, lines: int) -> str:
+        return (
+            f"export function {name}() {{\n"
+            + "  const a = 1;\n" * (lines - 3)
+            + "  return null;\n}\n"
+        )
+
+    (tmp_path / "app" / "api").mkdir(parents=True)
+    (tmp_path / "app" / "m.py").write_text(python("long", 61) + python("fits", 60), "utf-8")
+    controls = tmp_path / "app" / "api" / "controls.py"
+    controls.write_text("class Controls:\n" + python("__call__", 70, "    "), "utf-8")
+    (tmp_path / "web" / "src").mkdir(parents=True)
+    tsx = component("TooBig", 251) + component("Fits", 250)
+    (tmp_path / "web" / "src" / "Big.tsx").write_text(tsx, "utf-8")
+    (tmp_path / "web" / "src" / "Big.test.tsx").write_text(component("Huge", 300), "utf-8")
+    monkeypatch.setattr(check_repo, "ROOT", tmp_path)
+    assert check_repo.check_sizes() == [
+        "app/m.py:1: long is 61 lines (limit 60)",
+        "web/src/Big.tsx:1: component TooBig is 251 lines (limit 250)",
+    ]
+    controls.write_text("class Controls:\n" + python("__call__", 20, "    "), "utf-8")
+    assert check_repo.check_sizes()[-1] == (
+        "app/api/controls.py::Controls.__call__: size exemption no longer needed"
+    )
+
+
 def test_low02_every_pseudo_random_call_in_app_is_marked_with_its_reason() -> None:
     """bandit B311: a `random.*` call is only allowed for non-secret values, said in a comment."""
     calls = 0
