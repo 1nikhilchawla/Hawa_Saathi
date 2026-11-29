@@ -352,6 +352,30 @@ async def test_d02_429_then_success_retries_once_and_honours_retry_after() -> No
     assert delays[0] >= 1
 
 
+async def test_upstream_retry_timeout_uses_the_remaining_budget() -> None:
+    elapsed = 0.0
+    timeouts: list[dict[str, float]] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        nonlocal elapsed
+        timeouts.append(request.extensions["timeout"])
+        if len(timeouts) == 1:
+            elapsed += 1.5
+            return httpx.Response(429, json={}, headers={"Retry-After": "1"})
+        return httpx.Response(200, json={})
+
+    async def advance(delay: float) -> None:
+        nonlocal elapsed
+        elapsed += delay
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        got = await fetch_json(
+            client, "https://api.openaq.org/v3/locations/235", sleep=advance, clock=lambda: elapsed
+        )
+    assert (got.reason, got.attempts) == (None, 2)
+    assert max(timeouts[1].values()) <= registry().seconds("upstream_deadline") - elapsed
+
+
 @pytest.mark.parametrize(
     ("response", "reason"),
     [((429, {}), "rate_limited"), ((500, {}), "outage"), (httpx.ReadTimeout("slow"), "timeout")],

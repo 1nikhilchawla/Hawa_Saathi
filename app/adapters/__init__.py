@@ -1,8 +1,8 @@
 """Data adapters plus the shared, bounded upstream GET used by the live adapters.
 
 `fetch_json` enforces an exact host allowlist, a 3 s total / 1 s connect budget, at most one retry
-after `retry_delay` plus jitter (honouring Retry-After when it fits), no redirects, a JSON MIME
-type and a 1 MiB response cap. It never raises for upstream failures; it returns a reason.
+after `retry_delay` plus jitter (honouring Retry-After when it fits), no redirects and a JSON MIME
+type. The 1 MiB size check runs after HTTPX buffers the response. Upstream failures return a reason.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ async def fetch_json(
         return Fetched(None, "host_not_allowed", 0)
     reg = registry()
     total = reg.seconds("upstream_deadline")
-    timeout = httpx.Timeout(total, connect=reg.seconds("connect_timeout"))
+    connect = reg.seconds("connect_timeout")
     started = clock()
     attempts = 0
     last = "upstream_error"
@@ -65,11 +65,14 @@ async def fetch_json(
         remaining = total - (clock() - started)
         if remaining <= 0:
             return Fetched(None, "timeout", attempts - 1)
+        limit = min(total, remaining)
+        timeout = httpx.Timeout(limit, connect=min(connect, limit))
         try:
-            response = await client.get(
-                url, params=params, headers=headers, timeout=timeout, follow_redirects=False
-            )
-        except httpx.TimeoutException:
+            async with asyncio.timeout(limit):
+                response = await client.get(
+                    url, params=params, headers=headers, timeout=timeout, follow_redirects=False
+                )
+        except (TimeoutError, httpx.TimeoutException):
             last = "timeout"
             response = None
         except httpx.HTTPError:
