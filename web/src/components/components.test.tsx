@@ -41,6 +41,17 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Primary' })).toHaveClass('btn', 'btn--primary');
     expect(await clean(container)).toEqual([]);
   });
+
+  it('keeps a loading button disabled when disabled is explicitly false', () => {
+    const { rerender } = render(
+      <Button loading disabled={false}>
+        Continue
+      </Button>,
+    );
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    rerender(<Button disabled={false}>Continue</Button>);
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
+  });
 });
 
 describe('Card, StateChip, Banner, Skeleton, Toast', () => {

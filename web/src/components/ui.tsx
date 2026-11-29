@@ -18,6 +18,7 @@ export function Button({
   variant = 'secondary',
   small = false,
   loading = false,
+  disabled,
   icon: Icon,
   children,
   className,
@@ -25,7 +26,7 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; small?: boolean; loading?: boolean; icon?: LucideIcon }) {
   const classes = ['btn', `btn--${variant}`, small ? 'btn--sm' : '', className ?? ''].filter(Boolean).join(' ');
   return (
-    <button type="button" className={classes} aria-busy={loading || undefined} disabled={rest.disabled || loading} {...rest}>
+    <button type="button" {...rest} className={classes} aria-busy={loading || undefined} disabled={Boolean(disabled) || loading}>
       {Icon ? <Icon size={18} aria-hidden="true" /> : null}
       {children}
     </button>
