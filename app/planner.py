@@ -15,6 +15,7 @@ from functools import lru_cache
 from typing import NamedTuple
 
 from app.adapters.archive import IST_OFFSET, load_archive
+from app.adapters.forecast import WindowComparison
 from app.adapters.orders import resolve_order
 from app.calculators import (
     CALC_VERSION,
@@ -540,15 +541,19 @@ Ranked = tuple[Ranking | None, Receipt, tuple[Slot, ...]]
 
 def forecast_candidate(
     request: PlanRequest, prepared: _PreparedPlan, hours: Sequence[Hour]
-) -> tuple[Ranked, Decimal | None]:
-    """Score forecast windows once and return their contact difference for the freshness check."""
+) -> tuple[Ranked, WindowComparison | None]:
+    """Score forecast windows once and return the contact difference and duration for QA."""
     series = _series(request.context, prepared.station_state, hours)
     candidate = _rank(request, prepared, series, "no_data")
     ranking = candidate[0]
-    difference = None
+    comparison = None
     if ranking is not None and ranking.best is not None and ranking.baseline is not None:
-        difference = ranking.baseline.contact - ranking.best.contact
-    return candidate, difference
+        baseline = ranking.baseline
+        comparison = WindowComparison(
+            baseline.contact - ranking.best.contact,
+            (baseline.end - baseline.start) // timedelta(minutes=1),
+        )
+    return candidate, comparison
 
 
 def _rank(

@@ -261,6 +261,7 @@ export const HI: Record<string, string> = {
     'समय तय करने में इस्तेमाल नहीं: जाँचने के लिए डेटा वाला कोई स्टेशन पास नहीं है।',
   'Not used to rank times: the latest station reading is too old.': 'समय तय करने में इस्तेमाल नहीं: स्टेशन की ताज़ा रीडिंग बहुत पुरानी है।',
   'Not used to rank times: the live station feed is not connected.': 'समय तय करने में इस्तेमाल नहीं: स्टेशन की लाइव फ़ीड जुड़ी नहीं है।',
+  'Household timing comparison not assessed for this feed.': 'इस फ़ीड में घर के समय की तुलना का आकलन नहीं किया गया है।',
   'Not used to rank times: the plan uses the recorded station readings.': 'समय तय करने में इस्तेमाल नहीं: योजना स्टेशन की दर्ज रीडिंग इस्तेमाल करती है।',
   'Not used to rank times: there is no recent station reading to check it against.':
     'समय तय करने में इस्तेमाल नहीं: जाँचने के लिए स्टेशन की हाल की कोई रीडिंग नहीं है।',

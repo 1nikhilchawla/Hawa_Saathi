@@ -391,8 +391,8 @@ async def latest_plan(request: Request, body: PlanRequest) -> Plan:
     if prepared.safety.state != "clear":
         return build_plan(body, prepared=prepared)
     obs, fc = await live_inputs(request, body.profile.locality)
-    candidate, difference = planner.forecast_candidate(body, prepared, fc.hours)
-    verdict = assess_freshness(obs, fc, datetime.now(UTC), prepared.station_state, difference)
+    candidate, comparison = planner.forecast_candidate(body, prepared, fc.hours)
+    verdict = assess_freshness(obs, fc, datetime.now(UTC), prepared.station_state, comparison)
     if verdict.rankable:
         return build_plan(body, hours=fc.hours, prepared=prepared, candidate=candidate)
     return build_plan(body, prepared=prepared, hours_reason=f"latest_{verdict.warnings[0]}")

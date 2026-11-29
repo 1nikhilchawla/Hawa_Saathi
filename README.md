@@ -80,7 +80,6 @@ See [verification evidence](docs/VERIFICATION.md) for the test counts, timings, 
 
 - The station archive covers Anand Vihar on 12 Nov 2026. One hour is missing. Live station readings need an OpenAQ key, and localities without a suitable station show no station data.
 - CAMS gives a regional model estimate. It only informs timing when a fresh station reading and the other eligibility checks agree.
-- Latest-mode freshness currently compares a window contact difference with a concentration gap; equal for 1-hour windows, scaled otherwise.
 - Optional AI requires consent, a provider key, `ENABLE_PAID_AI=true` and a daily cap. The hosted AI notice had no screenshot because the release capture ran out of its call budget.
 - A clinician has yet to review emergency wording, and a native speaker has yet to review the Hindi. Manual screen-reader, 200% zoom and teach-back checks remain pending.
 - Outdoor contact is a station-based comparison for the same route and duration. Direct emissions estimates cover the stated household actions and conditions.

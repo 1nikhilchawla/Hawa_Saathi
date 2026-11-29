@@ -294,6 +294,66 @@ async def test_latest_plan_assembles_once_when_forecast_ranking_is_withheld(
     assert assemble.call_count == 1
 
 
+@pytest.mark.parametrize("endpoint", ["plan", "conditions"])
+async def test_latest_checks_mean_concentration_and_reports_unassessed_feeds(
+    stack, monkeypatch, endpoint
+) -> None:
+    from datetime import UTC, datetime
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    from app.adapters.cpcb import LiveObservation
+    from app.adapters.forecast import parse_forecast
+    from app.api import routes
+
+    now = datetime(2026, 11, 22, 9, 10, tzinfo=UTC)
+    forecast = parse_forecast(
+        {
+            "hourly": {
+                "time": [f"2026-11-22T{hour:02d}:00" for hour in range(1, 13)],
+                "pm2_5": [240, 240, 230, 220, 200, 100, 105, 110, 110, 115, 120, 125],
+            },
+            "hourly_units": {"pm2_5": "µg/m³"},
+        },
+        now,
+    )
+    observed = forecast.hours[7].model_copy(
+        update={
+            "value": Decimal(200),
+            "source_id": "obs.live",
+            "evidence_kind": "archived observation",
+        }
+    )
+
+    async def feeds(_request, _locality):
+        return LiveObservation("ok", None, (observed,), observed, 1001), forecast
+
+    monkeypatch.setattr(routes, "live_inputs", feeds)
+    monkeypatch.setattr(routes, "now_for", lambda *_: now)
+    monkeypatch.setattr(routes, "datetime", SimpleNamespace(now=lambda _: now))
+    client, _, _ = stack
+    if endpoint == "conditions":
+        conditions = await client.get(
+            "/v1/conditions", params={"mode": "latest", "locality": "anand_vihar"}
+        )
+        assert conditions.status_code == 200
+        result = conditions.json()
+        assert result["regional"]["rank_eligible"] is False
+        assert result["regional"]["rank_reason"] == "comparison_not_assessed"
+        assert result["warnings"] == ["comparison_not_assessed"]
+        return
+
+    request = plan_body()
+    request["context"].update(mode="latest", as_of=now.date().isoformat())
+    response = await client.post("/v1/plan", json=request)
+    assert response.status_code == 200
+    ranking = response.json()["ranking"]
+    # A 90 µg/m³ gap is smaller than a 140 µg/m³ advantage for a half-hour window.
+    assert ranking["state"] == "ranked"
+    assert ranking["baseline"]["contact"] == "120"
+    assert ranking["best"]["contact"] == "50"
+
+
 async def test_hazard_returns_blocked_help_even_without_a_key() -> None:
     controls = asgi(load_settings({"APP_ENV": "test"}))
     async with httpx.AsyncClient(

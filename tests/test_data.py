@@ -24,7 +24,13 @@ from app.adapters.archive import (
     parse_archive,
 )
 from app.adapters.cpcb import fetch_cpcb_hours, parse_hours
-from app.adapters.forecast import Forecast, assess_freshness, fetch_forecast, parse_forecast
+from app.adapters.forecast import (
+    Forecast,
+    WindowComparison,
+    assess_freshness,
+    fetch_forecast,
+    parse_forecast,
+)
 from app.adapters.orders import claims_blanket_construction, load_orders, resolve_order
 from app.config import ROOT, load_registry, registry
 from app.models import OrderEvent
@@ -475,7 +481,9 @@ async def observation(rows: list[dict]):
 
 async def test_r01_stale_value_keeps_its_time_and_blocks_ranking() -> None:
     obs = await observation([hour_row(h, 200 + h) for h in range(2, 7)])
-    verdict = assess_freshness(obs, model({5: "205"}), NOW, "matched", Decimal("50"))
+    verdict = assess_freshness(
+        obs, model({5: "205"}), NOW, "matched", WindowComparison(Decimal("50"), 60)
+    )
     assert "stale" in verdict.warnings
     assert verdict.rankable is False
     assert obs.latest.end == datetime(2026, 11, 22, 6, tzinfo=UTC)
@@ -491,29 +499,43 @@ def test_r02_null_forecast_hour_is_a_gap_not_zero() -> None:
     assert forecast.hours[0].quality == "missing"
 
 
-async def test_r06_model_gap_larger_than_window_difference_suppresses_ranking() -> None:
+@pytest.mark.parametrize(("duration_min", "contact_delta"), [(30, "5"), (60, "10"), (120, "20")])
+async def test_r06_model_gap_larger_than_window_difference_suppresses_ranking(
+    duration_min, contact_delta
+) -> None:
     obs = await observation([hour_row(h, 300 if h == 9 else 200 + h) for h in range(3, 10)])
-    big_gap = assess_freshness(obs, model({8: "120"}), NOW, "matched", Decimal("10"))
+    comparison = WindowComparison(Decimal(contact_delta), duration_min)
+    at_threshold = assess_freshness(obs, model({8: "290"}), NOW, "matched", comparison)
+    assert "model_gap" in at_threshold.warnings
+    big_gap = assess_freshness(obs, model({8: "120"}), NOW, "matched", comparison)
     assert "model_gap" in big_gap.warnings
-    small_gap = assess_freshness(obs, model({8: "295"}), NOW, "matched", Decimal("10"))
+    small_gap = assess_freshness(obs, model({8: "295"}), NOW, "matched", comparison)
     assert small_gap.rankable is True
 
 
 async def test_r07_flatline_flagged_but_isolated_high_value_kept() -> None:
     flat = await observation([hour_row(h, 250) for h in range(2, 10)])
-    verdict = assess_freshness(flat, model({8: "250"}), NOW, "matched", Decimal("100"))
+    verdict = assess_freshness(
+        flat, model({8: "250"}), NOW, "matched", WindowComparison(Decimal("100"), 60)
+    )
     assert "flatline" in verdict.warnings
     spiky = await observation([hour_row(h, 900 if h == 6 else 200 + h) for h in range(3, 10)])
     assert any(h.value == Decimal("900") for h in spiky.hours)
-    spiky_verdict = assess_freshness(spiky, model({8: "209"}), NOW, "matched", Decimal("100"))
+    spiky_verdict = assess_freshness(
+        spiky, model({8: "209"}), NOW, "matched", WindowComparison(Decimal("100"), 60)
+    )
     assert "flatline" not in spiky_verdict.warnings
 
 
 async def test_freshness_rules_for_distance_overlap_and_forecast_age() -> None:
     obs = await observation([hour_row(h, 200 + h) for h in range(3, 10)])
-    far = assess_freshness(obs, model({8: "209"}), NOW, "distant", Decimal("50"))
+    far = assess_freshness(
+        obs, model({8: "209"}), NOW, "distant", WindowComparison(Decimal("50"), 60)
+    )
     assert "station_distant" in far.warnings
-    no_overlap = assess_freshness(obs, model({20: "209"}), NOW, "matched", Decimal("50"))
+    no_overlap = assess_freshness(
+        obs, model({20: "209"}), NOW, "matched", WindowComparison(Decimal("50"), 60)
+    )
     assert "no_overlap" in no_overlap.warnings
     old = parse_forecast(
         {
@@ -522,7 +544,10 @@ async def test_freshness_rules_for_distance_overlap_and_forecast_age() -> None:
         },
         NOW - timedelta(hours=3),
     )
-    assert "forecast_stale" in assess_freshness(obs, old, NOW, "matched", Decimal("50")).warnings
+    assert (
+        "forecast_stale"
+        in assess_freshness(obs, old, NOW, "matched", WindowComparison(Decimal("50"), 60)).warnings
+    )
 
 
 # ---------------------------------------------------------------- D03 / R27 orders

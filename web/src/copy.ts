@@ -82,6 +82,7 @@ const REASONS: Record<string, string> = {
 };
 
 const RANK_REASONS: Record<string, string> = {
+  comparison_not_assessed: 'Household timing comparison not assessed for this feed.',
   archive_mode: 'Not used to rank times: the plan uses the recorded station readings.',
   no_key: 'Not used to rank times: the live station feed is not connected.',
   observation_unavailable: 'Not used to rank times: there is no recent station reading to check it against.',

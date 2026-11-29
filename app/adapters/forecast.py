@@ -128,6 +128,14 @@ class Freshness:
         return not self.warnings
 
 
+@dataclass(frozen=True, slots=True)
+class WindowComparison:
+    """Contact difference in µg·h/m³ and both windows' duration in minutes."""
+
+    contact_difference_ug_h_m3: Decimal
+    duration_min: int
+
+
 def _observation_warnings(obs: LiveObservation, now: datetime) -> list[str]:
     """Staleness, future stamps, QA flags and flatlines in the live series."""
     latest = obs.latest
@@ -150,7 +158,7 @@ def assess_freshness(
     forecast: Forecast,
     now: datetime,
     station_state: str,
-    predicted_difference: Decimal | None,
+    comparison: WindowComparison | None,
 ) -> Freshness:
     """Apply the Latest-mode rules; each failed rule adds a warning that suppresses ranking.
 
@@ -159,7 +167,7 @@ def assess_freshness(
         forecast: CAMS forecast result.
         now: current time (aware).
         station_state: matched, distant or unmapped.
-        predicted_difference: model contact difference between the candidate windows.
+        comparison: candidate contact difference and duration, or None for feed-only QA.
     """
     warnings = [] if station_state == "matched" else [f"station_{station_state}"]
     warnings += _observation_warnings(obs, now)
@@ -172,8 +180,17 @@ def assess_freshness(
         model = model_at(forecast.hours, latest.start)
         if model is None:
             warnings.append("no_overlap")
-        elif predicted_difference is None or abs(latest.value - model) >= abs(predicted_difference):
-            warnings.append("model_gap")
+        elif comparison is None:
+            warnings.append("comparison_not_assessed")
+        else:
+            concentration_gap_ugm3 = abs(latest.value - model)
+            mean_window_difference_ugm3 = (
+                abs(comparison.contact_difference_ug_h_m3)
+                * registry().dec("min_per_hour")
+                / comparison.duration_min
+            )
+            if concentration_gap_ugm3 >= mean_window_difference_ugm3:
+                warnings.append("model_gap")
     return Freshness(tuple(dict.fromkeys(warnings)))
 
 
