@@ -8,9 +8,9 @@ unless the caller says which order has already taken effect (`after_order_id`).
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from datetime import date, datetime, timedelta
-from functools import lru_cache
+from functools import lru_cache, partial
 
 from pydantic import TypeAdapter
 
@@ -158,24 +158,55 @@ def resolve_order(
         orders: override records (tests); defaults to `data/orders.json`.
     """
     records = tuple(load_orders() if orders is None else orders)
-    last_checked = max((o.checked_at for o in records), default=None)
-    recent = False
-    if now is not None and last_checked is not None:
-        checked = datetime.combine(last_checked, datetime.min.time(), tzinfo=now.tzinfo)
-        recent = now - checked <= timedelta(hours=registry().int("policy_age"))
+    last_checked, recent = _last_check(records, now)
+    state = partial(OrderState, as_of=as_of, last_verified=last_checked, verified_recently=recent)
     if jurisdiction != GRAP_JURISDICTION:
-        return OrderState(
+        return state(
             status="out_of_scope",
             stage=None,
             continuing_stages=(),
             order_ids=(),
             scoped_rule_ids=(),
-            as_of=as_of,
-            last_verified=last_checked,
-            verified_recently=recent,
             signed_url=None,
             slots=(),
         )
+    return _grap_state(records, jurisdiction, as_of, after_order_id, last_checked, state)
+
+
+def _last_check(records: Sequence[OrderEvent], now: datetime | None) -> tuple[date | None, bool]:
+    """When the records were last compared with the signed list, and whether that was recent."""
+    last_checked = max((o.checked_at for o in records), default=None)
+    if now is None or last_checked is None:
+        return last_checked, False
+    checked = datetime.combine(last_checked, datetime.min.time(), tzinfo=now.tzinfo)
+    return last_checked, now - checked <= timedelta(hours=registry().int("policy_age"))
+
+
+def _apply(
+    events: Sequence[OrderEvent], as_of: date, after_order_id: str | None
+) -> tuple[list[OrderEvent], OrderEvent | None]:
+    """Orders in effect by `as_of`, and a same-day order not yet known to have taken effect."""
+    applied: list[OrderEvent] = []
+    for event in events:
+        if event.effective_from < as_of:
+            applied.append(event)
+        elif event.effective_from == as_of:
+            if after_order_id == event.id:
+                applied.append(event)
+            elif after_order_id is None or after_order_id not in {e.id for e in applied}:
+                return applied, event
+    return applied, None
+
+
+def _grap_state(
+    records: Sequence[OrderEvent],
+    jurisdiction: str,
+    as_of: date,
+    after_order_id: str | None,
+    last_checked: date | None,
+    state: Callable[..., OrderState],
+) -> OrderState:
+    """GRAP Stage III in the jurisdiction: transition, no record, in force or revoked."""
     scoped = tuple(
         o.id
         for o in records
@@ -186,49 +217,34 @@ def resolve_order(
     )
     events = _grap_events(records)
     extra = (*_scoped_slots(o for o in records if o.id in scoped), *_latest_held(events))
-    applied: list[OrderEvent] = []
-    for event in events:
-        if event.effective_from < as_of:
-            applied.append(event)
-        elif event.effective_from == as_of:
-            if after_order_id == event.id:
-                applied.append(event)
-            elif after_order_id is None or after_order_id not in {e.id for e in applied}:
-                return OrderState(
-                    status="transition_unverified",
-                    stage=GRAP_STAGE,
-                    continuing_stages=(),
-                    order_ids=tuple(e.id for e in (*applied, event)),
-                    scoped_rule_ids=scoped,
-                    as_of=as_of,
-                    last_verified=last_checked,
-                    verified_recently=recent,
-                    signed_url=event.signed_url,
-                    slots=(*_order_slots(event), *_checked(last_checked), *extra),
-                )
+    applied, pending = _apply(events, as_of, after_order_id)
+    if pending is not None:
+        return state(
+            status="transition_unverified",
+            stage=GRAP_STAGE,
+            continuing_stages=(),
+            order_ids=tuple(e.id for e in (*applied, pending)),
+            scoped_rule_ids=scoped,
+            signed_url=pending.signed_url,
+            slots=(*_order_slots(pending), *_checked(last_checked), *extra),
+        )
     if not applied:
-        return OrderState(
+        return state(
             status="no_record",
             stage=None,
             continuing_stages=(),
             order_ids=(),
             scoped_rule_ids=scoped,
-            as_of=as_of,
-            last_verified=last_checked,
-            verified_recently=recent,
             signed_url=None,
             slots=extra,
         )
     governing = applied[-1]
-    return OrderState(
+    return state(
         status="stage_active" if governing.action == "invoke" else "stage_revoked",
         stage=GRAP_STAGE,
         continuing_stages=governing.continuing_stages,
         order_ids=tuple(e.id for e in applied),
         scoped_rule_ids=scoped,
-        as_of=as_of,
-        last_verified=last_checked,
-        verified_recently=recent,
         signed_url=governing.signed_url,
         slots=(*_order_slots(governing), *_checked(last_checked), *extra),
     )
