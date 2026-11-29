@@ -8,6 +8,7 @@ import stations from '../../data/stations.json';
 import App from './App';
 import type { AIResult, Conditions, Plan, PlanRequest, Slot } from './api';
 import fixtures from './fixtures/server.json';
+import { initialState, reducer } from './state';
 
 const replay = fixtures.replay as unknown as Plan;
 const pinned = fixtures.pinned as unknown as Plan;
@@ -177,6 +178,19 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+it.each([
+  ['explain', explain],
+  ['notice', notice],
+] as const)('applies only current %s responses after plan changes and resets', (type, result) => {
+  const state = initialState();
+  const stale = { type, result, generation: state.generation };
+  for (const current of [reducer(state, { type: 'constraint', after: '14:00' }), reducer(state, { type: 'reset' })]) {
+    expect(reducer(current, stale)).toBe(current);
+    const fresh = { ...stale, generation: current.generation };
+    expect(reducer(current, fresh)[type]).toBe(result);
+  }
 });
 
 describe('onboarding first (2.1)', () => {

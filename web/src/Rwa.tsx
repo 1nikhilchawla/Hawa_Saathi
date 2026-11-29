@@ -71,6 +71,7 @@ export default function Rwa({ state, dispatch }: ScreenProps) {
   const notice = state.notice ?? example;
 
   async function draft() {
+    const generation = state.generation;
     setStatus('loading');
     setToast(null);
     try {
@@ -83,7 +84,7 @@ export default function Rwa({ state, dispatch }: ScreenProps) {
         ventilation: state.answered.ventilation ? state.request.profile.ventilation : 'unknown',
         include,
       });
-      dispatch({ type: 'notice', result });
+      dispatch({ type: 'notice', result, generation });
       setStatus('idle');
     } catch {
       setStatus('error');

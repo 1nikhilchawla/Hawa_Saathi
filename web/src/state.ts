@@ -214,8 +214,8 @@ export function blankDay(): DayDraft {
 /** State transitions. */
 export type Action =
   | { type: 'plan'; plan: Plan; generation: number }
-  | { type: 'explain'; result: AIResult | null }
-  | { type: 'notice'; result: AIResult | null }
+  | { type: 'explain'; result: AIResult | null; generation: number }
+  | { type: 'notice'; result: AIResult | null; generation: number }
   | { type: 'pin'; action: PinnableAction }
   | { type: 'constraint'; after: string | null }
   | { type: 'trip_runs'; runs: boolean }
@@ -273,9 +273,9 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'plan':
       return action.generation === state.generation ? { ...state, plan: action.plan } : state;
     case 'explain':
-      return { ...state, explain: action.result };
+      return action.generation === state.generation ? { ...state, explain: action.result } : state;
     case 'notice':
-      return { ...state, notice: action.result };
+      return action.generation === state.generation ? { ...state, notice: action.result } : state;
     case 'pin': {
       if (state.pinned.includes(action.action)) return state;
       const pinned = [...state.pinned, action.action];

@@ -77,9 +77,10 @@ function usePlan(state: ScreenProps['state'], dispatch: ScreenProps['dispatch'],
         // The cached example plan is only a fallback for the example household, never for a family's own.
         if (state.household !== 'example') return;
         try {
-          setFallback(await fetchReplay());
+          const replay = await fetchReplay(controller.signal);
+          if (!controller.signal.aborted) setFallback(replay);
         } catch {
-          setFallback(null);
+          if (!controller.signal.aborted) setFallback(null);
         }
       });
     return () => controller.abort();
@@ -143,12 +144,13 @@ function Planned({ state, dispatch, navigate }: ScreenProps) {
 
   async function explain() {
     if (!state.plan) return;
+    const generation = state.generation;
     setWhy('loading');
     try {
       const result = await fetchAI('explain', { plan_request: state.request, focus: 'time', consent: state.consent });
-      dispatch({ type: 'explain', result });
+      dispatch({ type: 'explain', result, generation });
     } catch {
-      dispatch({ type: 'explain', result: null });
+      dispatch({ type: 'explain', result: null, generation });
     } finally {
       setWhy('idle');
     }
