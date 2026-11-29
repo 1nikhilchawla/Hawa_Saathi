@@ -25,6 +25,7 @@ import argparse
 import ast
 import json
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -269,9 +270,30 @@ def check_sources() -> list[str]:
     return [f"{where}: unknown source_id {sid}" for where, sid in refs if sid not in known]
 
 
+class _ToolError(RuntimeError):
+    """A test tool exited unsuccessfully."""
+
+
+def _run_tool(command: list[str], cwd: Path) -> str:
+    """Return stdout from a successful local test tool, or report its failure."""
+    result = subprocess.run(  # noqa: S603  # Fixed local test tool arguments.
+        command,
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    if result.returncode:
+        stderr = "\n".join(result.stderr.splitlines()[-20:])
+        raise _ToolError(f"{shlex.join(command)} exited {result.returncode}\n{stderr}")
+    return result.stdout
+
+
 def _pytest_collect_output() -> str:
-    """The `pytest --collect-only -q` listing (one node ID per line)."""
-    result = subprocess.run(
+    """Return pytest's collected node IDs, one per line."""
+    return _run_tool(
         [
             sys.executable,
             "-m",
@@ -283,12 +305,8 @@ def _pytest_collect_output() -> str:
             "-p",
             "no:cacheprovider",
         ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
+        ROOT,
     )
-    return result.stdout
 
 
 def _collected_pytest_ids() -> set[str]:
@@ -489,15 +507,7 @@ def _node_tool(*args: str) -> str:
     node = shutil.which("node")
     if node is None:
         raise RuntimeError("node is not on PATH (needed to count Vitest and Playwright tests)")
-    result = subprocess.run(  # noqa: S603  # Fixed local Node tool arguments.
-        [node, *args],
-        cwd=ROOT / "web",
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    return result.stdout
+    return _run_tool([node, *args], ROOT / "web")
 
 
 def collect_counts() -> Counts:
@@ -664,7 +674,13 @@ def main() -> int:
     if args.write_fixtures:
         FIXTURE.parent.mkdir(parents=True, exist_ok=True)
         FIXTURE.write_text(server_fixtures(), encoding="utf-8", newline="\n")
-    counts = collect_counts()
+    try:
+        counts = collect_counts()
+        risk_problems = check_risk_map(args.require_complete)
+    except _ToolError as exc:
+        print(exc)
+        print("check_repo: 1 problem(s)")
+        return 1
     if args.write_readme_stats:
         write_readme_stats(counts, datetime.now(UTC).astimezone().date().isoformat())
     problems = (
@@ -673,7 +689,7 @@ def main() -> int:
         + check_jsdoc()
         + check_sizes()
         + check_sources()
-        + check_risk_map(args.require_complete)
+        + risk_problems
         + check_markers()
         + check_fixtures()
         + check_readme_stats(counts)

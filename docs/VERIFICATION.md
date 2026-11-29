@@ -19,24 +19,24 @@ This page records the checks, measurements and release evidence for Hawa Saathi.
 Test counts (generated; `make check` fails when they drift from the suites):
 
 <!-- stats:start (written by `make readme-stats`; do not edit by hand) -->
-Counted on 2026-11-29 by `make readme-stats`: **pytest 636** collected, **Vitest 336** run,
+Counted on 2026-11-29 by `make readme-stats`: **pytest 647** collected, **Vitest 339** run,
 **Playwright 15** listed; the risk map in [`tests/risk_map.json`](../tests/risk_map.json) holds **135 IDs**.
 
 | Suite | File | Tests |
 |---|---|---:|
 | pytest | `test_hazards.py` | 170 |
 | pytest | `test_safety.py` | 143 |
-| pytest | `test_ai.py` | 122 |
-| pytest | `test_data.py` | 59 |
+| pytest | `test_ai.py` | 125 |
+| pytest | `test_data.py` | 62 |
 | pytest | `test_calculators.py` | 36 |
 | pytest | `test_api.py` | 34 |
-| pytest | `test_tooling.py` | 29 |
+| pytest | `test_tooling.py` | 34 |
 | pytest | `test_planner.py` | 22 |
 | pytest | `test_parity.py` | 21 |
 | Vitest | `safety.test.ts` | 254 |
-| Vitest | `App.test.tsx` | 50 |
+| Vitest | `App.test.tsx` | 52 |
 | Vitest | `timeparse.test.ts` | 15 |
-| Vitest | `components.test.tsx` | 11 |
+| Vitest | `components.test.tsx` | 12 |
 | Vitest | `DayChart.test.tsx` | 6 |
 | Playwright | `layout.spec.ts` | 7 |
 | Playwright | `axe.spec.ts` | 3 |
@@ -46,17 +46,17 @@ Counted on 2026-11-29 by `make readme-stats`: **pytest 636** collected, **Vitest
 <!-- stats:end -->
 
 <!-- bench:start (written by `make bench-doc`; do not edit by hand) -->
-Measured 2026-11-28, Windows 11, Python 3.12.14 with `python tools/bench.py`: in-process ASGI,
+Measured 2026-11-29, Windows 11, Python 3.12.14 with `python tools/bench.py`: in-process ASGI,
 n = 20 per cohort. Cohorts that would reach the network are mocked.
 
 | Cohort | Label | p50 ms | p95 ms |
 |---|---|---:|---:|
-| replay GET /v1/replay | real (in-process) | 3.70 | 6.72 |
-| archive plan, fresh | real (in-process) | 7.95 | 9.61 |
-| explain, template | real (in-process) | 6.28 | 7.67 |
-| explain, model fresh | mocked provider | 6.45 | 8.20 |
-| explain, model cached | mocked provider | 6.99 | 10.24 |
-| latest plan | mocked upstreams | 11.19 | 15.20 |
+| replay GET /v1/replay | real (in-process) | 2.41 | 2.90 |
+| archive plan, fresh | real (in-process) | 3.81 | 4.91 |
+| explain, template | real (in-process) | 3.49 | 4.30 |
+| explain, model fresh | mocked provider | 4.28 | 4.55 |
+| explain, model cached | mocked provider | 3.83 | 4.14 |
+| latest plan | mocked upstreams | 7.33 | 7.98 |
 <!-- bench:end -->
 
 CI defines the same gates in the [check workflow](../.github/workflows/check.yml), with SHA-pinned actions. The [README badge](../README.md#quality-checks) shows the result.

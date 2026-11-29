@@ -21,7 +21,7 @@ import json
 import os
 import sys
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from functools import partial
@@ -81,7 +81,9 @@ def read_env(path: Path) -> dict[str, str]:
 
 def usage(body: dict[str, Any]) -> tuple[int | None, int | None]:
     """Input and output token counts from an Anthropic or xAI response body."""
-    raw = body.get("usage") or {}
+    raw = body.get("usage")
+    if not isinstance(raw, Mapping):
+        return None, None
     inp = raw.get("input_tokens", raw.get("prompt_tokens"))
     out = raw.get("output_tokens", raw.get("completion_tokens"))
     return (inp if isinstance(inp, int) else None, out if isinstance(out, int) else None)

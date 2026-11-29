@@ -180,7 +180,8 @@ def test_t06_backfill_refuses_hosts_outside_the_allowlist(tmp_path: Path) -> Non
 
 def test_e02_benchmark_reports_nearest_rank_percentiles_and_aborts_on_errors() -> None:
     samples = [float(v) for v in range(1, 21)]
-    assert percentile(samples, 0.5) == 11.0
+    assert percentile([1, 2, 3, 4], 0.5) == 2
+    assert percentile(samples, 0.5) == 10.0
     assert percentile(samples, 0.95) == 19.0
 
     async def ok(_i: int) -> httpx.Response:
@@ -192,6 +193,74 @@ def test_e02_benchmark_reports_nearest_rank_percentiles_and_aborts_on_errors() -
     assert len(asyncio.run(measure(3, ok, lambda: None))) == 3
     with pytest.raises(RuntimeError, match="503"):
         asyncio.run(measure(3, failing, lambda: None))
+
+
+def test_cached_benchmark_warms_the_exact_timed_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    from tools import bench
+
+    upstream = bench.upstream
+    measure_cohort = bench.measure
+    provider_calls = []
+    timed_calls = []
+
+    def record_upstream(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.anthropic.com":
+            provider_calls.append(request)
+        return upstream(request)
+
+    async def record_timed(_n, call, before):
+        start = len(provider_calls)
+        samples = await measure_cohort(1, call, before)
+        timed_calls.append(len(provider_calls) - start)
+        return samples
+
+    monkeypatch.setattr(bench, "upstream", record_upstream)
+    monkeypatch.setattr(bench, "measure", record_timed)
+    monkeypatch.setattr(bench, "_report", lambda *_args: None)
+    assert asyncio.run(bench.main()) == 0
+    assert timed_calls[3:5] == [1, 0]
+
+
+def test_ai_live_check_ignores_malformed_usage() -> None:
+    from tools.ai_live_check import usage
+
+    assert usage({"usage": [1]}) == (None, None)
+
+
+@pytest.mark.parametrize("returncode", [2, 5])
+def test_repo_check_reports_failed_pytest_collection(monkeypatch, returncode) -> None:
+    from tools import check_repo
+
+    def unsuccessful(command, **_kwargs):
+        return subprocess.CompletedProcess(
+            command, returncode, "tests/test_api.py::test_one\n", "collection failed"
+        )
+
+    monkeypatch.setattr(check_repo.subprocess, "run", unsuccessful)
+    with pytest.raises(RuntimeError, match=rf"pytest.*exited {returncode}") as failure:
+        check_repo._pytest_collect_output()
+    assert "collection failed" in str(failure.value)
+    assert "test_one" not in str(failure.value)
+
+
+def test_repo_check_reports_failed_node_probe(monkeypatch, capsys) -> None:
+    from tools import check_repo
+
+    errors = "\n".join(f"stderr line {i:02d}" for i in range(1, 25))
+
+    def unsuccessful(command, **_kwargs):
+        return subprocess.CompletedProcess(command, 2, '{"testResults":[]}', errors)
+
+    monkeypatch.setattr(check_repo.subprocess, "run", unsuccessful)
+    monkeypatch.setattr("sys.argv", ["check_repo.py", "--require-complete"])
+    assert check_repo.main() == 1
+    output = capsys.readouterr().out
+    assert "node_modules/vitest/vitest.mjs" in output
+    assert "exited 2" in output
+    assert "stderr line 04" not in output
+    assert "stderr line 05" in output
+    assert "stderr line 24" in output
+    assert "check_repo: 1 problem(s)" in output
 
 
 def ci_commands() -> str:

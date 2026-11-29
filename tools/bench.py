@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import math
 import platform
 import re
 import statistics
@@ -78,10 +79,10 @@ def upstream(request: httpx.Request) -> httpx.Response:
 
 
 def percentile(samples: list[float], q: float) -> float:
-    """Nearest-rank percentile in milliseconds."""
+    """Nearest-rank percentile in milliseconds, using the one-based ceil(q * n)."""
     ordered = sorted(samples)
-    rank = max(0, min(len(ordered) - 1, round(q * (len(ordered) - 1))))
-    return ordered[rank]
+    rank = max(1, min(len(ordered), math.ceil(q * len(ordered))))
+    return ordered[rank - 1]
 
 
 async def measure(
@@ -174,6 +175,9 @@ async def main(write: bool = False) -> int:
         calls = _cohort_calls(client, json.loads(demo_request().model_dump_json()))
         for name, label in COHORTS:
             inner.state.revisions.clear()  # type: ignore[attr-defined]  # The ASGI app here is FastAPI.
+            if name == "explain, model cached":
+                controls.limiter.buckets.clear()
+                (await calls[name](0)).raise_for_status()
             samples = await measure(n, calls[name], controls.limiter.buckets.clear)
             results.append(
                 {
