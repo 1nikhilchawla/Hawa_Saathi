@@ -1,6 +1,6 @@
 # Deploy
 
-Hawa Saathi is live on Antideploy at <https://hawa-saathi.antideploy.app>. Build 0.2.1 was redeployed on 29 Nov 2026 with model mode enabled.
+Hawa Saathi is live on Antideploy at <https://hawa-saathi.antideploy.app>. The [health endpoint](https://hawa-saathi.antideploy.app/healthz) reports the running build.
 
 ## What the image does
 

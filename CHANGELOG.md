@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.2 (2026-11-29)
+
+- Put the product and setup first in the README. Moved verification evidence, screenshots, and historical records to their own pages.
+- Fixed loading buttons, stale browser results, malformed provider and feed data, retry deadlines, and tooling failures. The cached benchmark now warms the same request before timing.
+- Latest requests assemble one plan. Freshness compares mean concentration over the candidate windows with the station-to-model concentration gap. Feed-only responses distinguish an unassessed comparison.
+
+### Verification decisions
+
+- Kept `readme-stats` and `bench-doc` as the entry points for `docs/VERIFICATION.md`. The screenshot gate checks the README and the gallery together.
+- Used `mingw32-make` on Windows. Playwright ran in installed Chrome with external HTTP routed to an unused loopback port.
+- Scoped Git's `safe.directory` setting to the fresh clone because the scratch drive lacks filesystem ownership metadata.
+- Preserved xAI refusal and truncation precedence. Malformed optional feed values use the existing fallbacks.
+- Latest validates household receipts before fetching either feed. An accepted forecast reuses its ranking in the single final plan assembly.
+- Existing freshness warnings take precedence over the feed-only comparison qualifier. `make fixtures` regenerated the original bytes.
+
 ## 0.2.1 (2026-11-28)
 
 - **Repository size cleanup.** The demo MP4 (36.7 MB) and the 71 PNG screenshots were removed

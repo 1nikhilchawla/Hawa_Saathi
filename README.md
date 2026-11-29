@@ -4,7 +4,7 @@ Hawa Saathi helps Delhi caregivers plan a day around smog and fixed commitments 
 It uses station readings to compare flexible errands and shows separate receipts for outdoor contact and direct emissions.
 The app also offers indoor actions, grounded answers, draft notices for resident groups and emergency help when a hazard is reported.
 
-**LIVE_URL:** <https://hawa-saathi.antideploy.app> · Antideploy, build 0.2.1, redeployed 29 Nov 2026.\
+**LIVE_URL:** <https://hawa-saathi.antideploy.app> · Antideploy. See the [deployed build](https://hawa-saathi.antideploy.app/healthz).\
 **VIDEO_URL:** [Demo video (3:44)](https://drive.google.com/file/d/1GrdpUBiRRp5ARue6zK0OEezEddtGIHnh/view?usp=sharing)
 
 Hosted AI uses Anthropic `claude-haiku-5-5` in `mode: model` with a 300-call daily cap, while local defaults use checked templates.

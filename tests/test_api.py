@@ -12,6 +12,7 @@ from unittest.mock import Mock
 import httpx
 import pytest
 
+from app import BUILD_VERSION
 from app.api import routes
 from app.api.controls import CSP
 from app.config import ROOT, load_settings
@@ -102,7 +103,7 @@ def plan_body(**profile_changes) -> dict:
 async def test_a06_security_headers_and_session_cookie(stack) -> None:
     client, _, _ = stack
     response = await client.get("/healthz")
-    assert response.json() == {"status": "ok", "build": "0.2.1"}  # REL-01
+    assert response.json() == {"status": "ok", "build": BUILD_VERSION}  # REL-01
     assert response.headers["content-security-policy"] == CSP
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["referrer-policy"] == "no-referrer"

@@ -1,6 +1,6 @@
 [project]
 name = "hawa-saathi"
-version = "0.2.1"
+version = "0.2.2"
 description = "Air-quality routine planner for Delhi families: archived station replay, two impact receipts and bounded GenAI."
 readme = "README.md"
 license = { text = "MIT" }
