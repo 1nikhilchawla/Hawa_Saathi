@@ -7,8 +7,8 @@ development origin; production is same-origin.
 from __future__ import annotations
 
 import mimetypes
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Callable
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
 import httpx
 from fastapi import FastAPI, Request
@@ -39,11 +39,10 @@ def _error(request: Request, status: int, message_id: str) -> JSONResponse:
     )
 
 
-def create_app(
-    settings: Settings | None = None, transport: httpx.AsyncBaseTransport | None = None
-) -> FastAPI:
-    """Build the app. Tests pass a mock transport; production uses the real network."""
-    config = settings or load_settings()
+def _lifespan(
+    config: Settings, transport: httpx.AsyncBaseTransport | None
+) -> Callable[[FastAPI], AbstractAsyncContextManager[None]]:
+    """The app's lifespan: one shared HTTP client and the AI service while the app runs."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -59,19 +58,11 @@ def create_app(
             )
             yield
 
-    app = FastAPI(
-        title="Hawa Saathi",
-        version=BUILD_VERSION,
-        lifespan=lifespan,
-        docs_url=None,
-        redoc_url=None,
-        openapi_url=None,
-    )
-    app.state.settings = config
-    app.state.revisions = {}
-    minute = float(registry().dec("min_per_hour"))
-    app.state.obs_cache = TTLCache(ttl_seconds=registry().int("obs_cache") * minute)
-    app.state.forecast_cache = TTLCache(ttl_seconds=registry().int("forecast_cache") * minute)
+    return lifespan
+
+
+def _add_error_handlers(app: FastAPI) -> None:
+    """Every error leaves as the sanitised JSON shape; nothing echoes the request or a trace."""
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
@@ -99,6 +90,26 @@ def create_app(
         """Answer an unexpected failure with error.unavailable (503), never a stack trace."""
         return _error(request, 503, "error.unavailable")
 
+
+def create_app(
+    settings: Settings | None = None, transport: httpx.AsyncBaseTransport | None = None
+) -> FastAPI:
+    """Build the app. Tests pass a mock transport; production uses the real network."""
+    config = settings or load_settings()
+    app = FastAPI(
+        title="Hawa Saathi",
+        version=BUILD_VERSION,
+        lifespan=_lifespan(config, transport),
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+    app.state.settings = config
+    app.state.revisions = {}
+    minute = float(registry().dec("min_per_hour"))
+    app.state.obs_cache = TTLCache(ttl_seconds=registry().int("obs_cache") * minute)
+    app.state.forecast_cache = TTLCache(ttl_seconds=registry().int("forecast_cache") * minute)
+    _add_error_handlers(app)
     app.include_router(router)
     # Some platforms' MIME tables (Windows) lack web fonts; without these StaticFiles sends
     # application/octet-stream, and gzip would recompress an already-compressed font.
