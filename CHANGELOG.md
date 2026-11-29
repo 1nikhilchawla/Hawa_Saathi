@@ -13,8 +13,9 @@
 - **README stats.** `make readme-stats` writes the pytest, Vitest, Playwright and risk-map counts
   into a dated README block; `check_repo` fails when they drift, when a count is typed by hand,
   or when a relative link in the README or `docs/` is broken.
-- **Live AI status.** The README states that AI is off on the live app, from a dated
-  `GET /v1/status`.
+- **AI on at the live app.** Redeployed with `ANTHROPIC_API_KEY` as a deployment secret,
+  `ENABLE_PAID_AI` set to `true` and `DAILY_LLM_CALLS` at 300; the README records the dated `GET /v1/status`
+  and one live Ask and one live Interpret, both validated model output.
 - `/healthz` reports `"build": "0.2.1"`, so a redeploy can be checked.
 
 Earlier changes are described in [`docs/FIXES_ROUND4.md`](docs/FIXES_ROUND4.md) and

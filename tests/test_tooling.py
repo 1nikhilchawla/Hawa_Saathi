@@ -729,9 +729,10 @@ def test_rel01_one_build_version_everywhere_and_a_changelog_entry_for_it() -> No
 
 
 def test_ai03_the_readme_ai_row_states_the_live_ai_status_with_its_date() -> None:
-    """AI-03: the README's AI row says whether AI is on at LIVE_URL, from a dated
-    `GET /v1/status`; with AI off it quotes `providerEnabled: false` and claims no live model
-    output there (model output is claimed only for the author's local live check)."""
+    """AI-03: the README's AI row records the latest dated `GET /v1/status` on LIVE_URL. With AI
+    off it quotes `providerEnabled: false`; with AI on it quotes `providerEnabled: true` and
+    `mode: model` and names the badge each live call showed (Ask, Interpret). No other README
+    line may still say the live app runs with AI off."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     row = next(line for line in readme.splitlines() if line.startswith("| **AI** |"))
     live = re.search(
@@ -739,12 +740,19 @@ def test_ai03_the_readme_ai_row_states_the_live_ai_status_with_its_date() -> Non
         row,
     )
     assert live, row
-    if live.group(2) == "off":
-        assert "`providerEnabled: false`" in row
-        assert "`mode: template`" in row
-    else:
-        assert "`providerEnabled: true`" in row
-        assert "`mode: model`" in row
+    # The 29 Nov 2026 redeploy turned AI on (key as a deployment secret, daily cap 300 calls).
+    assert (live.group(1), live.group(2)) == ("29 Nov 2026", "on")
+    assert "`providerEnabled: true`" in row
+    assert "`mode: model`" in row
+    for badge in ("AI-written from 3 checked sources", "AI suggestion — confirm"):
+        assert badge in row, badge
+    stale = [
+        line for line in readme.splitlines() if re.search(r"AI off\b", line) and "LIVE" in line
+    ]
+    stale += [line for line in readme.splitlines() if "Deployed with AI off" in line]
+    live_app = next(line for line in readme.splitlines() if line.startswith("| **Live app** |"))
+    assert "AI off" not in live_app
+    assert stale == []
 
 
 def test_doc02_readme_links_resolve_and_the_live_and_video_urls_lead(

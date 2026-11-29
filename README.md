@@ -6,12 +6,12 @@
 
 | | |
 |---|---|
-| **Live app** | LIVE_URL above, on Antideploy, built from the [`Dockerfile`](Dockerfile), AI off (answers use checked templates). Checked on 28 Nov 2026: `/healthz`, `/v1/status`, the recorded-day flow (example household → 12:00–12:30), the emergency flow (help first, **Not sure** keeps it on) and the security headers. How it was deployed: [`docs/DEPLOY.md`](docs/DEPLOY.md). [`render.yaml`](render.yaml) still describes a Render deploy. |
+| **Live app** | LIVE_URL above, on Antideploy, built from the [`Dockerfile`](Dockerfile), build 0.2.1 with AI on (see the AI row; at most 300 provider calls a day). Checked on 28 Nov 2026: the recorded-day flow (example household → 12:00–12:30) and the emergency flow (help first, **Not sure** keeps it on); after the 29 Nov 2026 redeploy: `/healthz` (`build 0.2.1`), `/v1/status` and the security headers. How it was deployed: [`docs/DEPLOY.md`](docs/DEPLOY.md). [`render.yaml`](render.yaml) still describes a Render deploy. |
 | **Repository** | [github.com/1nikhilchawla/Hawa_Saathi](https://github.com/1nikhilchawla/Hawa_Saathi) |
 | **Demo video** | VIDEO_URL above (3:44): a 20 s motion-graphics intro, then the app recorded live on localhost with every input typed on screen. The MP4 is shared on Google Drive; it and its captions and chapter list are not kept in Git, so the repository stays under its size limit. QA: [`video/CHECKLIST.md`](video/CHECKLIST.md). |
 | **CI** | [![check](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml/badge.svg)](https://github.com/1nikhilchawla/Hawa_Saathi/actions/workflows/check.yml) [`.github/workflows/check.yml`](.github/workflows/check.yml) runs `make check` (plus Playwright and Lighthouse) on Ubuntu on every push. Its first run starts with the first push; the badge shows the real result. |
 | **Data** | Recorded CPCB/DPCC station readings for Anand Vihar on **12 Nov 2026** (23 of 24 hours; 11:00–12:00 missing, kept as a gap). **Live station feed not connected** (no OpenAQ key). The CAMS regional model is fetched live without a key and shown only as a labelled estimate; it never ranks times without a fresh station reading. |
-| **AI** | **Off by default — answers use checked templates.** On LIVE_URL, checked 28 Nov 2026 with `GET /v1/status`: AI is off (`providerEnabled: false`, `mode: template`), so no AI call was made there. Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). The author's local live check (16 calls in total, [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)): on 28 Nov 2026 Interpret, Ask, Explain (English and Hindi) and the RWA notice (English and Hindi) all returned model output that passed the server's validators. AI-on screens: [Interpret](docs/screenshots/ai-interpret-1280.webp), [Ask](docs/screenshots/ai-ask-1280.webp). `GET /v1/status` reports the mode and the last provider outcome. |
+| **AI** | **On at LIVE_URL; off by default in the code (answers then use checked templates).** On LIVE_URL, checked 29 Nov 2026 with `GET /v1/status`: AI is on (`providerEnabled: true`, `mode: model`, `claude-haiku-5-5`, `DAILY_LLM_CALLS=300`). Two live calls that day, both validated (`lastProvider.outcome: ok`): Interpret turned "School ki chhutti fixed hai, samaan baad mein" into "Fixed: pickup · Can move: errand" under the badge **AI suggestion — confirm**, and Ask answered "Do houseplants clean smoke from a room?" under **AI-written from 3 checked sources**. Paid calls need a key, `ENABLE_PAID_AI` set to `true` and a daily cap (`DAILY_LLM_CALLS`). The author's local live check (16 calls in total, [`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)): on 28 Nov 2026 Interpret, Ask, Explain (English and Hindi) and the RWA notice (English and Hindi) all returned model output that passed the server's validators. AI-on screens: [Interpret](docs/screenshots/ai-interpret-1280.webp), [Ask](docs/screenshots/ai-ask-1280.webp). `GET /v1/status` reports the mode and the last provider outcome. |
 | **Reviews pending** | Emergency copy (clinical) and Hindi text (native speaker). |
 
 ```powershell
@@ -58,11 +58,11 @@ Run `make demo` and open `http://127.0.0.1:8000/#/profile`.
   needs an OpenAQ key. Other localities say "no station data" rather than borrow a far station.
 - **CAMS is a model:** the regional value is an estimate for the wider area, labelled as one,
   and never used to rank times.
-- **AI off by default:** live AI has been checked in 16 calls. On 28 Nov 2026 all four tasks
+- **AI off by default in the code:** a key, `ENABLE_PAID_AI` set to `true` and a daily cap turn it on, as on the live app. The author's local check used 16 calls. On 28 Nov 2026 all four tasks
   (Explain and the notice in English and Hindi) returned validated model output
   ([`docs/AI_LIVE_CHECK.md`](docs/AI_LIVE_CHECK.md)). There is no AI-on capture of the notice:
   the call budget ran out.
-- **Deployed with AI off** at <https://hawa-saathi.antideploy.app>; the manual screen-reader pass is still to do.
+- **Deployed with AI on** at <https://hawa-saathi.antideploy.app> (at most 300 provider calls a day; set a monthly spend limit in the Anthropic console too); the manual screen-reader pass is still to do.
 
 Hawa Saathi helps a caregiver in Delhi plan a day around smog. A first visit opens a blank
 four-step household setup (or an example household, labelled as one). The family says where they

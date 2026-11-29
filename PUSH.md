@@ -123,7 +123,8 @@ Expect `status ok` and `build 0.2.1`.
 Invoke-RestMethod "$base/v1/status"
 ```
 
-Expect `providerEnabled False` and `mode template`.
+Expect `providerEnabled False` and `mode template` without a key; with AI on (the live app since
+29 Nov 2026), `providerEnabled True` and `mode model`.
 
 ```powershell
 (Invoke-WebRequest "$base/healthz" -UseBasicParsing).Headers | Format-List

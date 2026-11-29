@@ -56,6 +56,9 @@ and the account token stays in `~/.antideploy/config.json`, outside the reposito
 
 1. The variables in §3 below were written once with `PUT /api/v1/secrets` (body `{"env": {…}}`),
    with `SESSION_HMAC_KEY` generated on the machine and never printed. `PORT` is set by the host.
+   On 29 Nov 2026 AI was turned on with one more `PUT` (it merges; the other names stayed):
+   `ANTHROPIC_API_KEY` read from the local `.env` and never printed, `ENABLE_PAID_AI=true` and
+   `DAILY_LLM_CALLS=300`, followed by a deploy of build 0.2.1.
 2. The upload is the Git-tracked tree without the demo video (the platform caps an upload at
    28 MiB), so `.env` and other ignored files can never be sent:
 
@@ -123,7 +126,8 @@ Invoke-RestMethod "$base/v1/status"
 ```
 
 Expect `providerEnabled False`, `mode template`, `liveStation False` and `lastProvider` empty
-until AI is on; the response holds provider and model names, never a key.
+until AI is on (then `providerEnabled True`, `mode model`, as on the live app since 29 Nov 2026);
+the response holds provider and model names, never a key.
 
 Then run the browser checks in [`PUSH.md`](../PUSH.md) step 8 (example household, emergency,
 Leave safety help, Sources headers). A URL goes into the README only after all of these pass.
