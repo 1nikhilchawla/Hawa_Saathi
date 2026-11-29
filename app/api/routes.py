@@ -37,7 +37,7 @@ from app.config import Settings, load_json, registry, sources_by_id
 from app.llm.port import Task
 from app.llm.render import blocked_result
 from app.llm.tasks import AIBody, AIService, AskBody, ExplainBody, NoticeBody, ProfileBody
-from app.models import AIResult, Hour, Plan, PlanRequest, decimal_text
+from app.models import AIResult, Hour, Plan, PlanRequest, Station, decimal_text
 from app.planner import IST, build_plan, demo_request, match_station, replay_plan
 from app.safety.gate import assess_safety
 
@@ -278,11 +278,23 @@ async def conditions(
     """
     station, state, jurisdiction = match_station(locality)
     now = now_for(request.app.state.settings.replay_clock, IST)
-    now_ist = now.astimezone(IST)
     obs, fc = await live_inputs(request, locality)
-    common: dict[str, Any] = {
+    common = _conditions_common(request, locality, station, state, now)
+    if mode == "archive":
+        body = _archive_conditions(state, jurisdiction, as_of, now, fc)
+    else:
+        body = _latest_conditions(state, jurisdiction, now, obs, fc)
+    mark(request, outcome=mode)
+    return JSONResponse({**common, **body})
+
+
+def _conditions_common(
+    request: Request, locality: str, station: Station | None, state: str, now: datetime
+) -> dict[str, Any]:
+    """The greeting and station fields both modes share."""
+    return {
         "locality": locality,
-        "greeting": greeting_for(now_ist),
+        "greeting": greeting_for(now.astimezone(IST)),
         "station_state": state,
         "station": None if station is None else station.name,
         # Shown only when the station is not at the locality itself.
@@ -291,31 +303,36 @@ async def conditions(
         else distance_slot(station.distance_km).model_dump(mode="json"),
         "live_feed": request.app.state.settings.openaq_api_key is not None,
     }
-    if mode == "archive":
-        day = as_of or date.fromisoformat(str(load_json("demo.json")["archive_date"]))
-        hours = tuple(h for h in load_archive() if h.start.astimezone(IST).date() == day)
-        matched = hours if state == "matched" else ()
-        order = resolve_order(jurisdiction, day)
-        body: dict[str, Any] = {
-            **common,
-            "mode": "archive",
-            "as_of": day.isoformat(),
-            "evidence_kind": "archived observation",
-            "hours": _hour_rows(matched),
-            "hero": archive_hero(matched, day, now_ist, IST) if matched else None,
-            "regional": regional_block(
-                fc, now, IST, rank_eligible=False, rank_reason="archive_mode"
-            ),
-            "order": order.model_dump(mode="json"),
-            "warnings": [],
-            "sources": sorted({"obs.av.nov", "cams.model", *order.order_ids}),
-        }
-        mark(request, outcome="archive")
-        return JSONResponse(body)
+
+
+def _archive_conditions(
+    state: str, jurisdiction: str, as_of: date | None, now: datetime, fc: Forecast
+) -> dict[str, Any]:
+    """Archive mode: the recorded day's hours and hero; the regional model never ranks."""
+    day = as_of or date.fromisoformat(str(load_json("demo.json")["archive_date"]))
+    hours = tuple(h for h in load_archive() if h.start.astimezone(IST).date() == day)
+    matched = hours if state == "matched" else ()
+    order = resolve_order(jurisdiction, day)
+    return {
+        "mode": "archive",
+        "as_of": day.isoformat(),
+        "evidence_kind": "archived observation",
+        "hours": _hour_rows(matched),
+        "hero": archive_hero(matched, day, now.astimezone(IST), IST) if matched else None,
+        "regional": regional_block(fc, now, IST, rank_eligible=False, rank_reason="archive_mode"),
+        "order": order.model_dump(mode="json"),
+        "warnings": [],
+        "sources": sorted({"obs.av.nov", "cams.model", *order.order_ids}),
+    }
+
+
+def _latest_conditions(
+    state: str, jurisdiction: str, now: datetime, obs: LiveObservation, fc: Forecast
+) -> dict[str, Any]:
+    """Latest mode: the live feed and the regional model, ranked only when every rule passes."""
     verdict = assess_freshness(obs, fc, now, state, None)
-    order = resolve_order(jurisdiction, now_ist.date(), now=now)
-    body = {
-        **common,
+    order = resolve_order(jurisdiction, now.astimezone(IST).date(), now=now)
+    return {
         "mode": "latest",
         "observation": {
             "state": obs.state,
@@ -343,8 +360,6 @@ async def conditions(
         "order": order.model_dump(mode="json"),
         "sources": ["obs.live", "cams.model", *order.order_ids],
     }
-    mark(request, outcome="latest")
-    return JSONResponse(body)
 
 
 # ---------------------------------------------------------------- plan
