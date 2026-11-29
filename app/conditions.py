@@ -36,7 +36,7 @@ class Locality:
 
 def localities() -> tuple[Locality, ...]:
     """Every locality in `data/stations.json`, in display order."""
-    rows: Sequence[Mapping[str, Any]] = load_json("stations.json")["localities"]  # type: ignore[assignment]
+    rows: Sequence[Mapping[str, Any]] = load_json("stations.json")["localities"]  # type: ignore[assignment]  # Shipped locality rows.
     return tuple(
         Locality(
             id=str(row["id"]),
@@ -130,7 +130,7 @@ def archive_hero(
 
 
 def now_for(replay_clock: time | None, zone: tzinfo) -> datetime:
-    """The current instant, or today at REPLAY_CLOCK in `zone` when one is pinned (U-6)."""
+    """The current instant, or today at REPLAY_CLOCK in `zone` when one is pinned."""
     now = datetime.now(UTC)
     if replay_clock is None:
         return now

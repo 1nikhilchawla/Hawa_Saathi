@@ -1,6 +1,6 @@
 /**
  * AI and live-data status from `GET /v1/status`: fetched on page load and again after every AI
- * response, so a provider failure shows on the chip instead of failing silently (G-3). Names
+ * response, so a provider failure shows on the chip. Names
  * only: the server never returns a key.
  */
 import { useEffect, useState } from 'react';

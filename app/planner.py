@@ -56,6 +56,7 @@ from app.models import (
     SeriesPoint,
     Slot,
     Station,
+    StationState,
     Ventilation,
     WindowMark,
 )
@@ -84,9 +85,9 @@ def haversine_km(lat1: Decimal, lon1: Decimal, lat2: Decimal, lon2: Decimal) -> 
     return Decimal(repr(2 * radius * math.asin(math.sqrt(a))))
 
 
-def match_coordinates(lat: Decimal, lon: Decimal) -> tuple[Station | None, str]:
+def match_coordinates(lat: Decimal, lon: Decimal) -> tuple[Station | None, StationState]:
     """Nearest station to a point; 'distant' at or beyond `distance_flag` km."""
-    stations = list(_stations()["stations"])  # type: ignore[call-overload]
+    stations = list(_stations()["stations"])  # type: ignore[call-overload]  # Shipped station array.
     best: tuple[Decimal, dict[str, str]] | None = None
     for raw in stations:
         km = haversine_km(lat, lon, Decimal(raw["lat"]), Decimal(raw["lon"]))
@@ -103,14 +104,14 @@ def match_coordinates(lat: Decimal, lon: Decimal) -> tuple[Station | None, str]:
     return station, "matched"
 
 
-def match_station(locality: str) -> tuple[Station | None, str, str]:
+def match_station(locality: str) -> tuple[Station | None, StationState, str]:
     """Map a locality ID to (station, state, jurisdiction).
 
     A locality without coordinates or unknown to the build stays unmapped. One with coordinates
     is matched to its nearest station with data; at or beyond `distance_flag` km it is
     `distant`, so its times are never compared on another place's readings.
     """
-    for raw in _stations()["localities"]:  # type: ignore[attr-defined]
+    for raw in _stations()["localities"]:  # type: ignore[attr-defined]  # Shipped locality array.
         if raw["id"] == locality:
             if raw["lat"] is None:
                 return None, "unmapped", str(raw["jurisdiction"])
@@ -269,7 +270,7 @@ def build_plan(
         version=PLAN_VERSION,
         context=ctx,
         matched_station=station,
-        station_state=station_state,  # type: ignore[arg-type]
+        station_state=station_state,
         safety="clear",
         safety_result=safety,
         action_ids=_plan_actions(profile, day.fixed_ids, ranking, receipts),
@@ -314,7 +315,7 @@ def _help_plan(
     request: PlanRequest,
     safety: SafetyResult,
     station: Station | None,
-    station_state: str,
+    station_state: StationState,
     help_slot: Slot,
 ) -> Plan:
     """The plan when the gate is not clear: help (or one clarifying question) and nothing else."""
@@ -325,7 +326,7 @@ def _help_plan(
         version=PLAN_VERSION,
         context=request.context,
         matched_station=station,
-        station_state=station_state,  # type: ignore[arg-type]
+        station_state=station_state,
         safety=safety.state,
         safety_result=safety,
         action_ids=help_actions,
@@ -429,16 +430,6 @@ def _dated(ctx: Context) -> tuple[Slot, ...]:
         evidence_kind="archived observation",
     )
     return (slot,)
-
-
-TAILORED_ACTIONS = (
-    "care.vulnerable_short_outdoors",
-    "cook.lpg",
-    "cook.already_clean",
-    "cook.single_room_smoke",
-    "room.info_only",
-    "room.size_info",
-)
 
 
 def tailored_actions(profile: Profile, receipts: dict[str, Receipt]) -> list[str]:

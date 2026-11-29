@@ -142,7 +142,7 @@ async def healthz() -> dict[str, str]:
 
 @router.get("/v1/replay", name="replay")
 async def replay(request: Request) -> Response:
-    """The public reference plan, plus the request it was built from (EFF-02).
+    """The public reference plan, plus the request it was built from.
 
     `request` is the example household's `PlanRequest`, so a client can reproduce, re-plan or
     resubmit the replayed day through `POST /v1/plan`.
@@ -171,7 +171,7 @@ async def status(request: Request) -> dict[str, Any]:
         "model": settings.model_id,
         "mode": "model" if enabled else "template",
         "liveStation": settings.openaq_api_key is not None,
-        # G-3: how the most recent real provider call ended, so a fallback is never silent.
+        # Report how the most recent real provider call ended so a fallback is visible.
         "lastProvider": last.as_dict() if (last := request.app.state.ai.last_provider) else None,
     }
 
@@ -183,7 +183,7 @@ async def sources() -> Response:
     stations = load_json("stations.json")
     missing = [
         (datetime.fromisoformat(start), datetime.fromisoformat(end))
-        for start, end in provenance["missing"]  # type: ignore[attr-defined]
+        for start, end in provenance["missing"]  # type: ignore[attr-defined]  # Shipped gap pairs.
     ]
     body = {
         "sources": [record.model_dump(mode="json") for record in sources_by_id().values()],
@@ -243,8 +243,8 @@ async def live_inputs(request: Request, locality_id: str) -> tuple[LiveObservati
     fc_cache: TTLCache = app_state.forecast_cache
     obs = obs_cache.get(locality_id)
     fc = fc_cache.get(locality_id)
-    # EFF-01: per source, so a warm forecast reads as a hit even when the observation cannot be
-    # cached (no OpenAQ key); also sent to the client as the x-cache header.
+    # Report each source separately so a warm forecast is a hit without an OpenAQ key.
+    # The client also sees this in the x-cache header.
     state = {"forecast": fc is not None, "observation": obs is not None}
     mark(request, cache=",".join(f"{k}={'hit' if v else 'miss'}" for k, v in state.items()))
     if obs is None:

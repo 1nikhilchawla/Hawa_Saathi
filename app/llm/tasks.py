@@ -1,8 +1,8 @@
 """The four bounded GenAI tasks with consent, safety-first gating, caching and template fallback.
 
-Order inside every task: safety gate → deterministic preparation (plan, retrieval, facts) →
-consent → daily budget → cache → one provider attempt → validation → render. Code owns every
-number: the model only picks IDs and writes a placeholder-only `message`.
+Each task runs the safety gate, deterministic preparation, consent check and cache lookup.
+On a cache miss it reserves the daily budget, tries the provider once, validates and renders.
+Code owns every number. The model only picks IDs and writes a placeholder-only `message`.
 
 This module composes AIService and runs the profile task; Ask, Explain and the RWA notice
 live in ask.py, explain.py and notice.py, and the shared pieces in core.py.

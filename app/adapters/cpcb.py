@@ -57,8 +57,8 @@ def same_unit(text: object) -> bool:
 def station_for(locality: str) -> Mapping[str, Any] | None:
     """The OpenAQ-mapped station record for a locality, if any."""
     doc = load_json("stations.json")
-    localities = {loc["id"]: loc for loc in doc["localities"]}  # type: ignore[attr-defined]
-    stations = {s["id"]: s for s in doc["stations"]}  # type: ignore[attr-defined]
+    localities = {loc["id"]: loc for loc in doc["localities"]}  # type: ignore[attr-defined]  # Shipped locality rows.
+    stations = {s["id"]: s for s in doc["stations"]}  # type: ignore[attr-defined]  # Shipped station rows.
     loc = localities.get(locality)
     if loc is None or loc["station_id"] is None:
         return None

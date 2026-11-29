@@ -1,4 +1,4 @@
-"""SIZE-03: fail when the packed Git history is over `max_pack_bytes`.
+"""Fail when the packed Git history is over `max_pack_bytes`.
 
 CI runs it on a full-history checkout (`fetch-depth: 0`, where every object arrives in one pack),
 right after printing `git count-objects -vH`:

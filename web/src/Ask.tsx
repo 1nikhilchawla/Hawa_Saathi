@@ -6,7 +6,7 @@
  */
 import { CalendarClock, MessageCircleQuestion, Send } from 'lucide-react';
 import { Suspense, lazy, useState } from 'react';
-import { ApiError, fetchAI, type AIResult, type Source } from './api';
+import { fetchAI, type AIResult, type Source } from './api';
 import { SafetyNet, hasHelpLine } from './components/SafetyNet';
 import { Banner, Button, StateChip } from './components/ui';
 import { limit, t } from './copy';
@@ -17,8 +17,7 @@ import { aiStatusText, useStatus } from './status';
 import { AiLines } from './components/AiLines';
 
 const SourceDrawer = lazy(() => import('./components/SourceDrawer'));
-/** Questions answered from reviewed passages. */
-/** Suggested questions; on Hindi screens the Hindi question is shown and sent (U-5). */
+/** Suggested questions from reviewed passages, shown and sent in Hindi on Hindi screens. */
 const SUGGESTIONS: { text: string; lang: 'en' | 'hi-Latn'; hi: string }[] = [
   { text: 'Do plants clean smoke?', lang: 'en', hi: 'क्या पौधे धुआँ साफ़ करते हैं?' },
   { text: 'Paudhe se dhuaan saaf hota hai kya?', lang: 'hi-Latn', hi: 'क्या पौधों से धुआँ साफ़ होता है?' },
@@ -26,7 +25,7 @@ const SUGGESTIONS: { text: string; lang: 'en' | 'hi-Latn'; hi: string }[] = [
   { text: 'Is LPG cleaner than a chulha for cooking?', lang: 'en', hi: 'क्या खाना पकाने के लिए LPG, चूल्हे से साफ़ है?' },
   { text: 'What does GRAP Stage III mean for my family?', lang: 'en', hi: 'GRAP चरण III का मेरे परिवार के लिए क्या मतलब है?' },
 ];
-/** What Ask can help with (U-5), shown before the first answer. */
+/** What Ask can help with, shown before the first answer. */
 const CAN_HELP = [
   'When to do an errand so you breathe less smoke',
   'Indoor air: free steps and the purifier size for your room',
@@ -73,8 +72,8 @@ export default function Ask({ state, dispatch, navigate }: ScreenProps) {
         }),
       );
       setStatus('idle');
-    } catch (exc) {
-      setStatus(exc instanceof ApiError ? 'error' : 'error');
+    } catch {
+      setStatus('error');
     }
   }
 

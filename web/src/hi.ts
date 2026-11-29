@@ -1,7 +1,7 @@
 /**
  * Hindi interface text keyed by the English source string (drafts pending native review).
  * Placeholders in braces are filled by `translate`; text missing here falls back to English and
- * fails the A11 untranslated-strings test.
+ * fails the untranslated-strings test.
  */
 export const HI: Record<string, string> = {
   '({n} bytes)': '({n} बाइट)',

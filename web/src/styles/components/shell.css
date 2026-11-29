@@ -151,8 +151,7 @@
 
 @media (max-width: 719px) {
   .tabnav,
-  .topbar .context,
-  .topbar .btn--help-text {
+  .topbar .context {
     display: none;
   }
   .bottomnav {
@@ -211,7 +210,7 @@
   display: none;
 }
 @media (max-width: 419px) {
-  /* U-3: the wordmark stays visible on a 360 px phone, one line, a little smaller. */
+  /* The smaller wordmark stays visible on one line at 360 px. */
   .brand__name {
     font-size: var(--fs-meta);
     white-space: nowrap;
@@ -234,7 +233,7 @@
   }
 }
 @media (max-width: 359px) {
-  /* A11Y-03: at 320 px the wordmark, both language buttons and Get help (all 44 px targets) share
+  /* At 320 px the wordmark, both language buttons and Get help (all 44 px targets) share
      one line: tighter spacing, an auto margin instead of the spacer, and no decorative phone icon. */
   .topbar__inner {
     gap: var(--s1);

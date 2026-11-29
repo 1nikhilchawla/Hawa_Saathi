@@ -489,7 +489,7 @@ def _node_tool(*args: str) -> str:
     node = shutil.which("node")
     if node is None:
         raise RuntimeError("node is not on PATH (needed to count Vitest and Playwright tests)")
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(  # noqa: S603  # Fixed local Node tool arguments.
         [node, *args],
         cwd=ROOT / "web",
         capture_output=True,
@@ -519,18 +519,18 @@ def collect_counts() -> Counts:
 
 def stats_block(counts: Counts, day: str) -> str:
     """The verification stats block body: totals, then one row per test file."""
-    suites = (("pytest", "collected"), ("Vitest", "run"), ("Playwright", "listed"))
+    suites = (
+        ("pytest", "collected", counts["pytest"]),
+        ("Vitest", "run", counts["vitest"]),
+        ("Playwright", "listed", counts["playwright"]),
+    )
     pytest_total, vitest_total, playwright_total = (
-        f"**{name} {sum(counts[name.lower()].values())}** {how}"  # type: ignore[literal-required]
-        for name, how in suites
+        f"**{name} {sum(files.values())}** {how}" for name, how, files in suites
     )
     rows = [
         f"| {name} | `{file}` | {n} |"
-        for name, _how in suites
-        for file, n in sorted(
-            counts[name.lower()].items(),  # type: ignore[literal-required]
-            key=lambda item: (-item[1], item[0]),
-        )
+        for name, _, files in suites
+        for file, n in sorted(files.items(), key=lambda item: (-item[1], item[0]))
     ]
     return (
         f"Counted on {day} by `make readme-stats`: {pytest_total}, {vitest_total},\n"

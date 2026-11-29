@@ -62,7 +62,7 @@ def _render_notice(
 
 def _notice_request(facts: PublicFacts, language: Lang) -> tuple[dict[str, Any], dict[str, Any]]:
     """The model's payload and narrowed schema for one notice."""
-    # AI-01: each fact names the placeholders its clause needs in the message, and the schema
+    # Each fact names the placeholders its clause needs in the message, and the schema
     # offers only the clauses and facts supplied for this notice.
     payload = {
         "mode": "archive" if facts.replay else "latest",

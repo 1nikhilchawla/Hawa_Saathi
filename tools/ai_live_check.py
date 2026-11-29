@@ -10,7 +10,7 @@ No key, header or personal text is written anywhere; the inputs are fixed exampl
 
 Usage: make ai-live-check ARGS=--yes-paid-calls
    or: uv run python tools/ai_live_check.py --yes-paid-calls [--tasks ask,notice]
-Never run in CI (tests/test_tooling.py checks that no workflow or make target reaches it).
+The dedicated make target is opt-in and excluded from make check and CI.
 """
 
 from __future__ import annotations
@@ -33,12 +33,12 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.config import load_settings, registry  # noqa: E402
-from app.llm.cache import AICache  # noqa: E402
-from app.llm.port import make_provider  # noqa: E402
-from app.llm.tasks import AIService, AskBody, ExplainBody, NoticeBody, ProfileBody  # noqa: E402
-from app.models import Consent, SafetyFlags  # noqa: E402
-from app.planner import demo_request  # noqa: E402
+from app.config import load_settings, registry  # noqa: E402  # Add the repo to sys.path first.
+from app.llm.cache import AICache  # noqa: E402  # Add the repo to sys.path first.
+from app.llm.port import make_provider  # noqa: E402  # Add the repo to sys.path first.
+from app.llm.tasks import AIService, AskBody, ExplainBody, NoticeBody, ProfileBody  # noqa: E402  # Add the repo to sys.path first.
+from app.models import Consent, SafetyFlags  # noqa: E402  # Add the repo to sys.path first.
+from app.planner import demo_request  # noqa: E402  # Add the repo to sys.path first.
 
 MAX_CALLS = 6
 YES = Consent(adult_managed=True, allow_remote=True)

@@ -46,7 +46,7 @@ export default function Help({ state, dispatch, navigate }: ScreenProps) {
   const [showOther, setShowOther] = useState(false);
   const lang = useLang();
   const tr = useT();
-  /** The chosen language; the other one (marked with its own lang) only when asked for (U-4). */
+  /** Show the chosen language first. Mark the other language separately when requested. */
   const pair = (en: string, hi: string, strong = false) => {
     const first = lang === 'hi' ? hi : en;
     const second = lang === 'hi' ? <p lang="en">{en}</p> : <p lang="hi">{hi}</p>;

@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.check_archive import FIELDS  # noqa: E402
+from tools.check_archive import FIELDS  # noqa: E402  # Add the repo to sys.path first.
 
 ZONE = ZoneInfo("Asia/Kolkata")
 UNIT = "µg/m³"

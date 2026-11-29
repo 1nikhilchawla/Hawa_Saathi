@@ -85,6 +85,7 @@ def _add_error_handlers(app: FastAPI) -> None:
         """Answer a request body that fails validation with error.invalid_shape (422)."""
         return _error(request, 422, "error.invalid_shape")
 
+    # Keep unexpected failures in the public error envelope without exposing internals.
     @app.exception_handler(Exception)
     async def unavailable(request: Request, _exc: Exception) -> JSONResponse:
         """Answer an unexpected failure with error.unavailable (503), never a stack trace."""
@@ -117,7 +118,7 @@ def create_app(
     mimetypes.add_type("font/woff", ".woff")
     if WEB_DIST.exists():
         app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")
-    # PERF-02: gzip JSON, HTML, JS and CSS over the size floor. Fonts, images and other
+    # Gzip JSON, HTML, JS and CSS over the size floor. Fonts, images and other
     # compressed types are left alone (Starlette's list covers woff/woff2, png, jpeg, webp, avif,
     # gif, zip and gzip). It sits inside `Controls`, which adds the security headers afterwards.
     app.add_middleware(

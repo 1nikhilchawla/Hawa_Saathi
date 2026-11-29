@@ -1,5 +1,5 @@
 /**
- * The badge on every AI-produced block (ALIGN-04 G-4): who wrote it and from how many checked
+ * The badge on every AI-produced block says who wrote it and from how many checked
  * sources. The count is the distinct source IDs the server attached to the answer (citations and
  * line sources), never typed in. Interpret proposals are suggestions the adult must confirm.
  */

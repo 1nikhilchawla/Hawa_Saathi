@@ -30,10 +30,10 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.adapters import ALLOWED_HOSTS  # noqa: E402
-from app.adapters.cpcb import BASE, parse_hours, pm25_sensor_ids  # noqa: E402
-from app.models import Hour  # noqa: E402
-from tools.check_archive import FIELDS  # noqa: E402
+from app.adapters import ALLOWED_HOSTS  # noqa: E402  # Add the repo to sys.path first.
+from app.adapters.cpcb import BASE, parse_hours, pm25_sensor_ids  # noqa: E402  # Add the repo to sys.path first.
+from app.models import Hour  # noqa: E402  # Add the repo to sys.path first.
+from tools.check_archive import FIELDS  # noqa: E402  # Add the repo to sys.path first.
 
 ZONE = ZoneInfo("Asia/Kolkata")
 PAGE_LIMIT = 1000
@@ -222,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     except (BackfillError, httpx.HTTPError) as exc:
         print(f"backfill failed: {exc}", file=sys.stderr)
         return 1
-    for extract in manifest["extracts"]:  # type: ignore[attr-defined]
+    for extract in manifest["extracts"]:  # type: ignore[attr-defined]  # Manifest extracts are a list.
         print(f"{extract['path']}: {extract['slots']} hours, {len(extract['missing'])} missing")
     return 0
 

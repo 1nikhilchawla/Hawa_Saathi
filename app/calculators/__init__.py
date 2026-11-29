@@ -138,7 +138,7 @@ def render_range_slot(
     """Render a signed range as a delta slot.
 
     A range wholly above zero is a reduction ('less'); wholly below zero is 'more' and is shown as
-    magnitudes; a sign-crossing range keeps its signs and has no direction (R35).
+    magnitudes; a sign-crossing range keeps its signs and has no direction.
     """
     if lo > hi:
         raise CalculatorError("range is reversed")

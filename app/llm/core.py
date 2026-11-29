@@ -118,7 +118,7 @@ AIBody = ProfileBody | ExplainBody | AskBody | NoticeBody
 # ---------------------------------------------------------------- service core
 
 
-# How a provider failure is reported in /v1/status (G-3): timeouts, transport or HTTP errors,
+# How a provider failure is reported in /v1/status: timeouts, transport or HTTP errors,
 # and everything else (truncated, refused, malformed or rejected by a validator).
 TIMEOUT_REASONS = frozenset({"timeout"})
 HTTP_REASONS = frozenset({"http_error", "auth_error", "provider_rate_limited", "transport_error"})

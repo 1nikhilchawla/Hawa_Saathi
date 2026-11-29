@@ -16,7 +16,7 @@ function firstSentence(text: string): string {
 
 /**
  * Emergency hero; `active` means a current emergency or urgent result. The chosen language is
- * shown; `showOther` adds the other one (U-4). The Call button always carries both labels.
+ * shown. `showOther` adds the other language. The Call button always carries both labels.
  */
 export function EmergencyHero({
   active,

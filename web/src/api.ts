@@ -343,7 +343,7 @@ export interface HourRow {
 export interface Hero {
   status: 'recorded' | 'live' | 'unavailable';
   recorded_on: string | null;
-  /** Archive mode: the recorded hour shown ("09:00–10:00"), chosen by the time of day (U-6). */
+  /** Archive mode: the recorded hour shown ("09:00–10:00"), chosen by the time of day. */
   hour?: string | null;
   age: string | null;
   slot: Slot | null;
@@ -387,7 +387,7 @@ export interface Status {
   model: string;
   mode: 'model' | 'template';
   liveStation: boolean;
-  /** How the most recent real provider call ended (G-3); null until one has run. */
+  /** How the most recent real provider call ended, or null before the first call. */
   lastProvider?: { outcome: 'ok' | 'http_error' | 'timeout' | 'validation_fallback'; reason: string | null; at: string } | null;
 }
 

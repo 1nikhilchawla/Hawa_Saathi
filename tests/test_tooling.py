@@ -44,8 +44,8 @@ def test_t01_portal_import_reproduces_the_shipped_archive_byte_for_byte() -> Non
     assert result.extract == shipped
     derived = result.manifest["derived"]
     raw = result.manifest["raw"]
-    assert derived["sha256"] == PROVENANCE["derived"]["sha256"]  # type: ignore[index]
-    assert raw["sha256"] == PROVENANCE["raw"]["sha256"]  # type: ignore[index]
+    assert derived["sha256"] == PROVENANCE["derived"]["sha256"]  # type: ignore[index]  # Provenance fixture has these hashes.
+    assert raw["sha256"] == PROVENANCE["raw"]["sha256"]  # type: ignore[index]  # Provenance fixture has these hashes.
     assert result.manifest["slots"] == 24
     assert result.manifest["reported"] == 23
     assert result.manifest["missing"] == PROVENANCE["missing"]
@@ -57,7 +57,7 @@ def test_t02_another_station_keeps_every_published_cell_and_every_gap() -> None:
     rows = result.extract.decode("utf-8").splitlines()[1:]
     assert len(rows) == result.manifest["slots"] == 24
     blanks = [r for r in rows if ",missing," in r]
-    assert len(blanks) == len(result.manifest["missing"])  # type: ignore[arg-type]
+    assert len(blanks) == len(result.manifest["missing"])  # type: ignore[arg-type]  # Missing intervals are a list.
     assert all(station in r for r in rows)
 
 
@@ -145,11 +145,11 @@ def test_t05_backfill_keeps_raw_bytes_hashes_and_gaps_and_never_writes_the_key(
             client=client,
             now=lambda: NOW,
         )
-    for raw in manifest["raw"]:  # type: ignore[attr-defined]
+    for raw in manifest["raw"]:  # type: ignore[attr-defined]  # Raw manifest entries are a list.
         data = (tmp_path / raw["path"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == raw["sha256"]
         assert len(data) == raw["bytes"]
-    (extract,) = manifest["extracts"]  # type: ignore[misc]
+    (extract,) = manifest["extracts"]  # type: ignore[misc]  # This fixture records one extract.
     assert extract["sensor_id"] == 11
     assert extract["slots"] == 24
     assert extract["statuses"] == {"reported": 21, "suspect": 1, "missing": 2}
@@ -528,7 +528,7 @@ def run_git(*args: str, check: bool = True) -> subprocess.CompletedProcess[bytes
     git = shutil.which("git")
     assert git
     # Fixed arguments only (the repository root); nothing from outside reaches the command.
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(  # noqa: S603  # Fixed Git arguments.
         [git, "-c", f"safe.directory={ROOT.as_posix()}", *args],
         cwd=ROOT,
         capture_output=True,

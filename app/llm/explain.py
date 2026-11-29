@@ -64,9 +64,7 @@ def _explain_request(
     focus: Focus, info: ExplainInfo, fixed_events: Sequence[str], language: Lang
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """The model's payload and narrowed schema for one Explain focus."""
-    # AI-01: offer only the phrases of the requested focus (the live model picked emissions
-    # phrases for a time focus: `phrase_off_focus`), with each phrase's citations and the
-    # placeholders its message must carry, so every validator rule is answerable.
+    # Offer phrases for the requested focus with their citations and required placeholders.
     in_focus = v.EXPLAIN_FOCUS[focus]
     offered = sorted(info.available & in_focus)
     cited = {p: sorted(info.citation_map[p]) for p in offered}

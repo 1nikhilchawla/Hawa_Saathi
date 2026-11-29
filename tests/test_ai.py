@@ -496,7 +496,7 @@ async def test_f8_notice_names_the_nearest_station_and_uses_todays_reading_rule(
     # Same rule as the station hero on Today: the newest hour that had ended by 13:05 IST.
     hero = replay_hour(load_archive(), date(2026, 11, 12), time(13, 5), IST)
     assert hero is not None
-    assert f"{decimal_text(hero.value)} µg/m³" in joined  # type: ignore[arg-type]
+    assert f"{decimal_text(hero.value)} µg/m³" in joined  # type: ignore[arg-type]  # This fixture has a reading.
     plain = await svc.notice(notice_body(date(2026, 11, 12)), "s2")
     assert "nearest station" not in texts(plain)
     assert rec.requests == []
@@ -1000,7 +1000,7 @@ def test_q03_the_shared_transport_declares_its_hooks_as_abstract_methods() -> No
 
     assert port._HttpProvider.__abstractmethods__ == frozenset({"_request", "_extract"})
     with pytest.raises(TypeError):
-        port._HttpProvider(httpx.AsyncClient(), "k", "m")  # type: ignore[abstract]
+        port._HttpProvider(httpx.AsyncClient(), "k", "m")  # type: ignore[abstract]  # Exercise the abstract guard.
     for transport in (port.AnthropicProvider, port.XAIProvider):
         assert transport.__abstractmethods__ == frozenset()
     source = (ROOT / "app" / "llm" / "port.py").read_text(encoding="utf-8")

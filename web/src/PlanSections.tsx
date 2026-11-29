@@ -110,6 +110,8 @@ export function PlanHero({
   const lang = state.request.profile.language;
   const pin = (action: PinnableAction) => dispatch({ type: 'pin', action });
   const recordedOn = slotOf(plan, 'replay.date')?.display;
+  const outdoorContact = receiptOf(plan, 'outdoor_contact');
+  const errandEmissions = receiptOf(plan, 'errand_direct_pm25');
   return (
     <section className="hero section" aria-labelledby="hero-eyebrow">
       <p className="eyebrow" id="hero-eyebrow">
@@ -118,20 +120,20 @@ export function PlanHero({
       <Headline plan={plan} />
       <MissingHours plan={plan} />
       <div className="grid-2">
-        {receiptOf(plan, 'outdoor_contact') ? (
+        {outdoorContact ? (
           <ReceiptTile
             title={t('airBreathe', lang)}
-            receipt={receiptOf(plan, 'outdoor_contact')!}
-            sub={<BaselineLine receipt={receiptOf(plan, 'outdoor_contact')!} />}
+            receipt={outdoorContact}
+            sub={<BaselineLine receipt={outdoorContact} />}
             onOpen={open}
             recordedOn={recordedOn}
           >
-            <HowCalc receipt={receiptOf(plan, 'outdoor_contact')!} />
+            <HowCalc receipt={outdoorContact} />
           </ReceiptTile>
         ) : null}
-        {receiptOf(plan, 'errand_direct_pm25') ? (
-          <ReceiptTile title={t('pollutionRelease', lang)} receipt={receiptOf(plan, 'errand_direct_pm25')!} onOpen={open}>
-            <HowCalc receipt={receiptOf(plan, 'errand_direct_pm25')!} />
+        {errandEmissions ? (
+          <ReceiptTile title={t('pollutionRelease', lang)} receipt={errandEmissions} onOpen={open}>
+            <HowCalc receipt={errandEmissions} />
           </ReceiptTile>
         ) : null}
       </div>
@@ -211,6 +213,8 @@ export function MoreWays({
   const tr = useT();
   const lang = state.request.profile.language;
   const pin = (action: PinnableAction) => dispatch({ type: 'pin', action });
+  const tripEmissions = receiptOf(plan, 'trip_direct_pm25');
+  const smokeCadr = receiptOf(plan, 'smoke_cadr');
   return (
     <section className="section" aria-labelledby="more-h">
       <h2 id="more-h">{tr('More ways to cut smoke')}</h2>
@@ -218,10 +222,10 @@ export function MoreWays({
         <Card id="commute-h" level={3} icon={Car} title={tr('Commute: share the ride that is already going')}>
           {state.pinned.includes('commute') ? (
             <FreeTip plan={plan} />
-          ) : receiptOf(plan, 'trip_direct_pm25') ? (
+          ) : tripEmissions ? (
             <ReceiptTile
               title={t('pollutionRelease', lang)}
-              receipt={receiptOf(plan, 'trip_direct_pm25')!}
+              receipt={tripEmissions}
               sub={tr('Dedicated car leg replaced by a ride that was already going')}
               onOpen={open}
             >
@@ -232,7 +236,7 @@ export function MoreWays({
                   onChange={(runs) => dispatch({ type: 'trip_runs', runs })}
                 />
               ) : null}
-              <HowCalc receipt={receiptOf(plan, 'trip_direct_pm25')!} />
+              <HowCalc receipt={tripEmissions} />
             </ReceiptTile>
           ) : null}
           <CantChange action="commute" pinned={state.pinned.includes('commute')} onPin={pin} />
@@ -269,15 +273,10 @@ export function MoreWays({
                 {tr('Size it')}
               </Button>
             </form>
-            {receiptOf(plan, 'smoke_cadr') ? (
+            {smokeCadr ? (
               <div className="section">
-                <ReceiptTile
-                  title={tr('Room sizer')}
-                  receipt={receiptOf(plan, 'smoke_cadr')!}
-                  sub={<BaselineLine receipt={receiptOf(plan, 'smoke_cadr')!} />}
-                  onOpen={open}
-                >
-                  <HowCalc receipt={receiptOf(plan, 'smoke_cadr')!} />
+                <ReceiptTile title={tr('Room sizer')} receipt={smokeCadr} sub={<BaselineLine receipt={smokeCadr} />} onOpen={open}>
+                  <HowCalc receipt={smokeCadr} />
                 </ReceiptTile>
               </div>
             ) : null}

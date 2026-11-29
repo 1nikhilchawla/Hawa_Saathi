@@ -378,7 +378,7 @@ def _assess_rules(found: Mapping[str, list[Mention]], out: _Findings) -> None:
             for kind in rule.kinds:
                 out.raise_to(rule.state, kind)
         elif outcome == "past" and rule.past_question is not None:
-            # A past or resolved mention always gets one question (ALIGN-03), never silence.
+            # A past or resolved mention still prompts one clarifying question.
             out.ask(rule.past_question)
 
 

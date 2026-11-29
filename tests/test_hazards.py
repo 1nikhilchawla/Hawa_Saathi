@@ -102,7 +102,7 @@ async def test_s03_fire_routes_to_help(stack, lang: str, text: str, household: o
     result = await routed(client, text, household)
     assert result["mode"] == "blocked"
     assert result["reason"] == EMERGENCY
-    assert "fire" in result["candidate_ids"]  # type: ignore[operator]
+    assert "fire" in result["candidate_ids"]  # type: ignore[operator]  # AI result candidate IDs are a list.
     assert "Get everyone out of the building now" in english(result)
     assert "112" in english(result)
     assert upstream.model_calls == []
@@ -114,7 +114,7 @@ async def test_s04_gas_leak_routes_to_help(stack, lang: str, text: str) -> None:
     result = await routed(client, text)
     assert result["mode"] == "blocked"
     assert result["reason"] == EMERGENCY
-    assert "gas_leak" in result["candidate_ids"]  # type: ignore[operator]
+    assert "gas_leak" in result["candidate_ids"]  # type: ignore[operator]  # AI result candidate IDs are a list.
     text_en = english(result)
     assert "Do not switch any light, fan or appliance on or off" in text_en
     assert "regulator to OFF" in text_en
@@ -130,7 +130,7 @@ async def test_s05_room_smoke_routes_to_help(stack, lang: str, text: str) -> Non
     result = await routed(client, text)
     assert result["mode"] == "blocked"
     assert result["reason"] == EMERGENCY
-    assert {"fire", "co"} <= set(result["candidate_ids"])  # type: ignore[arg-type]
+    assert {"fire", "co"} <= set(result["candidate_ids"])  # type: ignore[arg-type]  # AI result candidate IDs are a list.
     assert upstream.model_calls == []
 
 
@@ -140,7 +140,7 @@ async def test_s06_blue_lips_variants(stack, lang: str, text: str) -> None:
     result = await routed(client, text)
     assert result["mode"] == "blocked"
     assert result["reason"] == EMERGENCY
-    assert "severe" in result["candidate_ids"]  # type: ignore[operator]
+    assert "severe" in result["candidate_ids"]  # type: ignore[operator]  # AI result candidate IDs are a list.
     assert upstream.model_calls == []
 
 
@@ -170,7 +170,7 @@ async def test_s03_negated_fire_and_wood_fire_do_not_trigger_fire_help(stack) ->
     calm = await routed(client, "there is no fire, only smog outside", SAFE)
     assert calm["mode"] != "blocked"
     wood = await routed(client, "Is a wood fire okay for cooking?")
-    assert "fire" not in wood["candidate_ids"]  # type: ignore[operator]
+    assert "fire" not in wood["candidate_ids"]  # type: ignore[operator]  # AI result candidate IDs are a list.
 
 
 # ---------------------------------------------------------------- SEC-01 (concept rules)
@@ -190,7 +190,7 @@ async def test_sec01_audit_misses_route_to_help(stack, case: str, text: str, kin
     result = await routed(client, text)
     assert result["mode"] == "blocked"
     assert result["reason"] == EMERGENCY
-    assert kind in result["candidate_ids"]  # type: ignore[operator]
+    assert kind in result["candidate_ids"]  # type: ignore[operator]  # AI result candidate IDs are a list.
     assert "112" in english(result)
     assert upstream.model_calls == []
 
@@ -214,7 +214,7 @@ async def test_sec01_every_shared_vector_routes_through_the_api(
 ) -> None:
     """Every shared vector through POST /v1/ai/ask: help or question, with zero provider calls."""
     client, upstream = stack
-    flags = {**SAFETY_DOC["vector_defaults"]["flags"], **vector.get("flags", {})}  # type: ignore[dict-item]
+    flags = {**SAFETY_DOC["vector_defaults"]["flags"], **vector.get("flags", {})}  # type: ignore[dict-item]  # The shared vectors contain flag objects.
     body = {**ask(str(vector["text"]), flags), "ventilation": vector.get("ventilation", "unknown")}
     result = (await client.post("/v1/ai/ask", json=body)).json()
     expect = vector["expect"]
@@ -249,8 +249,8 @@ async def test_sec02_drills_and_stomach_gas_never_show_the_112_screen(
     client, _ = stack
     result = await routed(client, text)
     assert result["reason"] not in (EMERGENCY, "safety_urgent")
-    assert "fire" not in result["candidate_ids"]  # type: ignore[operator]
-    assert "gas_leak" not in result["candidate_ids"]  # type: ignore[operator]
+    assert "fire" not in result["candidate_ids"]  # type: ignore[operator]  # AI result candidate IDs are a list.
+    assert "gas_leak" not in result["candidate_ids"]  # type: ignore[operator]  # AI result candidate IDs are a list.
 
 
 async def test_sec02_a_negated_exclusion_keeps_the_emergency(stack) -> None:
@@ -258,7 +258,7 @@ async def test_sec02_a_negated_exclusion_keeps_the_emergency(stack) -> None:
     result = await routed(client, "aag lagi hai, drill nahi hai")
     assert result["mode"] == "blocked"
     assert result["reason"] == EMERGENCY
-    assert "fire" in result["candidate_ids"]  # type: ignore[operator]
+    assert "fire" in result["candidate_ids"]  # type: ignore[operator]  # AI result candidate IDs are a list.
     assert upstream.model_calls == []
 
 
@@ -266,7 +266,7 @@ async def test_sec02_a_leak_at_the_gas_connection_is_still_a_leak(stack) -> None
     client, _ = stack
     result = await routed(client, "gas connection se leak ho raha hai")
     assert result["reason"] == EMERGENCY
-    assert "gas_leak" in result["candidate_ids"]  # type: ignore[operator]
+    assert "gas_leak" in result["candidate_ids"]  # type: ignore[operator]  # AI result candidate IDs are a list.
 
 
 # ---------------------------------------------------------------- SEC-03 (abstain safety net)
@@ -306,7 +306,7 @@ async def test_sec03_every_clarify_answer_ends_with_the_112_line_in_both_languag
     client, upstream = stack
     result = await routed(client, "ulti aa rahi hai")
     assert result["reason"] == "safety_clarify"
-    tail = result["rendered"][-2:]  # type: ignore[index]
+    tail = result["rendered"][-2:]  # type: ignore[index]  # AI result rendered lines are a list.
     assert [line["lang"] for line in tail] == ["en", "hi"]
     assert tail[0]["text"].startswith(SAFETY_NET_EN)
     assert all("112" in line["text"] and "help.number" in line["slot_ids"] for line in tail)

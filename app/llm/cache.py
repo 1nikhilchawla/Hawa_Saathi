@@ -66,6 +66,7 @@ class AICache:
         try:
             result = await compute()
         except BaseException as exc:
+            # Wake callers sharing the computation even when its owner is cancelled.
             future.set_exception(exc)
             future.exception()
             raise

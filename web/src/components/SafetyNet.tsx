@@ -1,5 +1,5 @@
 /**
- * The red-flag line that closes every abstained, clarify or failed answer (SEC-03): the number
+ * The red-flag line that closes every abstained, clarify or failed answer. The number
  * comes from the `india_help` slot of the constants registry, never typed in, plus a Get help link.
  * When the server already sent the sentence (a rendered line carrying the `help.number` slot),
  * pass `sentence={false}` so it is not shown twice.

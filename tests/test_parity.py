@@ -205,7 +205,7 @@ async def test_p05_distant_locality_never_shows_another_stations_readings(stack)
 
 def test_p05_locality_coordinates_keep_their_raw_bytes_and_hashes() -> None:
     record = load_json("stations.json")["locality_coordinates"]
-    for raw in record["raw"].values():  # type: ignore[index]
+    for raw in record["raw"].values():  # type: ignore[index]  # Provenance fixture has these keys.
         data = (ROOT / raw["path"]).read_bytes()
         assert len(data) == raw["bytes"]
         assert hashlib.sha256(data).hexdigest() == raw["sha256"]
@@ -260,12 +260,12 @@ async def test_p07_sources_list_has_every_source_hashes_and_missing_hours(stack)
     client, _, _ = stack
     body = (await client.get("/v1/sources")).json()
     ids = {s["id"] for s in body["sources"]}
-    listed = {s["id"] for s in load_json("sources.json")["sources"]}  # type: ignore[union-attr]
+    listed = {s["id"] for s in load_json("sources.json")["sources"]}  # type: ignore[union-attr]  # The source registry is a list.
     assert ids == listed
     provenance = load_json("provenance.json")
-    assert body["archive"]["raw"]["sha256"] == provenance["raw"]["sha256"]  # type: ignore[index]
+    assert body["archive"]["raw"]["sha256"] == provenance["raw"]["sha256"]  # type: ignore[index]  # Provenance fixture has these keys.
     obs = next(s for s in body["sources"] if s["id"] == "obs.av.nov")
-    assert obs["sha256"] == provenance["raw"]["sha256"]  # type: ignore[index]
+    assert obs["sha256"] == provenance["raw"]["sha256"]  # type: ignore[index]  # Provenance fixture has these keys.
     assert body["archive_missing"] == ["11:00–12:00 IST, 12 Nov 2026"]
     assert "EnviroCatalysts" in body["archive"]["distributor"]
     example = next(s for s in body["sources"] if s["id"] == "input.demo")

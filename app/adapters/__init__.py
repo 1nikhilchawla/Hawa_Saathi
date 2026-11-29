@@ -82,7 +82,7 @@ async def fetch_json(
             if response.status_code in (401, 403):
                 return Fetched(None, "auth_error", attempts)
         # Not a secret: retry jitter only spreads retries out, so a pseudo-random draw is enough.
-        jitter = random.uniform(0, reg.seconds("retry_delay"))  # noqa: S311  # nosec B311
+        jitter = random.uniform(0, reg.seconds("retry_delay"))  # noqa: S311  # Jitter. # nosec B311
         delay = reg.seconds("retry_delay") + jitter
         hinted = _retry_after(response) if response is not None else None
         if hinted is not None:

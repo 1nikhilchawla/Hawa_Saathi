@@ -12,8 +12,7 @@
 }
 .field input,
 .field select,
-.field textarea,
-.input {
+.field textarea {
   min-height: 48px;
   width: 100%;
   max-width: 34rem;
@@ -203,24 +202,4 @@ legend {
     margin-top: var(--s4);
     z-index: 10;
   }
-}
-.timeline {
-  list-style: none;
-  padding: 0;
-  border-left: 2px solid var(--line);
-  margin-left: var(--s2);
-}
-.timeline li {
-  position: relative;
-  padding: 0 0 var(--s5) var(--s5);
-}
-.timeline li::before {
-  content: '';
-  position: absolute;
-  left: -7px;
-  top: 6px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--primary);
 }

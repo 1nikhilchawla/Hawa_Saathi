@@ -564,7 +564,7 @@ async def test_perf02_json_and_static_text_are_gzipped_and_every_header_is_kept(
             async def fresh(method: str, url: str, **kw: object) -> httpx.Response:
                 """One request as a new visitor, so the session cookie is set on every reply."""
                 client.cookies.clear()
-                return await client.request(method, url, headers=gz, **kw)  # type: ignore[arg-type]
+                return await client.request(method, url, headers=gz, **kw)  # type: ignore[arg-type]  # Test forwards client kwargs.
 
             chunk = await fresh("GET", "/assets/chunk-abc.js")
             page = await fresh("GET", "/")

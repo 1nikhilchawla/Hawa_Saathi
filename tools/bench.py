@@ -25,9 +25,9 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.config import load_settings, registry  # noqa: E402
-from app.main import asgi  # noqa: E402
-from app.planner import demo_request  # noqa: E402
+from app.config import load_settings, registry  # noqa: E402  # Add the repo to sys.path first.
+from app.main import asgi  # noqa: E402  # Add the repo to sys.path first.
+from app.planner import demo_request  # noqa: E402  # Add the repo to sys.path first.
 
 VERIFICATION = ROOT / "docs" / "VERIFICATION.md"
 START = "<!-- bench:start (written by `make bench-doc`; do not edit by hand) -->"
@@ -165,15 +165,15 @@ async def main(write: bool = False) -> int:
     inner = controls.app
     results: list[dict[str, object]] = []
     async with (
-        inner.router.lifespan_context(inner),  # type: ignore[attr-defined]
+        inner.router.lifespan_context(inner),  # type: ignore[attr-defined]  # The ASGI app here is FastAPI.
         httpx.AsyncClient(
             transport=httpx.ASGITransport(app=controls), base_url="http://bench"
         ) as client,
     ):
-        inner.state.revisions.clear()  # type: ignore[attr-defined]
+        inner.state.revisions.clear()  # type: ignore[attr-defined]  # The ASGI app here is FastAPI.
         calls = _cohort_calls(client, json.loads(demo_request().model_dump_json()))
         for name, label in COHORTS:
-            inner.state.revisions.clear()  # type: ignore[attr-defined]
+            inner.state.revisions.clear()  # type: ignore[attr-defined]  # The ASGI app here is FastAPI.
             samples = await measure(n, calls[name], controls.limiter.buckets.clear)
             results.append(
                 {

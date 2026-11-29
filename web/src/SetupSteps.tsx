@@ -59,7 +59,10 @@ const TRAVEL: { value: DayDraft['errand']['mode']; label: string }[] = [
   { value: 'shared', label: 'Shared ride' },
   { value: 'unknown', label: 'Not sure' },
 ];
-const SYMPTOMS: [keyof SafetyFlagsBody, string][] = [
+type BooleanSafetyKey = {
+  [K in keyof SafetyFlagsBody]-?: SafetyFlagsBody[K] extends boolean | undefined ? K : never;
+}[keyof SafetyFlagsBody];
+const SYMPTOMS: [BooleanSafetyKey, string][] = [
   ['suspected_co', 'Fumes or suspected carbon monoxide'],
   ['blue_lips', 'Blue or grey lips'],
   ['severe_breathlessness', 'Severe or worsening trouble breathing'],
@@ -203,7 +206,7 @@ export function SafetyStep({
         <legend>{tr('Is any of this happening now?')}</legend>
         {SYMPTOMS.map(([key, label]) => (
           <label key={key} className="check">
-            <input type="checkbox" checked={profile.safety[key] === true} onChange={(e) => flag(key, e.target.checked as never)} />
+            <input type="checkbox" checked={profile.safety[key] === true} onChange={(e) => flag(key, e.target.checked)} />
             {tr(label)}
           </label>
         ))}

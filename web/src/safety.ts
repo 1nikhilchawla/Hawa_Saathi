@@ -1,6 +1,6 @@
 /**
  * Browser mirror of `app/safety/gate.py`. Both runtimes load `data/safety.json` (concepts, rules,
- * questions, help copy, vectors) and must route every shared vector identically (S01). The gate
+ * questions, help copy, vectors) and must route every shared vector identically. The gate
  * runs immediately on the client, before any request, so Help works offline and with AI declined.
  */
 import doc from '../../data/safety.json';
@@ -323,7 +323,7 @@ function assessRules(found: Record<string, Mention[]>, out: Findings): void {
       if (rule.state === 'clarify' && rule.question !== null) out.ask(rule.question);
       for (const kind of rule.kinds) out.raiseTo(rule.state, kind);
     } else if (outcome === 'past' && rule.pastQuestion !== null) {
-      // A past or resolved mention always gets one question (ALIGN-03), never silence.
+      // A past or resolved mention still needs one question.
       out.ask(rule.pastQuestion);
     }
   }

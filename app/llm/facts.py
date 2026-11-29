@@ -210,7 +210,7 @@ def _add_order(draft: _Draft, order: OrderState) -> None:
         )
     scoped = [s for s in order.slots if s.id.startswith("order.scoped")]
     if scoped:
-        # The 30 Oct direction retained by the 17 Nov order, for its own window (ALIGN-01).
+        # The 17 Nov order retains the 30 Oct direction within its own window.
         draft.add(
             "scoped_direction", "scoped_f", tuple(sorted({s.source_id for s in scoped})), scoped
         )

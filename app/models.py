@@ -24,13 +24,6 @@ from pydantic import (
 EvidenceKind = Literal[
     "archived observation", "forecast", "user-reported", "study-based scenario", "simulated"
 ]
-EVIDENCE_KINDS: tuple[str, ...] = (
-    "archived observation",
-    "forecast",
-    "user-reported",
-    "study-based scenario",
-    "simulated",
-)
 
 
 def _to_decimal(value: object) -> Decimal:
@@ -67,7 +60,6 @@ Dec = Annotated[
 ]
 Id = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_.\-]{0,63}$")]
 HHMM = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
-ShortText = Annotated[str, StringConstraints(max_length=120)]
 
 
 class Strict(BaseModel):
@@ -440,6 +432,9 @@ class OrderState(Strict):
     slots: tuple[Slot, ...]
 
 
+StationState = Literal["matched", "distant", "unmapped"]
+
+
 class Station(Strict):
     """A matched monitoring station."""
 
@@ -491,7 +486,7 @@ class Plan(Strict):
     version: str
     context: Context
     matched_station: Station | None
-    station_state: Literal["matched", "distant", "unmapped"]
+    station_state: StationState
     safety: SafetyState
     safety_result: SafetyResult
     action_ids: tuple[str, ...]

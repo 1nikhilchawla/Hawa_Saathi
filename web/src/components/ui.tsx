@@ -220,7 +220,7 @@ export function ReceiptTile({
 }) {
   const tr = useT();
   const delta = receipt.delta_slot;
-  const state: ChipState = receipt.state === 'unknown' ? 'unknown' : receipt.state;
+  const state = receipt.state;
   const primary = receipt.source_ids[0];
   return (
     <article className="tile" aria-label={title}>

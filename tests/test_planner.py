@@ -231,7 +231,8 @@ def test_every_displayed_slot_has_unit_source_and_evidence_label() -> None:
 
 
 def test_replay_plan_is_deterministic() -> None:
-    assert replay_plan().model_dump_json() == replay_plan().model_dump_json()
+    first = build_plan(demo_request()).model_dump_json()
+    assert first == build_plan(demo_request()).model_dump_json()
 
 
 def test_series_matches_archive_csv_and_markers_match_ranking(archive) -> None:

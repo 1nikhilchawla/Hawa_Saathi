@@ -116,10 +116,6 @@ textarea:focus {
   font-size: var(--fs-meta);
 }
 
-.small {
-  font-size: var(--fs-small);
-}
-
 .stack > * + * {
   margin-top: var(--s4);
 }

@@ -45,7 +45,7 @@ export default function Rwa({ state, dispatch }: ScreenProps) {
   const [include, setInclude] = useState<Fact[]>(CHOICES.map((c) => c.id));
   const tr = useT();
   const [example, setExample] = useState<AIResult | null>(null);
-  // U-5: before any choice, a template notice for the example locality, labelled as an example.
+  // Before any choice, show a template notice for the example locality and label it as an example.
   // No household data and no consent are sent, so the server never calls a model for it.
   useEffect(() => {
     if (state.notice !== null) return undefined;

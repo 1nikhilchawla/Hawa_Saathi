@@ -47,9 +47,8 @@ export function chartSummary(series: SeriesPoint[], dateLabel: string, lang: Lan
 }
 
 /**
- * Geometry for a container width (U-2): the SVG is drawn at the container's own width, so one
- * viewBox unit is one CSS pixel and 12-unit text stays 12 px on a phone; phones label every
- * third hour, wider screens every second hour.
+ * The SVG is drawn at its container's width, so one viewBox unit is one CSS pixel and 12-unit
+ * text stays 12 px on a phone. Phones label every third hour, wider screens every second hour.
  */
 export function chartLayout(width: number): { width: number; labelEvery: number } {
   return { width: Math.max(Math.round(width), MIN_W), labelEvery: width <= NARROW ? 3 : 2 };
